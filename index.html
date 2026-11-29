@@ -787,6 +787,33 @@ html.hard-grey #game,html.hard-grey #modal,html.hard-grey #lvlBanner,html.hard-g
  .scr.title150 .logo{font-size:44px;margin-top:0}
 }
 
+/* v1.51.0 Campaign Mode + Infinite Dispatch Mode (CONFIG.v151.modes) */
+.scr.title151 > .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.scr.title151 > .btn small{display:block;font:500 11px system-ui,sans-serif;letter-spacing:0;text-transform:none;opacity:.9;color:inherit}
+.mode-logo{font-size:28px;margin-top:2vh}
+.mode-note{font-size:12px}
+.mode-two{display:flex;flex-direction:column;gap:8px}
+@media (orientation:landscape) and (max-height:560px){
+ .scr.title151{gap:6px}
+ .scr.title151 .logo{font-size:40px;margin-top:0}
+ .scr.title151 .tag{margin:0}
+ .scr.mode151 .mode-logo{font-size:22px;margin-top:0}
+ .scr.mode151 .mode-two{flex-direction:row;gap:10px}
+ .scr.mode151 .mode-two .btn{flex:1}
+ .scr.mode151 .card{margin:4px 0;padding:8px 12px}
+ .scr.mode151 .card h3{margin:0 0 4px}
+ .scr.mode151 .card .txt{margin:0}
+ .scr.mode151 > .tag{margin:2px 0}
+}
+@media (orientation:landscape) and (max-height:400px){
+ .scr.title151 .logo{font-size:32px;margin-top:0}
+ .scr.title151 > .tag{display:none}
+ .scr.mode151 > .tag:not(.inf-best){display:none}
+ .scr.mode151 .mode-note{display:none}
+ .scr.mode151 .mode-logo{font-size:20px}
+ .scr.mode151 .card{margin:2px 0;padding:6px 10px}
+}
+
 /* ================= v1.9.0 LOOKS (visual only) ================= */
 @font-face{font-family:"ND Bangers";src:url(fonts/bangers.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"ND Rajdhani";src:url(fonts/rajdhani.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -1138,7 +1165,7 @@ html[data-look] .note.instafail-note.if-notice{background:#d0102a!important;colo
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.50.0';
+<script>window.ND_VERSION='nd-v1.51.0';
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -1233,6 +1260,7 @@ const CONFIG = {
   // fireArt: layered animated flames (Hard S7/S8), still only with the in-game Reduce effects switch.
   v144: { bossPenalty: true, bossTimetable: true, s8Drain: true, solstice: true, fireArt: true },
   v150: { settings: true }, // v1.50.0 (Craig t227u/t228u): slim title with one SETTINGS button (full-screen Settings, 5 sections), Seed box on the New Campaign screen. Off = v1.49.0 title.
+  v151: { modes: true }, // v1.51.0 (Craig t229u/t230u): Campaign Mode + Infinite Dispatch Mode screens; Infinite Shift renamed to Infinite Dispatch. Off = v1.50.0 title and wording.
   v149: { hudColor: true }, // v1.49.0 (Craig t222u-t226u): one hacking counter everywhere in the Kill Switch style: colour emoji ⚡ ⛏️ 🗝️, 📁x/y instead of FILES, red ❤️ hearts (lost = same heart dimmed grey), ❤️∞ unlimited, REBOOT −1❤️; off = v1.48.0
   v148: { squeeze: true }, // v1.48.0 (Craig t220u/t221u): Knuckles' Squeeze In slot is his alone: never an empty slot for other powers, no ghosts, no slot bonus, only he can fill it by any route, drawn 70% size
   v147: { arrowDpad: true, keypadFit: true }, // v1.47.0 (Craig t217u-t219u): ⇄ arrow locks typed on the d-pad/swipes like ⚒ bridge nodes, one shared entry bar (code + CANCEL) for bridges/arrow/number locks, one tap/swipe = one arrow, ACT inert while typing, no arrow guessing before the ⌨ terminal; number keypad sized to fit
@@ -5730,7 +5758,7 @@ function helpHTML() { const C = CONFIG, T = C.trainingAfterShifts, n = v => v.to
     'You pick the mode when you start, and it stays the same for the whole campaign. Everything else in this guide works in both modes.') +
   (typeof infHelpHTML === 'function' ? infHelpHTML(sec) : '') +
   sec('🌱 Easy difficulty', [
-    `Pick 🌱 Easy or ⚖ Normal on the crew screen (or on PICK YOUR 8) before you tap START. It works the same in Story and Random, and it stays locked for that whole campaign. Normal is the standard game. Infinite Shift is always Normal.`,
+    `Pick 🌱 Easy or ⚖ Normal on the crew screen (or on PICK YOUR 8) before you tap START. It works the same in Story and Random, and it stays locked for that whole campaign. Normal is the standard game. ${infModeName()} is always Normal.`,
     `In Easy, every briefing shows the call's requirements as soon as it opens, and the success chance appears as you slot heroes.`,
     `Rest, travel (both ways) and on-scene work take half as long. Hero powers that speed things up still stack on top.`,
     `⌘ Hacks have no timer in Easy. You still have ${C.hack.lives} lives, and getting caught or tapping ↻ REBOOT costs one. Finishing fast still earns the speed bonus.`,
@@ -6016,6 +6044,7 @@ function showScreen(html, after) { UI.screen = 'menu'; if (typeof hardGreyApply 
   $('game').classList.add('hidden'); const s = $('screen'); s.classList.remove('hidden'); s.innerHTML = `<div class="scr">${html}</div>`; s.scrollTop = 0; if (after) after(s); }
 function showTitle() { UI.inSetup = true;
   const save = loadCamp(); UI.S = null; if (typeof mapStyleForce === 'function') mapStyleForce(null); if (UI.camp && UI.camp.inf) UI.camp = null; closeModal(); $('hack').classList.add('hidden'); UI.hack = null; UI.settingsOpen = false;
+  if (typeof v151 === 'function' && v151('modes') && typeof v150 === 'function' && v150('settings')) return showTitle151(save);
   if (typeof v150 === 'function' && v150('settings')) return showTitle150(save);
   showScreen(`<div class="logo">NIGHT<span>DESK</span></div><div class="tag">Dispatch reformed ex-villains. Save the city. Survive the shift.</div>
    ${save ? `<button class="btn pri" data-a="cont">CONTINUE · SHIFT ${Math.min(save.shiftIdx + 1, CONFIG.campaignShifts)} · <span class="cont-mode">${modeLabel(save.mode)}</span> · <span class="cont-callmode">${callModeIcon(save.missionSet)} ${callModeLabel(save.missionSet)}</span>${save.difficulty && normDifficulty(save.difficulty) !== 'normal' ? ` · <span class="cont-diff">${CONFIG.difficulties[normDifficulty(save.difficulty)].icon} ${CONFIG.difficulties[normDifficulty(save.difficulty)].label}</span>` : ''}</button>` : ''}
@@ -6085,7 +6114,7 @@ function showNewCampaign(seed, mode, hadSave) {
       s.querySelector('[data-a=start-random]').onclick = () => boot('legacy'); });
     UI.ncPool = pool; }
   function bindNC(s) { if (v150('settings')) bindNcSeed(s, mode, hadSave); s.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { Sfx.click(); showNewCampaign(seed, b.dataset.mode, hadSave); });
-    s.querySelector('[data-a=title]').onclick = showTitle; const ch = s.querySelector('[data-a=choose]'); if (ch) ch.onclick = () => { Sfx.click(); showHeroSelect(seed, hadSave); }; }
+    s.querySelector('[data-a=title]').onclick = (typeof v151on === 'function' && v151on()) ? showCampaignMode : showTitle; const ch = s.querySelector('[data-a=choose]'); if (ch) ch.onclick = () => { Sfx.click(); showHeroSelect(seed, hadSave); }; }
   UI.ncSeed = seed;
 }
 function startCampaignWith(seed, opts, mode, hadSave, missionSet) {
@@ -6606,7 +6635,7 @@ function mapStylePreviewHTML(id) {
 function openMapStyle(fromPause) {
   openModal('mapstyle', m => { const render = () => {
     const P = sheetParts(m, '<h2>🗺 City Map</h2><span class="pill">Visual only</span>',
-      `${MapStyle.forced ? '<div class="note">♾ Infinite Shift always uses Night City (18:00–06:00) and Day City (06:00–18:00). Your pick here applies to Story and Random Calls campaigns.</div>' : ''}<p class="txt">Choose how the city looks. Gameplay, call positions and your save are not affected. Works with every 🎨 Look (pins, HQ and trails follow the Look; city art keeps its paint and may get a light Look tint).</p>
+      `${MapStyle.forced ? ('<div class="note">♾ ' + infModeName() + ' always uses Night City (18:00–06:00) and Day City (06:00–18:00). Your pick here applies to Story and Random Calls campaigns.</div>') : ''}<p class="txt">Choose how the city looks. Gameplay, call positions and your save are not affected. Works with every 🎨 Look (pins, HQ and trails follow the Look; city art keeps its paint and may get a light Look tint).</p>
        <div class="lk-grid">${MAP_STYLES.map(s => `<button class="lk-card ${s.id === MapStyle.id ? 'on' : ''}" data-ms-id="${s.id}" aria-pressed="${s.id === MapStyle.id}">${mapStylePreviewHTML(s.id)}<b>${s.name}</b><small>${s.desc}</small></button>`).join('')}</div>`,
       '<button class="btn pri" data-a="done">DONE</button>');
     P.B.querySelectorAll('[data-ms-id]').forEach(b => b.onclick = () => { mapStyleSet(b.dataset.msId); try { Sfx.click(); } catch (e) { } render(); });
@@ -6688,7 +6717,7 @@ function infTitleHTML() { const cp = infLoadCheckpoint(), b = infBest();
    ${b ? `<div class="tag inf-best">♾ Best run: ${infBestDur(b)} · ${infStageLabel(b.stage)} · score ${b.score}</div>` : ''}`; }
 function infTitleBind(s) {
   const n = s.querySelector('[data-a=inf]'); if (n) n.onclick = () => { Sfx.init(); Sfx.click(); const cp = infLoadCheckpoint();
-    if (cp) confirmBox('New Infinite Shift?', `Your saved Infinite run (${esc(infCpLabel(cp))}) will be replaced when the new run starts. Your campaign save is not touched.`, 'NEW RUN', () => showInfCrew('random')); else showInfCrew('random'); };
+    if (cp) confirmBox('New ' + infModeName() + '?', `Your saved Infinite run (${esc(infCpLabel(cp))}) will be replaced when the new run starts. Your campaign save is not touched.`, 'NEW RUN', () => showInfCrew('random')); else showInfCrew('random'); };
   const c = s.querySelector('[data-a=infcont]'); if (c) c.onclick = () => { Sfx.init(); const cp = infLoadCheckpoint(); if (cp) infBegin(cp, true); else showTitle(); };
 }
 
@@ -6700,7 +6729,7 @@ const INF_MODES = { selection: { icon: '🧩', label: 'Hero Selection', desc: ()
   random: { icon: '🎲', label: 'Random Heroes', desc: () => 'A balanced draft of 10. Reroll freely.' },
   classic: { icon: '🏛', label: 'Original Crew+', desc: () => 'Original Crew + Zenith + Drizzle' } };
 const INF_INFO = '<div class="note inf-info">All 10 heroes start at LV1 · 🏙 City 200 · 🎲 Random Calls · the Seed box is not used.</div>';
-function infStartButton() { return `<div class="start-modes inf-start" role="group" aria-label="Start Infinite Shift">
+function infStartButton() { return `<div class="start-modes inf-start" role="group" aria-label="Start ${infModeName()}">
     <button class="btn pri start-inf" data-a="go"><span class="sm-ico">♾</span><span class="sm-txt"><b>START SHIFT</b><small>One endless shift · all 10 start at LV1 · City 200</small></span></button>
   </div>`; }
 const INF_CARD_OPTS = { noCamp: true, extraBadge: '<span class="pill" style="color:var(--yel-txt)">⭐ ORIGINAL CREW+ ONLY</span>' };
@@ -6715,11 +6744,11 @@ function showInfPick() { InfSel.mode = 'selection'; SEL_INF.st.swap = null; show
 function showInfCrew(mode) { if (mode && INF_MODES[mode]) InfSel.mode = mode; if (!InfSel.seed) InfSel.seed = (Math.random() * 1e9) >>> 0; mapStyleForce(null); UI.selCtx = null;
   const M = InfSel.mode, N = CONFIG.infinite.crew;
   const modes = `<div class="mode-row inf-modes">${Object.entries(INF_MODES).map(([k, d]) => `<button class="mode-btn ${k === M ? 'on' : ''}" data-mode="${k}" aria-pressed="${k === M}"><span class="mi">${d.icon}</span><b>${d.label}</b><small>${d.desc()}</small></button>`).join('')}</div>`;
-  const head = `<div class="logo inf-logo" style="font-size:28px;margin-top:2vh">♾ INFINITE SHIFT</div>${modes}`;
+  const head = `<div class="logo inf-logo" style="font-size:28px;margin-top:2vh">♾ ${esc(infModeName().toUpperCase())}</div>${modes}`;
   if (M === 'selection') { const n = InfSel.picks.length;
     showScreen(`${head}
       <div class="card"><h3>🧩 Hero Selection</h3><p class="txt">Browse all ${HERO_DEFS.length} heroes and build your own crew of exactly ${N}. All ${N} start tonight at LV1; there are no later joiners. No balance rules: warnings are advice only.</p>${n ? `<p class="txt"><b>${n} / ${N}</b> picked so far.</p>` : ''}</div>
-      ${INF_INFO}<button class="btn pri" data-a="choose">CHOOSE YOUR ${N} →</button><button class="btn ghost" data-a="back">TITLE</button>`, s => bindInf(s));
+      ${INF_INFO}<button class="btn pri" data-a="choose">CHOOSE YOUR ${N} →</button><button class="btn ghost" data-a="back">${v151on() ? 'BACK' : 'TITLE'}</button>`, s => bindInf(s));
     return; }
   const classic = M === 'classic', pool = classic ? LEGACY_POOL.concat(['zenith', 'drizzle']) : pickRoster10(InfSel.seed), chk = rosterCheck(pool);
   const best = [0, 1, 2, 3, 4].map(j => pool.map(heroDef).sort((a, b) => b.stats[j] - a.stats[j])[0]);
@@ -6727,7 +6756,7 @@ function showInfCrew(mode) { if (mode && INF_MODES[mode]) InfSel.mode = mode; if
   showScreen(`${head}<p class="tag">${classic ? 'The Original Crew plus Zenith and Drizzle, the only way to get those two.' : `${N} of ${HERO_DEFS.length} heroes, drafted at random.`} All ${N} start tonight at LV1. One endless shift: survive as long as you can.</p>
     <div class="cx-cover">${STATS.map((st, j) => `<div style="--c:${STAT_COLORS[st]}"><b>${STAT_NAMES[st]}</b><span>${chk.totals[j]}</span><small>${best[j].emoji} ${esc(best[j].codename)} ${best[j].stats[j]}</small></div>`).join('')}</div>
     ${classic ? '' : `<div class="row"><button class="btn" data-a="reroll">🎲 REROLL</button></div>`}
-    ${INF_INFO}${infStartButton()}<button class="btn ghost" data-a="back">TITLE</button>
+    ${INF_INFO}${infStartButton()}<button class="btn ghost" data-a="back">${v151on() ? 'BACK' : 'TITLE'}</button>
     <div class="nc-grid inf-crew">${pool.map(id => heroCardHTML(heroDef(id), { ...INF_CARD_OPTS, cls: 'nc' + (heroDef(id).extra ? ' inf-extra' : '') })).join('')}</div>
     ${syn.length ? `<div class="note good">🔗 ${syn.map(([a, b]) => heroDef(a).codename + ' + ' + heroDef(b).codename).join(' · ')}</div>` : ''}
     ${classic ? '<div class="note">⭐ Zenith and Drizzle join only with Original Crew+.</div>' : ''}`, s => {
@@ -6736,7 +6765,7 @@ function showInfCrew(mode) { if (mode && INF_MODES[mode]) InfSel.mode = mode; if
     const rr = s.querySelector('[data-a=reroll]'); if (rr) rr.onclick = () => { Sfx.click(); InfSel.seed = (Math.random() * 1e9) >>> 0; showInfCrew(); };
     s.querySelector('[data-a=go]').onclick = () => { Sfx.init(); infStartNew(); }; });
   function bindInf(s) { s.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { Sfx.click(); showInfCrew(b.dataset.mode); });
-    s.querySelector('[data-a=back]').onclick = showTitle; const ch = s.querySelector('[data-a=choose]'); if (ch) ch.onclick = () => { Sfx.click(); showInfPick(); }; }
+    s.querySelector('[data-a=back]').onclick = v151on() ? showInfiniteMode : showTitle; const ch = s.querySelector('[data-a=choose]'); if (ch) ch.onclick = () => { Sfx.click(); showInfPick(); }; }
 }
 function infStartNew() { const M = InfSel.mode; const camp = newInfiniteRun(M, { seed: M === 'random' ? InfSel.seed : (Math.random() * 1e9) >>> 0, picks: InfSel.picks.slice(), missionBag: cloneMissionBag(UI.missionBag || loadMissionBag()) });
   InfSel.seed = 0; infBegin(camp, false); }
@@ -6751,7 +6780,7 @@ function infBegin(camp, resumed) {
   $('radio').innerHTML = ''; $('toasts').innerHTML = ''; $('queue')._sig = null; buildRoster(); updateRoster(); updateQueue(); updateTop();
   const ck = infClock(UI.S);
   if (resumed) radioLog(null, `♾ Resumed from checkpoint · ${infStageLabel(UI.S.infStage)} · Day ${ck.day} ${ck.text} · City ${UI.S.finale.city}/${UI.S.finale.cityMax}`, 'ramp');
-  else { radioLog(null, `♾ Infinite Shift begins · 🌙 18:00 · Night City · City ${CONFIG.infinite.cityMax}. Survive as long as you can.`, 'ramp'); infSaveCheckpoint(); }
+  else { radioLog(null, `♾ ${infModeName()} begins · 🌙 18:00 · Night City · City ${CONFIG.infinite.cityMax}. Survive as long as you can.`, 'ramp'); infSaveCheckpoint(); }
 }
 function infRampLines(d) { const I = CONFIG.infinite;
   const l1 = `${d.day ? '🌅' : '🌙'} ${d.clock.text} · ${d.day ? 'Sunrise: Day City' : 'Sunset: Night City'} · ${infStageLabel(d.stage)} begins · 💾 Checkpoint saved`;
@@ -6776,9 +6805,9 @@ function infUpdateTop(S, camp) { updateFinale(); const ck = infClock(S); $('cloc
     b.onclick = ev => { ev.stopPropagation(); if (!UI.S || UI.S.over || UI.modals.length || UI.hack) return; Sfx.click(); openWildcardReveal(() => updateTop()); }; }
   if (b) { b.classList.toggle('hidden', !n); b.textContent = '🎲' + (n > 1 ? n : ''); } }
 function infOpenPause() { const S = UI.S, camp = UI.camp; openModal('pause', m => { const render = () => { const cp = infLoadCheckpoint();
-    const P = sheetParts(m, `<h2>⏸ Paused</h2><span class="pill">♾ Infinite Shift</span>${devTag()}`,
+    const P = sheetParts(m, `<h2>⏸ Paused</h2><span class="pill">♾ ${infModeName()}</span>${devTag()}`,
       `${togRow('sound', '🔊 Sound effects', UI.settings.sound)}${togRow('unlimitedHack', '♾ Unlimited hacking attempts (accessibility)', UI.settings.unlimitedHack)}${devToggles()}
-       <div class="tglrow callmode-row"><span>♾ Infinite Shift · 🎲 Random Calls · ${esc(infStageLabel(S.infStage))} (${esc(infSettingsLabel(S.infStage))} settings)</span></div>
+       <div class="tglrow callmode-row"><span>♾ ${infModeName()} · 🎲 Random Calls · ${esc(infStageLabel(S.infStage))} (${esc(infSettingsLabel(S.infStage))} settings)</span></div>
        <div class="tglrow"><span>💾 Last checkpoint: <b>${cp ? esc(infCpLabel(cp)) : '—'}</b></span></div>
        <div class="tglrow"><span id="verLbl">Night Desk ${esc(ndVersionLabel())}</span></div>
        <div class="row" style="margin-top:10px"><button class="btn" data-a="help">HOW TO PLAY</button></div>
@@ -6814,13 +6843,13 @@ function showInfOver() { const camp = UI.camp, S = UI.S, r = (camp && camp.inf &
    <tr><td>🏙 City losses</td><td>${r.cityHits} of ${losses}</td></tr><tr><td>⭐ Perfect picks</td><td>${r.perfect}</td></tr><tr><td>🩹 Injuries</td><td>${r.injuries}</td></tr>
    <tr><td>🦸 Top hero</td><td>${top ? `${top.emoji} ${esc(top.codename)} (${r.top.n} wins)` : '—'}</td></tr><tr><td>🎖 Final rank</td><td>${r.rank} · ${esc(CONFIG.rankNames[r.rank - 1])}</td></tr></table>
    ${b ? `<p class="tag">♾ Best run: ${infBestDur(b)} · Stage ${b.stage + 1} · score ${b.score}</p>` : ''}</div>
-   <button class="btn pri inf-btn" data-a="again">♾ NEW INFINITE SHIFT</button><button class="btn ghost" data-a="title">TITLE</button>`, s => {
+   <button class="btn pri inf-btn" data-a="again">♾ NEW ${infModeName().toUpperCase()}</button><button class="btn ghost" data-a="title">TITLE</button>`, s => {
     s.querySelector('[data-a=again]').onclick = () => { UI.S = null; UI.camp = null; showInfCrew(); };
     s.querySelector('[data-a=title]').onclick = () => { UI.S = null; UI.camp = null; showTitle(); }; }); }
 
 /* ---- How to play ---- */
 function infHelpHTML(sec) { const I = CONFIG.infinite, losses = Math.ceil(I.cityMax / I.cityHit);
-  return sec('♾ Infinite Shift', [
+  return sec('♾ ' + infModeName(), [
     `A separate mode: one endless shift with a crew of 10, all at LV1. Calls are always random (🎲 Random Calls rules). The Seed box is not used.`,
     `<b>Crew:</b> 🧩 Hero Selection (pick 10), 🎲 Random Heroes (a balanced 10; REROLL) or 🏛 Original Crew+ (Original Crew + Zenith + Drizzle, the only way to get those two).`,
     `The clock starts at 18:00. Every 12 game hours (06:00 and 18:00; 12 minutes at 1×) a new stage begins with the next shift's settings. After Stage 8, calls keep coming faster.`,
@@ -7108,5 +7137,70 @@ function ncSeedHTML(seed) { return `<div class="card nc-seed"><h3>Seed (optional
 function bindNcSeed(s, mode, hadSave) { const i = s.querySelector('#seedIn'), b = s.querySelector('[data-a=seedgo]'); if (!i || !b) return;
   const go = () => { const v = parseInt(i.value, 10); if (isNaN(v)) { i.focus(); return; } Sfx.click(); showNewCampaign(v, mode, hadSave); };
   b.onclick = go; i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }; }
+
+/* v1.51.0 (Craig t229u/t230u): Campaign Mode + Infinite Dispatch Mode screens. Off = v1.50.0 title and wording. */
+function v151(k) { return !!(CONFIG.v151 && CONFIG.v151[k]); }
+function v151on() { return typeof v151 === 'function' && v151('modes'); }
+function infModeName() { return v151on() ? 'Infinite Dispatch' : 'Infinite Shift'; }
+function campTitleLine(save) {
+  if (!save) return '8 shifts · build your crew · Story or Random';
+  const d = save.difficulty && normDifficulty(save.difficulty) !== 'normal' ? ' · ' + CONFIG.difficulties[normDifficulty(save.difficulty)].icon + ' ' + CONFIG.difficulties[normDifficulty(save.difficulty)].label : '';
+  return 'Saved: Shift ' + Math.min(save.shiftIdx + 1, CONFIG.campaignShifts) + ' · ' + callModeLabel(save.missionSet) + d;
+}
+function campSaveSummary(save) {
+  const d = save.difficulty && normDifficulty(save.difficulty) !== 'normal' ? ' · ' + CONFIG.difficulties[normDifficulty(save.difficulty)].icon + ' ' + CONFIG.difficulties[normDifficulty(save.difficulty)].label : '';
+  return 'Shift ' + Math.min(save.shiftIdx + 1, CONFIG.campaignShifts) + ' of ' + CONFIG.campaignShifts + ' · ' + modeLabel(save.mode) + ' · ' + callModeIcon(save.missionSet) + ' ' + callModeLabel(save.missionSet) + d + ' · Rank ' + save.rank;
+}
+function showTitle151(save) {
+  const cp = typeof infLoadCheckpoint === 'function' ? infLoadCheckpoint() : null;
+  const infLine = cp ? 'Saved run: ' + infCpLabel(cp) : 'One endless shift · always random';
+  showScreen(`<div class="logo">NIGHT<span>DESK</span></div><div class="tag">Dispatch reformed ex-villains. Save the city. Survive the shift.</div>
+   <button class="btn pri" data-a="camp">📘 CAMPAIGN MODE<small>${esc(campTitleLine(save))}</small></button>
+   <button class="btn inf-btn" data-a="infmode">♾ INFINITE DISPATCH MODE<small>${esc(infLine)}</small></button>
+   <div class="row title150-row"><button class="btn" data-a="codex">🦸 HEROES</button><button class="btn" data-a="settings">⚙️ SETTINGS</button></div>
+   ${UI.saveError ? `<div class="note warn">⚠ Your saved campaign could not be read, so it was set aside (a copy is kept). Start a new campaign.</div>` : UI.migrated ? `<div class="note good">✔ Your save was upgraded to v1.5 (backup saved). Your crew and progress are kept. New campaigns can now be Hero Selection, Random Heroes or Original Crew.</div>` : ''}
+   <div class="verrow"><div class="tag ver" id="verLbl">Version ${esc(ndVersionLabel())}</div></div>`, s => {
+    s.firstElementChild.classList.add('title151');
+    s.querySelector('[data-a=camp]').onclick = () => { Sfx.init(); Sfx.click(); showCampaignMode(); };
+    s.querySelector('[data-a=infmode]').onclick = () => { Sfx.init(); Sfx.click(); showInfiniteMode(); };
+    s.querySelector('[data-a=codex]').onclick = () => { Sfx.init(); Sfx.click(); openCodex(); };
+    s.querySelector('[data-a=settings]').onclick = () => { Sfx.init(); Sfx.click(); showSettings(); };
+  });
+}
+function showCampaignMode() {
+  UI.inSetup = true; const save = loadCamp();
+  showScreen(`<div class="logo mode-logo">📘 CAMPAIGN MODE</div>
+   <div class="tag">8 shifts with your crew of 8. Story or Random calls.</div>
+   ${save ? `<div class="card"><h3>Your saved campaign</h3><p class="txt">${esc(campSaveSummary(save))}</p></div>
+     <div class="mode-two"><button class="btn pri" data-a="cont">CONTINUE CAMPAIGN</button><button class="btn" data-a="new">NEW CAMPAIGN</button></div>
+     <p class="tag mode-note">Starting a new campaign replaces this save. You'll be asked first.</p>`
+    : `<div class="card"><h3>No saved campaign yet</h3><p class="txt">Start one to pick your crew, Story or Random calls and difficulty.</p></div>
+     <button class="btn pri" data-a="new">NEW CAMPAIGN</button>`}
+   <button class="btn ghost" data-a="back">BACK</button>`, s => {
+    s.firstElementChild.classList.add('mode151', 'camp151');
+    const c = s.querySelector('[data-a=cont]'); if (c) c.onclick = () => { Sfx.init(); UI.camp = save; routeCamp(); };
+    const n = s.querySelector('[data-a=new]'); if (n) n.onclick = () => { Sfx.init(); showNewCampaign((Math.random() * 1e9) >>> 0, false, !!save); };
+    s.querySelector('[data-a=back]').onclick = () => { Sfx.click(); showTitle(); };
+  });
+}
+function showInfiniteMode() {
+  UI.inSetup = true; const cp = infLoadCheckpoint(), b = infBest();
+  const best = b ? `<div class="tag inf-best">♾ Best run: ${infBestDur(b)} · ${infStageLabel(b.stage)} · score ${b.score}</div>` : '';
+  showScreen(`<div class="logo inf-logo mode-logo">♾ INFINITE DISPATCH</div>
+   <div class="tag">A separate mode · one endless shift · always random. Your campaign save is not touched.</div>
+   ${cp ? `<div class="card"><h3>Your saved run</h3><p class="txt">${esc(infCpLabel(cp))} · resumes from the last checkpoint</p></div>
+     <div class="mode-two"><button class="btn pri inf-btn" data-a="infcont">CONTINUE RUN</button><button class="btn inf-btn" data-a="inf">♾ NEW RUN</button></div>
+     <p class="tag mode-note">A new run replaces the saved run. You'll be asked first.</p>`
+    : `<div class="card"><h3>No saved run</h3><p class="txt">Pick 10 heroes and survive as long as you can. The game saves at each new stage.</p></div>
+     <button class="btn pri inf-btn" data-a="inf">♾ NEW RUN</button>`}
+   ${best}<button class="btn ghost" data-a="back">BACK</button>`, s => {
+    s.firstElementChild.classList.add('mode151', 'inf151');
+    const c = s.querySelector('[data-a=infcont]'); if (c) c.onclick = () => { Sfx.init(); const x = infLoadCheckpoint(); if (x) infBegin(x, true); else showInfiniteMode(); };
+    const n = s.querySelector('[data-a=inf]'); if (n) n.onclick = () => { Sfx.init(); Sfx.click(); const x = infLoadCheckpoint();
+      if (x) confirmBox('New ' + infModeName() + '?', `Your saved Infinite run (${esc(infCpLabel(x))}) will be replaced when the new run starts. Your campaign save is not touched.`, 'NEW RUN', () => showInfCrew('random'));
+      else showInfCrew('random'); };
+    s.querySelector('[data-a=back]').onclick = () => { Sfx.click(); showTitle(); };
+  });
+}
 
 </script></body></html>
