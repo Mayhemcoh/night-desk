@@ -1185,7 +1185,7 @@ html[data-look] .note.instafail-note.if-notice{background:#d0102a!important;colo
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.54.0';
+<script>window.ND_VERSION='nd-v1.55.0';
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -1458,47 +1458,47 @@ const SLAB_SLOTS = [0, 1, 3, 2];
 const SIGNATURES = { overclock: 'overclock2', doubletake: 'doubletake2', settlingin: 'settlingin2', soloact: 'soloact2', borrowedtime: 'borrowedtime2', shiftchange: 'shiftchange2', thickskull: 'thickskull2', positions: 'positions2',
   breakwater: 'breakwater2', headstart: 'headstart2', audittrail: 'audittrail2', headliner: 'headliner2', hammertime: 'hammertime2', coil: 'coil2', jumpstart: 'jumpstart2', deeproots: 'deeproots2', floodlight: 'floodlight2', toolbelt: 'toolbelt2', soothe: 'soothe2', readboard: 'readboard2', updraft: 'updraft2', naptime: 'naptime2', headtime: 'headtime2', tripwire: 'tripwire2', bellow: 'bellow2', moodswing: 'moodswing2', eagermop: 'eagermop2' };
 const POWERS = {
-  overclock: { name: 'Overclock', desc: '+1 Might and Agility for every success this shift. Resets on a failure. Flybae: she flies to calls (travel ×0.65).', flies: true, onCompute(c) { const s = c.hero.streak || 0; c.st[0] += s; c.st[2] += s; }, onResult(c) { c.hero.streak = c.success ? (c.hero.streak || 0) + 1 : 0; } },
-  comet: { name: 'Comet', desc: 'While Overclock has 1+ stacks, travel and work time ×0.6. A failure with 2+ stacks Downs her.', travelMult: 0.6, workMult: 0.6, travelNeedsStreak: 1, burnout: 2, burnoutDown: true },
-  supernova: { name: 'Supernova', desc: 'At 2+ Overclock stacks, Might and Agility jump to 10 and she skips rest after the call. A failure at 2+ stacks drops both to 1 for her next call.', supernova: true, restMult: 0, restNeedsStreak: 2, onCompute(c) { const h = c.hero; if (h.burnt) { c.st[0] = 1; c.st[2] = 1; } else if ((h.streak || 0) >= 2) { c.st[0] = Math.max(c.st[0], 10); c.st[2] = Math.max(c.st[2], 10); } }, onResult(c) { const h = c.hero; if (h.burnt) h.burnt = false; else if (!c.success && (c.prev || 0) >= 2) h.burnt = true; } },
-  doubletake: { name: 'Double Take', desc: 'Doppelganger: if a hero is in the slot to her LEFT and at least one slot is empty, fills an empty slot with a half-copy of that hero\'s final stats (coverage only; no XP, injury, or synergy). Full team or no left neighbor: no effect. Never a second roll.', illusion: true, illusionRatio: 0.5, illusionNeedsEmpty: true },
-  perfectcopy: { name: 'Perfect Copy', desc: 'Double Take copies 100% of the left-slot hero instead of 50% (same empty-slot + left-neighbor rules). Never a second roll.', illusion: true, illusionRatio: 1, illusionNeedsEmpty: true },
-  longrangeillusion: { name: 'Long Range Illusion', desc: 'Once per shift, while she is on shift, a call about to expire stays up +8 s.', extendExpiry: true },
+  overclock: { name: 'Overclock', desc: 'Each win, I get +1 Might and Agility. A fail resets me. I fly (×0.65).', flies: true, onCompute(c) { const s = c.hero.streak || 0; c.st[0] += s; c.st[2] += s; }, onResult(c) { c.hero.streak = c.success ? (c.hero.streak || 0) + 1 : 0; } },
+  comet: { name: 'Comet', desc: 'At 1+ Overclock, I travel and work at ×0.6. A fail at 2+ Downs me.', travelMult: 0.6, workMult: 0.6, travelNeedsStreak: 1, burnout: 2, burnoutDown: true },
+  supernova: { name: 'Supernova', desc: 'At 2+ Overclock, my Might and Agility hit 10 and I skip rest. A fail then drops both to 1 next call.', supernova: true, restMult: 0, restNeedsStreak: 2, onCompute(c) { const h = c.hero; if (h.burnt) { c.st[0] = 1; c.st[2] = 1; } else if ((h.streak || 0) >= 2) { c.st[0] = Math.max(c.st[0], 10); c.st[2] = Math.max(c.st[2], 10); } }, onResult(c) { const h = c.hero; if (h.burnt) h.burnt = false; else if (!c.success && (c.prev || 0) >= 2) h.burnt = true; } },
+  doubletake: { name: 'Double Take', desc: 'Left hero plus an empty seat: I make a half-copy (coverage only; never a second try).', illusion: true, illusionRatio: 0.5, illusionNeedsEmpty: true },
+  perfectcopy: { name: 'Perfect Copy', desc: 'I copy the left hero fully (same left and empty-seat rules). Never a second try.', illusion: true, illusionRatio: 1, illusionNeedsEmpty: true },
+  longrangeillusion: { name: 'Long Range Illusion', desc: 'Once a shift, while I\'m on, a vanishing call stays +8 seconds.', extendExpiry: true },
   silvertongue: { name: 'Silver Tongue', desc: 'Slot bonus: +2 Presence in slot 1, +1 Wits in slot 2.', slotBonus: true, onCompute(c) { if (c.slot === 0) c.st[3] += 2; if (c.slot === 1) c.st[4] += 1; } },
-  settlingin: { name: 'Settling In', desc: 'Slot bonus: slot 1 +2 Might, slot 2 +2 Endurance, slot 3 +2 Presence, slot 4 +2 Agility; -1 to the other stats. (Dispatch Diamond slot table not fully public — Night Desk map kept.)', slotBonus: true, onCompute(c) { const k = SLAB_SLOTS[c.slot % 4]; for (let i = 0; i < 5; i++) c.st[i] += (i === k ? 2 : -1); } },
-  spreadthin: { name: 'Spread Thin', desc: 'Fills the gaps: each EMPTY slot on his call adds 25% of his stats to the team (fractions kept, up to +100% = 200% of his contribution, team cap 10).', spread: 0.25 },
-  foundhimself: { name: 'Found Himself', desc: 'Once per shift, open his hero card to redistribute all of his stat points (same total). Does not change mid-call %.', respecOncePerShift: true },
-  soloact: { name: 'Solo Act', desc: 'Travel and work time x0.6 when sent alone.', solo: true },
-  wolfpack: { name: 'Wolf Pack', desc: 'If she is on the call, team XP is doubled (+100%). XP doubles never stack — the larger bonus wins.', xpBoost: 1.0 },
-  eartoground: { name: 'Ear to the Ground', desc: 'While she is on shift, hovering upcoming calls on the map shows their slot count and type/tags (not full requirements).', previewMeta: true },
-  borrowedtime: { name: 'Borrowed Time', desc: 'Life Trade: heals one injury on a teammate sent with her. After a heal, she gains +1 Presence or +1 Endurance for the shift (your choice; stacks). No heal → no stack.', heal: true, lifeTrade: true },
-  visions: { name: 'Life Trade Visions', desc: 'After she heals someone, her next assigned call reveals its requirements in the briefing.', visionAfterHeal: true },
-  portalritual: { name: 'Portal Ritual', desc: 'After she heals someone, once per shift her next travel is ×0.3 (portal approx).', portalAfterHeal: true },
+  settlingin: { name: 'Settling In', desc: 'Slot 1 +2 Might, 2 Endurance, 3 Presence, 4 Agility; my other stats −1.', slotBonus: true, onCompute(c) { const k = SLAB_SLOTS[c.slot % 4]; for (let i = 0; i < 5; i++) c.st[i] += (i === k ? 2 : -1); } },
+  spreadthin: { name: 'Spread Thin', desc: 'Each empty slot on my call adds 25% of my stats (max +100%, cap 10).', spread: 0.25 },
+  foundhimself: { name: 'Found Himself', desc: 'Once a shift, open my card and reshuffle my stats. Same total, not mid-call.', respecOncePerShift: true },
+  soloact: { name: 'Solo Act', desc: 'When you send me alone, I travel and work at ×0.6.', solo: true },
+  wolfpack: { name: 'Wolf Pack', desc: 'If I\'m on the call, team XP doubles. The biggest double wins.', xpBoost: 1.0 },
+  eartoground: { name: 'Ear to the Ground', desc: 'While I\'m on shift, hover a call to see its slots and type, not its needs.', previewMeta: true },
+  borrowedtime: { name: 'Borrowed Time', desc: 'I heal one teammate sent with me, then +1 Presence or Endurance (your choice). No heal, no stack.', heal: true, lifeTrade: true },
+  visions: { name: 'Life Trade Visions', desc: 'After I heal someone, my next assigned call shows what it needs.', visionAfterHeal: true },
+  portalritual: { name: 'Portal Ritual', desc: 'After I heal someone, once a shift my next trip is ×0.3.', portalAfterHeal: true },
   covenpay: { name: 'Coven Pay', desc: 'Team XP +20% on calls she joins.', xpBoost: 0.20 },
   lastrites: { name: 'Last Rites', desc: 'Once per shift, if a call she is on fails, roll again against the same chance.', retry: true },
-  shiftchange: { name: 'Shift Change', desc: 'Day form (brains) and Night form (brawn) swap after every call: Might↔Wits, Endurance↔Presence. Strong Back: in Night form he flies and carries the team (travel ×0.65).', swap: true, flies: true, travelMult: 0.65, carryTravel: true, formGateTravel: 'night' },
-  batshit: { name: 'Bat Shit', desc: 'Night form only: immune to injuries; rest time halved.', formGate: 'night', immune: true, restMult: 0.5 },
-  talkshit: { name: 'Talk Shit', desc: 'Day form only: once per shift, if a call he is on fails, roll again against the same chance.', formGate: 'day', retry: true },
+  shiftchange: { name: 'Shift Change', desc: 'After each call I swap Day and Night (Might↔Wits, Endurance↔Presence). At Night I fly and carry (×0.65).', swap: true, flies: true, travelMult: 0.65, carryTravel: true, formGateTravel: 'night' },
+  batshit: { name: 'Bat Shit', desc: 'At Night I can\'t be hurt, and I rest half as long.', formGate: 'night', immune: true, restMult: 0.5 },
+  talkshit: { name: 'Talk Shit', desc: 'In Day form, once a shift, a fail I\'m on gets one more try.', formGate: 'day', retry: true },
   eavesdrop: { name: 'Eavesdrop', desc: 'Hears everything: reveals call requirements in the briefing when assigned.', preview: true },
   nightowl: { name: 'Night Owl', slotBonus: true, desc: 'Slot bonus: +2 Wits in slot 2, +1 Agility in slot 3.', onCompute(c) { if (c.slot === 1) c.st[4] += 2; if (c.slot === 2) c.st[2] += 1; } },
-  thickskull: { name: 'Thick Skull', desc: 'Ignores injury debuffs and can never be Downed.', ignoreInjury: true, noDown: true },
-  squeezein: { name: 'Squeeze In', get desc() { return (CONFIG.v148 && CONFIG.v148.squeeze) ? 'On a call with fewer than 4 slots, adds a smaller slot only he can fill. It never counts as an empty slot for other powers.' : 'On a call with fewer than 4 slots, adds one exclusive slot only he can fill (up to 4 total).'; }, extraSlot: true },
-  harderhead: { name: 'Harder Head', desc: 'While injured: +2 Might, +2 Endurance, and rest ×0.5.', onCompute(c) { if (c.hero.powers.includes('thickskull2')) return; if (c.hero.injuries > 0) { c.st[0] += 2; c.st[1] += 2; } }, restMult: 0.5, restWhileInjured: true },
+  thickskull: { name: 'Thick Skull', desc: 'Injuries don\'t weaken me, and I can never be Downed.', ignoreInjury: true, noDown: true },
+  squeezein: { name: 'Squeeze In', get desc() { return (CONFIG.v148 && CONFIG.v148.squeeze) ? 'On a call with fewer than 4 slots, I add a small seat only I can fill. It isn\'t an empty slot for other powers.' : 'On a call with fewer than 4 slots, adds one exclusive slot only he can fill (up to 4 total).'; }, extraSlot: true },
+  harderhead: { name: 'Harder Head', desc: 'While I\'m hurt: +2 Might, +2 Endurance, and I rest at ×0.5.', onCompute(c) { if (c.hero.powers.includes('thickskull2')) return; if (c.hero.injuries > 0) { c.st[0] += 2; c.st[1] += 2; } }, restMult: 0.5, restWhileInjured: true },
   musclememory: { name: 'Muscle Memory', desc: 'Momentum: +1 Might per success this shift, resets on a failure.', onCompute(c) { c.st[0] += (c.hero.streak2 || 0); }, onResult(c) { c.hero.streak2 = c.success ? (c.hero.streak2 || 0) + 1 : 0; } },
   runningtab: { name: 'Running Tab', desc: 'Knows every shortcut: travel time x0.7.', travelMult: CONFIG.shortTravelMult },
-  positions: { name: 'Positions', slotBonus: true, desc: 'Slot bonus: +1 Might in slot 1, +1 Agility in slot 2. En L\'air: she flies to calls (travel ×0.65).', flies: true, onCompute(c) { if (c.hero.powers.includes('alaseconde')) return; if (c.slot === 0) c.st[0] += 1; if (c.slot === 1) c.st[2] += 1; } },
-  encoredanse: { name: 'Encore Dansé', desc: 'Once per shift, if a call she is on fails, roll again against the same chance.', retry: true },
-  alaseconde: { name: 'À la Seconde', slotBonus: true, desc: 'Upgrades Positions: +3 Might in slot 1 and +3 Agility in slot 2 (replaces the +1/+1).', onCompute(c) { if (c.slot === 0) c.st[0] += 3; if (c.slot === 1) c.st[2] += 3; } },
+  positions: { name: 'Positions', slotBonus: true, desc: 'Slot 1 +1 Might, slot 2 +1 Agility. I fly to calls (×0.65).', flies: true, onCompute(c) { if (c.hero.powers.includes('alaseconde')) return; if (c.slot === 0) c.st[0] += 1; if (c.slot === 1) c.st[2] += 1; } },
+  encoredanse: { name: 'Encore Dansé', desc: 'Once a shift, a fail I\'m on gets one more try.', retry: true },
+  alaseconde: { name: 'À la Seconde', slotBonus: true, desc: 'My slot bonus becomes +3 Might in slot 1 and +3 Agility in slot 2.', onCompute(c) { if (c.slot === 0) c.st[0] += 3; if (c.slot === 1) c.st[2] += 3; } },
   lightfeet: { name: 'Light Feet', desc: 'Travel time x0.7.', travelMult: CONFIG.shortTravelMult },
   // ---- Signature upgrades (LV 8) ----
-  overclock2: { name: 'Overclock ✦', signature: true, desc: 'MK II: +1 Might and Agility per success (max +4). A failure only removes 2 stacks. Still flies (travel ×0.65).', flies: true, onCompute(c) { const s = Math.min(4, c.hero.streak || 0); c.st[0] += s; c.st[2] += s; }, onResult(c) { c.hero.streak = c.success ? Math.min(4, (c.hero.streak || 0) + 1) : Math.max(0, (c.hero.streak || 0) - 2); } },
-  doubletake2: { name: 'Hall of Mirrors ✦', signature: true, desc: 'MK II: Double Take (half-copy of left into an empty slot) plus Long Range Illusion once per shift. Never a second roll; no right-side copy.', illusion: true, illusionRatio: 0.5, illusionNeedsEmpty: true, extendExpiry: true },
-  settlingin2: { name: 'Settling In ✦', signature: true, slotBonus: true, desc: 'MK II: slot bonus +3 (slot 1 Might, 2 Endurance, 3 Presence, 4 Agility) with no penalty.', onCompute(c) { c.st[SLAB_SLOTS[c.slot % 4]] += 3; } },
-  soloact2: { name: 'Solo Act ✦', signature: true, desc: 'MK II: solo travel and work x0.45, and a solo success gives +25% XP.', solo: true, soloMult: 0.45, soloXpBoost: 0.25 },
-  borrowedtime2: { name: 'Borrowed Time ✦', signature: true, desc: 'MK II: heals up to 2 injured teammates. After each heal, +1 Presence or +1 Endurance (your choice; stacks).', heal: true, lifeTrade: true, healCount: 2 },
-  shiftchange2: { name: 'Shift Change ✦', signature: true, desc: 'MK II: forms still swap after each call, and you may toggle the form manually once per shift (hero info). Strong Back still applies in Night form.', swap: true, manualToggle: true, flies: true, travelMult: 0.65, carryTravel: true, formGateTravel: 'night' },
-  thickskull2: { name: 'Thick Skull ✦', signature: true, desc: 'MK II: ignores injury debuffs, can never be Downed, and while injured gets +3 Might, +3 Endurance, and rest ×0.5 (deepens Harder Head without granting Squeeze In).', ignoreInjury: true, noDown: true, onCompute(c) { if (c.hero.injuries > 0) { c.st[0] += 3; c.st[1] += 3; } }, restMult: 0.5, restWhileInjured: true },
-  positions2: { name: 'Positions ✦', signature: true, slotBonus: true, desc: 'MK II: Positions becomes +2 Might in slot 1 and +2 Agility in slot 2. Still flies. Does not grant Encore Dansé or full À la Seconde.', flies: true, onCompute(c) { if (c.hero.powers.includes('alaseconde')) return; if (c.slot === 0) c.st[0] += 2; if (c.slot === 1) c.st[2] += 2; } },
+  overclock2: { name: 'Overclock ✦', signature: true, desc: 'Mk II: +1 Might and Agility per win (max +4). A fail only drops 2. I still fly (×0.65).', flies: true, onCompute(c) { const s = Math.min(4, c.hero.streak || 0); c.st[0] += s; c.st[2] += s; }, onResult(c) { c.hero.streak = c.success ? Math.min(4, (c.hero.streak || 0) + 1) : Math.max(0, (c.hero.streak || 0) - 2); } },
+  doubletake2: { name: 'Hall of Mirrors ✦', signature: true, desc: 'Mk II: I still make a left half-copy, plus the +8s once a shift. No right-side copy.', illusion: true, illusionRatio: 0.5, illusionNeedsEmpty: true, extendExpiry: true },
+  settlingin2: { name: 'Settling In ✦', signature: true, slotBonus: true, desc: 'Mk II: +3 Might, Endurance, Presence, or Agility by slot, and no penalty.', onCompute(c) { c.st[SLAB_SLOTS[c.slot % 4]] += 3; } },
+  soloact2: { name: 'Solo Act ✦', signature: true, desc: 'Mk II: alone I travel and work at ×0.45, and a solo win gives +25% XP.', solo: true, soloMult: 0.45, soloXpBoost: 0.25 },
+  borrowedtime2: { name: 'Borrowed Time ✦', signature: true, desc: 'Mk II: I heal up to 2; each heal gives +1 Presence or Endurance (your choice).', heal: true, lifeTrade: true, healCount: 2 },
+  shiftchange2: { name: 'Shift Change ✦', signature: true, desc: 'Mk II: I still swap after each call, and you can toggle me once a shift. At Night I still carry (×0.65).', swap: true, manualToggle: true, flies: true, travelMult: 0.65, carryTravel: true, formGateTravel: 'night' },
+  thickskull2: { name: 'Thick Skull ✦', signature: true, desc: 'Mk II: I still ignore injury and can\'t be Downed. While hurt: +3 Might, +3 Endurance, and half rest.', ignoreInjury: true, noDown: true, onCompute(c) { if (c.hero.injuries > 0) { c.st[0] += 3; c.st[1] += 3; } }, restMult: 0.5, restWhileInjured: true },
+  positions2: { name: 'Positions ✦', signature: true, slotBonus: true, desc: 'Mk II: +2 Might in slot 1, +2 Agility in slot 2. I still fly.', flies: true, onCompute(c) { if (c.hero.powers.includes('alaseconde')) return; if (c.slot === 0) c.st[0] += 2; if (c.slot === 1) c.st[2] += 2; } },
 
 
   // ---- v1.3 new-hero powers. New hooks: aura (adds to OTHER heroes on the call, max per stat), smallTeam {max, add}, restMult, injuryShield ----
@@ -1510,62 +1510,62 @@ const POWERS = {
   secondwind: { name: 'Second Wind', desc: 'Once per shift, if a call he is on fails, roll again against the same chance.', retry: true },
   courierroute: { name: 'Courier Route', desc: 'Has run every route: reveals call requirements in the briefing when assigned.', preview: true },
   headstart2: { name: 'Head Start ✦', signature: true, desc: 'MK II: travel time x0.45 and rests half as long between calls.', travelMult: 0.45, restMult: 0.5 },
-  audittrail: { name: 'Audit Trail', desc: 'Follows the money: +1 Wits to the team on calls that need Wits 5+.', onCompute(c) { if (c.req && c.req[4] >= 5) c.st[4] += 1; } },
+  audittrail: { name: 'Audit Trail', desc: 'I follow the money: the team gets +1 Wits when the call needs Wits 5+.', onCompute(c) { if (c.req && c.req[4] >= 5) c.st[4] += 1; } },
   runnumbers: { name: 'Run the Numbers', desc: 'The numbers never lie: while she is slotted, the briefing shows the success chance and reveals the call requirements.', revealOdds: true, preview: true }, // v1.32.0: replaces Compound Interest
   fineprint: { name: 'Fine Print', slotBonus: true, desc: '(Retired) Slot bonus: +2 Wits in slot 1.', onCompute(c) { if (c.slot === 0) c.st[4] += 2; } }, // kept for old saves until migrate
-  codewhisper: { name: 'Code Whisper', kind: 'hack', hack: 'code', desc: 'Hacking: once per hack, re-show a lock or arrow code you already read (no walking back). Does nothing on normal calls.', },
+  codewhisper: { name: 'Code Whisper', kind: 'hack', hack: 'code', desc: 'Once a hack, I can re-show a lock or arrow code you already read. Hack only.', },
   audittrail2: { name: 'Audit Trail ✦', signature: true, desc: 'MK II: +2 Wits to the team on calls that need Wits 5+, and team XP +15% on her calls.', xpBoost: 0.15, onCompute(c) { if (c.req && c.req[4] >= 5) c.st[4] += 2; } },
   headliner: { name: 'Headliner', slotBonus: true, desc: 'Slot bonus: +2 Presence in slot 1.', onCompute(c) { if (c.slot === 0) c.st[3] += 2; } },
   ovation: { name: 'Standing Ovation', desc: 'Team XP +20% on calls he joins.', xpBoost: 0.20 },
   crowdwork: { name: 'Crowd Work', desc: 'Aura: warms up the room, teammates get +1 Presence (doesn\'t stack with the same aura).', aura: [0, 0, 0, 1, 0] },
   headliner2: { name: 'Headliner ✦', signature: true, slotBonus: true, desc: 'MK II: +3 Presence in slot 1, and aura: teammates get +1 Presence (doesn\'t stack with the same aura).', onCompute(c) { if (c.slot === 0) c.st[3] += 3; }, aura: [0, 0, 0, 1, 0] },
-  hammertime: { name: 'Hammer Time', desc: '+1 Might for every success this shift (max +3). Resets on a failure.', onCompute(c) { c.st[0] += Math.min(3, c.hero.streak || 0); }, onResult(c) { c.hero.streak = c.success ? (c.hero.streak || 0) + 1 : 0; } },
+  hammertime: { name: 'Hammer Time', desc: 'Each win, I get +1 Might (max +3). A fail resets me.', onCompute(c) { c.st[0] += Math.min(3, c.hero.streak || 0); }, onResult(c) { c.hero.streak = c.success ? (c.hero.streak || 0) + 1 : 0; } },
   anvil: { name: 'Anvil', desc: 'Ignores injury debuffs.', ignoreInjury: true },
   forgeahead: { name: 'Forge Ahead', desc: 'Travel time x0.7.', travelMult: CONFIG.shortTravelMult },
-  hammertime2: { name: 'Hammer Time ✦', signature: true, desc: 'MK II: +1 Might per success (max +5); a failure only removes 1 stack.', onCompute(c) { c.st[0] += Math.min(5, c.hero.streak || 0); }, onResult(c) { c.hero.streak = c.success ? Math.min(5, (c.hero.streak || 0) + 1) : Math.max(0, (c.hero.streak || 0) - 1); } },
-  coil: { name: 'Coil', desc: '+2 Might on calls with 2 heroes or fewer.', smallTeam: { max: 2, add: [2, 0, 0, 0, 0] } },
+  hammertime2: { name: 'Hammer Time ✦', signature: true, desc: 'Mk II: +1 Might per win (max +5). A fail only drops 1 stack.', onCompute(c) { c.st[0] += Math.min(5, c.hero.streak || 0); }, onResult(c) { c.hero.streak = c.success ? Math.min(5, (c.hero.streak || 0) + 1) : Math.max(0, (c.hero.streak || 0) - 1); } },
+  coil: { name: 'Coil', desc: 'I get +2 Might on calls with 2 heroes or fewer.', smallTeam: { max: 2, add: [2, 0, 0, 0, 0] } },
   constrict: { name: 'Constrict', desc: 'Once per shift, if a call he is on fails, roll again against the same chance.', retry: true },
   shedskin: { name: 'Shed Skin', desc: 'Can never be Downed.', noDown: true },
-  coil2: { name: 'Coil ✦', signature: true, desc: 'MK II: +3 Might and +1 Agility on calls with 2 heroes or fewer.', smallTeam: { max: 2, add: [3, 0, 1, 0, 0] } },
+  coil2: { name: 'Coil ✦', signature: true, desc: 'Mk II: I get +3 Might and +1 Agility on calls with 2 heroes or fewer.', smallTeam: { max: 2, add: [3, 0, 1, 0, 0] } },
   jumpstart: { name: 'Jump Start', desc: 'Hot-wires a ride: travel time x0.7.', travelMult: CONFIG.shortTravelMult },
   chopshop: { name: 'Chop Shop', slotBonus: true, desc: '(Retired) Slot bonus: +2 Wits in slot 2.', onCompute(c) { if (c.slot === 1) c.st[4] += 2; } },
-  softreboot: { name: 'Soft Reboot', kind: 'hack', hack: 'softreboot', desc: 'Hacking: once per hack, the next ↻ REBOOT costs no life (timer still runs). Does nothing on normal calls.', },
+  softreboot: { name: 'Soft Reboot', kind: 'hack', hack: 'softreboot', desc: 'Once a hack, I make the next Reboot cost no life. The timer still runs.', },
   pitstop: { name: 'Pit Stop', desc: 'Rests 40% less between calls.', restMult: 0.6 },
   jumpstart2: { name: 'Jump Start ✦', signature: true, desc: 'MK II: travel time x0.5, and he rests 20% less between calls (with Pit Stop, the better 40% applies).', travelMult: 0.5, restMult: 0.8 },
   deeproots: { name: 'Deep Roots', desc: 'Ignores injury debuffs.', ignoreInjury: true },
   photosynth: { name: 'Photosynthesis', desc: 'Heals one injury on a teammate sent with him.', heal: true },
   overgrowth: { name: 'Overgrowth', slotBonus: true, desc: 'Slot bonus: +2 Endurance in slot 1, +1 Wits in slot 2.', onCompute(c) { if (c.slot === 0) c.st[1] += 2; if (c.slot === 1) c.st[4] += 1; } },
   deeproots2: { name: 'Deep Roots ✦', signature: true, desc: 'MK II: ignores injuries, can never be Downed, and aura: teammates get +1 Endurance (doesn\'t stack with the same aura).', ignoreInjury: true, noDown: true, aura: [0, 1, 0, 0, 0] },
-  floodlight: { name: 'Floodlight', desc: 'Aura: lights up the scene, teammates get +1 Agility (doesn\'t stack with the same aura).', aura: [0, 0, 1, 0, 0] },
+  floodlight: { name: 'Floodlight', desc: 'I light up the scene: teammates get +1 Agility.', aura: [0, 0, 1, 0, 0] },
   prism: { name: 'Prism', desc: 'Aura: splits the light into ideas, teammates get +1 Wits (doesn\'t stack with the same aura), and reveals the call requirements in the briefing when assigned.', aura: [0, 0, 0, 0, 1], preview: true },
   flashbang: { name: 'Flashbang', slotBonus: true, desc: '(Retired) Slot bonus: +2 Agility in slot 1.', onCompute(c) { if (c.slot === 0) c.st[2] += 2; } },
-  consolescout: { name: 'Console Scout', kind: 'hack', hack: 'scout', desc: 'Hacking: once per hack, briefly show the whole map and pulse antivirus, keys and gates. Does not change the puzzle. Does nothing on normal calls.', },
+  consolescout: { name: 'Console Scout', kind: 'hack', hack: 'scout', desc: 'Once a hack, I pulse the whole map: keys, gates, and antivirus. The puzzle stays the same.', },
   floodlight2: { name: 'Floodlight ✦', signature: true, desc: 'MK II aura: teammates get +1 Wits and +1 Agility (doesn\'t stack with the same aura).', aura: [0, 0, 1, 0, 1] },
-  toolbelt: { name: 'Toolbelt', desc: 'A gadget for every gap: +1 to his two lowest stats.', onCompute(c) { const o = [0, 1, 2, 3, 4].sort((a, b) => c.hero.stats[a] - c.hero.stats[b] || a - b); c.st[o[0]] += 1; c.st[o[1]] += 1; } },
+  toolbelt: { name: 'Toolbelt', desc: 'A gadget for every gap: +1 to my two lowest stats.', onCompute(c) { const o = [0, 1, 2, 3, 4].sort((a, b) => c.hero.stats[a] - c.hero.stats[b] || a - b); c.st[o[0]] += 1; c.st[o[1]] += 1; } },
   juryrig: { name: 'Jury-Rig', desc: 'Once per shift, if a call he is on fails, roll again against the same chance.', retry: true },
   oddsometer: { name: 'Odds-O-Meter', desc: 'A pocket gizmo that crunches the odds: while he is slotted, the briefing shows the success chance.', revealOdds: true }, // v1.32.0: replaces Gadget Pack
-  toolbelt2: { name: 'Toolbelt ✦', signature: true, desc: 'MK II: +2 to his two lowest stats.', onCompute(c) { const o = [0, 1, 2, 3, 4].sort((a, b) => c.hero.stats[a] - c.hero.stats[b] || a - b); c.st[o[0]] += 2; c.st[o[1]] += 2; } },
+  toolbelt2: { name: 'Toolbelt ✦', signature: true, desc: 'Mk II: +2 to my two lowest stats.', onCompute(c) { const o = [0, 1, 2, 3, 4].sort((a, b) => c.hero.stats[a] - c.hero.stats[b] || a - b); c.st[o[0]] += 2; c.st[o[1]] += 2; } },
   soothe: { name: 'Soothe', desc: 'Works best alone: solo travel and work x0.6, and +2 Presence and +1 Wits when sent solo.', solo: true, smallTeam: { max: 1, add: [0, 0, 0, 2, 1] } },
   empathy: { name: 'Empathy', desc: 'Heals one injury on a teammate sent with her.', heal: true },
   kindwords: { name: 'Kind Words', desc: 'Team XP +15% on calls she joins.', xpBoost: 0.15 },
   soothe2: { name: 'Soothe ✦', signature: true, desc: 'MK II: solo travel and work x0.5, and +3 Presence and +2 Wits when sent solo.', solo: true, soloMult: 0.5, smallTeam: { max: 1, add: [0, 0, 0, 3, 2] } },
   readboard: { name: 'Read the Board', desc: 'Thinks twelve moves ahead: while he is slotted, the briefing shows the success chance.', revealOdds: true }, // v1.32.0: replaces Gambit (base)
   fork: { name: 'Fork', slotBonus: true, desc: '(Retired) Slot bonus: +2 Might in slot 1.', onCompute(c) { if (c.slot === 0) c.st[0] += 2; } },
-  routeghost: { name: 'Route Ghost', kind: 'hack', hack: 'ghost', desc: 'Hacking: once per hack, show a short ghost path toward the exit for a few seconds. Hint only. Does nothing on normal calls.', },
+  routeghost: { name: 'Route Ghost', kind: 'hack', hack: 'ghost', desc: 'Once a hack, I show a short ghost path toward the exit. Hint only.', },
   castle: { name: 'Castle', desc: 'Always has an escape: can never be Downed.', noDown: true },
   readboard2: { name: 'Read the Board ✦', signature: true, desc: 'MK II: while he is slotted, the briefing shows the success chance and reveals the call requirements.', revealOdds: true, preview: true }, // v1.32.0: replaces Gambit ✦
   updraft: { name: 'Updraft', desc: 'Glides over traffic: travel time x0.6.', travelMult: 0.6 },
   swoop: { name: 'Swoop', slotBonus: true, desc: 'Slot bonus: +2 Agility in slot 1.', onCompute(c) { if (c.slot === 0) c.st[2] += 2; } },
   landing: { name: 'Perfect Landing', desc: 'Always lands on her feet: immune to injuries.', immune: true },
   updraft2: { name: 'Updraft ✦', signature: true, desc: 'MK II: travel time x0.45, and she is immune to injuries on calls she completes (succeeds).', travelMult: 0.45, immuneOnSuccess: true },
-  naptime: { name: 'Nap Time', desc: 'Can never be Downed, and teammates on her calls are injured half as often.', noDown: true, injuryShield: 0.5 },
+  naptime: { name: 'Nap Time', desc: 'I can never be Downed, and teammates on my calls get hurt half as often.', noDown: true, injuryShield: 0.5 },
   curfew: { name: 'Curfew', desc: 'Aura: everyone stands up straighter, teammates get +1 Endurance (doesn\'t stack with the same aura).', aura: [0, 1, 0, 0, 0] },
   timeout: { name: 'Time Out', desc: 'Heals up to 2 injured teammates sent with her.', heal: true, healCount: 2 },
-  naptime2: { name: 'Nap Time ✦', signature: true, desc: 'MK II: can never be Downed, and teammates on her calls are never injured.', noDown: true, injuryShield: 1 },
-  headtime: { name: 'Head Time', desc: 'Skips the boring bits: rests half as long between calls.', restMult: 0.5 },
+  naptime2: { name: 'Nap Time ✦', signature: true, desc: 'Mk II: I can never be Downed, and teammates on my calls are never injured.', noDown: true, injuryShield: 1 },
+  headtime: { name: 'Head Time', desc: 'I skip the boring bits: I rest half as long between calls.', restMult: 0.5 },
   rewind: { name: 'Rewind', desc: 'Once per shift, if a call he is on fails, roll again against the same chance.', retry: true },
   glimpse: { name: 'Glimpse Ahead', desc: 'Sees a second into the future: while he is slotted, the briefing shows the success chance.', revealOdds: true }, // v1.32.0: replaces Early Bird
-  headtime2: { name: 'Head Time ✦', signature: true, desc: 'MK II: rests 70% less; once per shift adds +8 s to a call about to expire; and once per hack adds +10 s to the hack timer while he is on the roster.', restMult: 0.3, extendExpiry: true, hackBorrowed: true },
+  headtime2: { name: 'Head Time ✦', signature: true, desc: 'Mk II: I rest 70% less. Once a shift, a vanishing call gets +8s. Once a hack, the timer gets +10s while I\'m on the roster.', restMult: 0.3, extendExpiry: true, hackBorrowed: true },
   tripwire: { name: 'Tripwire', slotBonus: true, desc: 'Slot bonus: +2 Agility in slot 2, +1 Wits in slot 3.', onCompute(c) { if (c.slot === 1) c.st[2] += 2; if (c.slot === 2) c.st[4] += 1; } },
   netgun: { name: 'Net Gun', slotBonus: true, desc: 'Slot bonus: +2 Might in slot 1.', onCompute(c) { if (c.slot === 0) c.st[0] += 2; } },
   lure: { name: 'Lure', desc: 'Baits the target out: reveals call requirements in the briefing when assigned.', preview: true },
@@ -1575,16 +1575,16 @@ const POWERS = {
   anchor: { name: 'Anchor', desc: 'Ignores injury debuffs.', ignoreInjury: true },
   bellow2: { name: 'Bellow ✦', signature: true, desc: 'MK II aura: teammates get +1 Presence and +1 Might (doesn\'t stack with the same aura), and he gets +1 Might.', aura: [1, 0, 0, 1, 0], onCompute(c) { c.st[0] += 1; } },
   // ---- v1.14.0 Zenith / Drizzle / Solstice (desc text is the contract) ----
-  moodswing: { name: 'Mood Swing', kind: 'rest', desc: 'Rest is always 2 s. If any call fails or is missed while he is on shift, his next rest is 45 s instead. Flies to calls (travel ×0.65).', flies: true, restFlat: 'zenith' },
-  prescription: { name: 'Prescription', kind: 'rest', desc: 'Bad-mood rest is 20 s instead of 45 s. Otherwise still 2 s. Still flies.', gloomRest: 20 },
-  peptalk: { name: 'Pep Talk', kind: 'rest', desc: 'If a call he is on succeeds, his teammates\' rest is ×0.5.', teamRestOnSuccess: 0.5 },
-  moodswing2: { name: 'Mood Swing ✦', kind: 'rest', signature: true, desc: 'MK II: no more bad moods. Rest is always 2 s. Still flies.', flies: true, restFlat: 'zenith', noGloom: true },
-  eagermop: { name: 'Eager Mop', kind: 'stat', desc: 'Skip him on 3 missions and he volunteers for an empty slot on each new call, with +1 to the mission\'s top stat, until you send him.', volunteer: true, volunteerBoost: 1, onCompute(c) { drizzleBoost(c); } },
-  supersoaker: { name: 'Super Soaker', kind: 'stat', desc: 'Eager Mop volunteer bonus is +3 to the mission\'s top stat instead of +1.', volunteerBoost: 3 },
+  moodswing: { name: 'Mood Swing', kind: 'rest', desc: 'I rest 2 seconds — or 45 if any call fails or is missed while I\'m on shift. I fly (×0.65).', flies: true, restFlat: 'zenith' },
+  prescription: { name: 'Prescription', kind: 'rest', desc: 'My bad-mood rest is 20 seconds, not 45. Otherwise still 2 seconds. I still fly.', gloomRest: 20 },
+  peptalk: { name: 'Pep Talk', kind: 'rest', desc: 'If a call I\'m on succeeds, my teammates rest half as long.', teamRestOnSuccess: 0.5 },
+  moodswing2: { name: 'Mood Swing ✦', kind: 'rest', signature: true, desc: 'Mk II: no more bad moods. I always rest 2 seconds. I still fly.', flies: true, restFlat: 'zenith', noGloom: true },
+  eagermop: { name: 'Eager Mop', kind: 'stat', desc: 'Skip me on 3 calls and I\'ll jump into an empty seat, with +1 to the top stat, until you send me.', volunteer: true, volunteerBoost: 1, onCompute(c) { drizzleBoost(c); } },
+  supersoaker: { name: 'Super Soaker', kind: 'stat', desc: 'When I volunteer, the bonus is +3 to the top stat, not +1.', volunteerBoost: 3 },
   holywater: { name: 'Holy Water', kind: 'stat', desc: 'Stops volunteering. Heals up to 2 injured teammates on calls he is sent on, and gets +1 to the mission\'s top stat on every call.', heal: true, healCount: 2, noVolunteer: true, alwaysBoost: 1 },
-  eagermop2: { name: 'Eager Mop ✦', kind: 'stat', signature: true, desc: 'MK II: his bonus also adds +1 to the mission\'s 2nd stat.', volunteer: true, volunteerBoost: 1, secondBoost: 1, onCompute(c) { drizzleBoost(c); } },
-  radiantlight: { name: 'Radiant Light', kind: 'injury', desc: 'Flies (travel ×0.65). Every hero sent on a call with her, including her, gets a Radiant shield that blocks their next injury, then is used up (one at a time; lasts until used or the shift ends). Never changes the %.', flies: true, radiant: true },
-  audited: { name: 'Audited', desc: 'Fixed stats. Gains no XP. Never injured.', immune: true, noDown: true },
+  eagermop2: { name: 'Eager Mop ✦', kind: 'stat', signature: true, desc: 'Mk II: my bonus also adds +1 to the second-needed stat.', volunteer: true, volunteerBoost: 1, secondBoost: 1, onCompute(c) { drizzleBoost(c); } },
+  radiantlight: { name: 'Radiant Light', kind: 'injury', desc: 'I fly (×0.65). Everyone I go with, including me, gets one shield for their next injury. Doesn\'t change the %.', flies: true, radiant: true },
+  audited: { name: 'Audited', desc: 'My stats stay locked. I don\'t gain XP, and I never get hurt.', immune: true, noDown: true },
 };
 /* v1.10: every power declares where it acts: stat (pentagon -> coverage -> %), cap (acts on the roll itself: re-roll), time (travel/work/expiry),
    rest, xp, injury, info. Explicit `kind` wins; otherwise it is derived from the hooks so a new power can never be left without one. */
@@ -4468,13 +4468,13 @@ const V154_CATALOG = {
   headstart: { name: 'Shortcut', desc: 'Active · 2 per shift. I know a faster way. The whole team on this call gets there in half the time. I have to be going too.', suppress: ['travelMult'], active: 'shortcut', uses: 2, where: 'briefing', needAssigned: true, kind: 'time' },
   secondwind: { name: 'Bounce Back', desc: 'Passive. If a call I am on fails, I am Ready again right away, once per shift. You will see me bounce back. No second roll.', suppress: ['retry'], passive: 'bounceBack', kind: 'time' },
   courierroute: { name: 'Known Streets', desc: 'Passive. Pins in places I already ran this shift show the trip time. Not the hidden requirements, just how long the ride is.', suppress: ['preview'], passive: 'knownStreets', kind: 'info' },
-  headstart2: { name: 'Shortcut ✦', desc: 'MK II: Shortcut three times per shift. No extra Relay button.', suppress: ['travelMult', 'restMult'], active: 'shortcut', uses: 3, where: 'briefing', needAssigned: true, kind: 'time' },
+  headstart2: { name: 'Shortcut ✦', desc: 'Mk II: I can Shortcut three times a shift.', suppress: ['travelMult', 'restMult'], active: 'shortcut', uses: 3, where: 'briefing', needAssigned: true, kind: 'time' },
   /* ---- Ledger ---- */
   runnumbers: { name: 'Red Flag', desc: 'Active · 2 per shift. I stamp a staffed call as underfunded, covers the books, or surplus — a band, not the exact chance. I do not have to sit in a slot. No effect in Easy.', suppress: ['revealOdds', 'preview'], active: 'redFlag', uses: 2, where: 'briefing', infoOnly: true, kind: 'info' },
-  audittrail2: { name: 'Audit Trail ✦', desc: 'MK II: +2 Wits to the team on calls that need Wits 5+. The hidden team XP boost is gone.', suppress: ['xpBoost'], kind: 'stat' },
+  audittrail2: { name: 'Audit Trail ✦', desc: 'Mk II: +2 Wits to the team on calls that need Wits 5+.', suppress: ['xpBoost'], kind: 'stat' },
   /* ---- Marquee ---- */
   headliner: { name: 'Spotlight', desc: 'Active · 2 per shift. I put a spotlight on me or a teammate. That hero gets +2 Presence for this call.', suppress: ['slotBonus'], suppressOnCompute: true, active: 'spotlight', uses: 2, where: 'briefing', kind: 'stat' },
-  ovation: { name: 'Warm Crowd', desc: 'Passive. After a success I am on, the next call in that district starts with a warm crowd (+1 Presence), marked on the pin.', suppress: ['xpBoost'], passive: 'warmCrowd', kind: 'stat' },
+  ovation: { name: 'Warm Crowd', desc: 'After a win I\'m on, the next call in that district starts with +1 Presence.', suppress: ['xpBoost'], passive: 'warmCrowd', kind: 'stat' },
   crowdwork: { name: 'Open With Someone Else', desc: 'Passive. If I am not in slot 1, the hero who is gets +1 Presence. I am working the crowd for them.', suppress: ['aura'], suppressOnCompute: true, passive: 'openSlot1', kind: 'stat' },
   headliner2: { name: 'Spotlight ✦', desc: 'MK II: Spotlight three times per shift. When I put the light on myself, the whole team also gets a +1 Presence warm-crowd lift.', suppress: ['slotBonus', 'aura'], suppressOnCompute: true, active: 'spotlight', uses: 3, where: 'briefing', kind: 'stat' },
   /* ---- Ironmonger ---- */
@@ -4490,19 +4490,19 @@ const V154_CATALOG = {
   /* ---- Gravemoss ---- */
   deeproots: { name: 'Deep Roots', desc: 'Passive. I am planted: I cannot be injured. I am always slow to leave after a call (a longer rest).', suppress: ['ignoreInjury'], passive: 'planted', kind: 'injury' },
   photosynth: { name: 'Sunbreak', desc: 'Active · 2 per shift. I pick an injured hero, even if they are not on my call. Light and leaves wrap them and heal one injury, after a short bask.', suppress: ['heal'], active: 'sunbreak', uses: 2, where: 'map', kind: 'injury' },
-  overgrowth: { name: 'Canopy', desc: 'Active · 1 per shift. A leaf cover grows over this call. The first bad thing there — an injury, or the injury from a failed roll — is blocked, then the canopy withers.', suppress: ['slotBonus'], suppressOnCompute: true, active: 'canopy', uses: 1, where: 'briefing', needAssigned: true, kind: 'injury' },
+  overgrowth: { name: 'Canopy', desc: 'I grow a leaf cover over this call. The first injury there is blocked, then it withers.', suppress: ['slotBonus'], suppressOnCompute: true, active: 'canopy', uses: 1, where: 'briefing', needAssigned: true, kind: 'injury' },
   deeproots2: { name: 'Deep Roots ✦', desc: 'MK II: I still cannot be injured, and I cannot be downed. The district of my last call stays mossy: heroes who start a call there rest a little less.', suppress: ['ignoreInjury', 'noDown', 'aura'], passive: 'planted', kind: 'injury' },
   /* ---- Halogen ---- */
-  prism: { name: 'Rainbow Cue', desc: 'Active · 1 per shift. Colored beams point at the stats the call wants — not the numbers, not the exact chance. No effect in Easy.', suppress: ['aura', 'preview'], suppressOnCompute: true, active: 'rainbowCue', uses: 1, where: 'briefing', infoOnly: true, kind: 'info' },
-  floodlight2: { name: 'Floodlight ✦', desc: 'MK II: teammates get +1 Wits and +1 Agility, and the first injury on a call I am on misses once per shift, with a strobe.', passive: 'strobeOnce', kind: 'stat' },
+  prism: { name: 'Rainbow Cue', desc: 'I paint the stats this call wants — not the numbers or the chance. No effect in Easy.', suppress: ['aura', 'preview'], suppressOnCompute: true, active: 'rainbowCue', uses: 1, where: 'briefing', infoOnly: true, kind: 'info' },
+  floodlight2: { name: 'Floodlight ✦', desc: 'Mk II: teammates get +1 Wits and +1 Agility, and the first injury on a call I\'m on misses once a shift.', passive: 'strobeOnce', kind: 'stat' },
   /* ---- Brass Tack ---- */
   juryrig: { name: 'Duct Tape', desc: 'Active · 1 per shift. If a call I am on would fail, I can tape it together: a messy win. Then I am toasted and rest much longer.', suppress: ['retry'], active: 'ductTape', uses: 1, where: 'reaction', kind: 'cap' },
   oddsometer: { name: 'Spare Part', desc: 'Active · 2 per shift. I hand a teammate a wrench: +1 to a stat you pick, for this call only.', suppress: ['revealOdds'], active: 'sparePart', uses: 2, where: 'briefing', kind: 'stat' },
   /* ---- Murmur ---- */
   soothe: { name: 'Soft Voice', desc: 'Active · 1 per shift. I will talk them down from here, even if every seat is full. I stay free for another call. Nobody on that call gets hurt. I do not add stats.', suppress: ['solo'], active: 'softVoice', uses: 1, where: 'briefing', kind: 'injury' },
   empathy: { name: 'Share the Weight', desc: 'Passive. The first time someone on my call would get hurt this shift, I take the edge off: that injury does not happen, and my next call shows Presence at 0.', suppress: ['heal'], passive: 'shareWeight', kind: 'injury' },
-  kindwords: { name: 'A Kind Word', desc: 'Passive. After a success I am on, each teammate rests a little less. You will see a kind-word spark. No hidden team XP percent.', suppress: ['xpBoost'], passive: 'kindWord', kind: 'rest' },
-  soothe2: { name: 'Soft Voice ✦', desc: 'MK II: Soft Voice twice per shift. On a calmed call, requirements are also shown (not in Easy). The injury-calm still works in Easy.', suppress: ['solo', 'soloMult'], active: 'softVoice', uses: 2, where: 'briefing', kind: 'injury' },
+  kindwords: { name: 'A Kind Word', desc: 'After a win I\'m on, each teammate rests a little less. You\'ll see a spark.', suppress: ['xpBoost'], passive: 'kindWord', kind: 'rest' },
+  soothe2: { name: 'Soft Voice ✦', desc: 'Mk II: I can Soft Voice twice a shift. A calmed call also shows what it needs (not in Easy).', suppress: ['solo', 'soloMult'], active: 'softVoice', uses: 2, where: 'briefing', kind: 'injury' },
   /* ---- Rook ---- */
   readboard: { name: 'Read the Board', desc: 'Passive. While I am at the desk, pending calls show a short cover tip (one hero who would help). Not the exact success chance.', suppress: ['revealOdds'], passive: 'deskTips', kind: 'info' },
   castle: { name: 'Castling', desc: 'Active · 1 per shift. When a teammate on my call is about to be downed, I can castle: they are pulled to rest, and I stay and take the injury.', suppress: ['noDown'], active: 'castling', uses: 1, where: 'reaction', kind: 'injury' },
@@ -4511,28 +4511,28 @@ const V154_CATALOG = {
   updraft: { name: 'Rooftop Hop', desc: 'Active · 2 per shift. I will drop in from the roof. I get there right now. The rest of the team still travels like usual.', suppress: ['travelMult'], active: 'rooftopHop', uses: 2, where: 'briefing', needAssigned: true, kind: 'time' },
   swoop: { name: 'Dive', desc: 'Passive. Once I am on the call, the work goes a little faster. I already looked it over from above.', suppress: ['slotBonus'], suppressOnCompute: true, passive: 'dive', kind: 'time' },
   landing: { name: 'Cat Landing', desc: 'Passive. The first time I would get hurt this shift, I don\'t. I land on my feet.', suppress: ['immune'], passive: 'catLanding', kind: 'injury' },
-  updraft2: { name: 'Rooftop Hop ✦', desc: 'MK II: Rooftop Hop three times per shift. After a Hop, teammates on that call get a short sparkle (+1 Presence) as part of the same jump.', suppress: ['travelMult', 'immuneOnSuccess'], active: 'rooftopHop', uses: 3, where: 'briefing', needAssigned: true, kind: 'time' },
+  updraft2: { name: 'Rooftop Hop ✦', desc: 'Mk II: I can Rooftop Hop three times a shift. After a Hop, teammates get a short +1 Presence sparkle.', suppress: ['travelMult', 'immuneOnSuccess'], active: 'rooftopHop', uses: 3, where: 'briefing', needAssigned: true, kind: 'time' },
   /* ---- Matron ---- */
   curfew: { name: 'Everybody In', desc: 'Active · 1 per shift. I ring the bell: every resting hero is free in about 2 seconds, and anyone with only a few seconds of travel left snaps to arrival.', suppress: ['aura'], active: 'everybodyIn', uses: 1, where: 'map', kind: 'time' },
   timeout: { name: 'Time-Out Chair', desc: 'Active · 2 per shift. I sit an injured hero in the chair: they heal one injury, then must sit out for about 8 seconds.', suppress: ['heal', 'healCount'], active: 'timeOutChair', uses: 2, where: 'map', kind: 'injury' },
   /* ---- Sundial ---- */
   rewind: { name: 'Wind Back', desc: 'Active · 1 per shift. While a team is still traveling, I can undo the send: they bounce back to the desk and the call is pending again. Not once work has started.', suppress: ['retry'], active: 'windBack', uses: 1, where: 'map', kind: 'time' },
-  glimpse: { name: 'Future Roster', desc: 'Active · 1 per shift. A ghost copy of the roster slides in: who will still be busy, and who will be free, about 20 seconds from now. Still useful in Easy.', suppress: ['revealOdds'], active: 'futureRoster', uses: 1, where: 'map', kind: 'info' },
+  glimpse: { name: 'Future Roster', desc: 'I show a ghost roster: who will be busy or free in about 20 seconds. Still works in Easy.', suppress: ['revealOdds'], active: 'futureRoster', uses: 1, where: 'map', kind: 'info' },
   /* ---- Snare ---- */
   tripwire: { name: 'Set a Trap', desc: 'Active · 2 per shift. I wire a pending call. When any team arrives, the trap springs: Caught, and that team gets +2 Agility for the call. If the call expires first, the trap is wasted.', suppress: ['slotBonus'], suppressOnCompute: true, active: 'setTrap', uses: 2, where: 'map', kind: 'stat' },
-  netgun: { name: 'Spring Net', desc: 'Passive. After a success I am on, that district\'s next call is already snared: work there is a little shorter. You will see the leftover net on the pin.', suppress: ['slotBonus'], suppressOnCompute: true, passive: 'springNet', kind: 'time' },
+  netgun: { name: 'Spring Net', desc: 'After a win I\'m on, the next call there is already snared: work is a little shorter.', suppress: ['slotBonus'], suppressOnCompute: true, passive: 'springNet', kind: 'time' },
   lure: { name: 'Lure', desc: 'Passive. A call I am assigned to waits a little longer (about +5 seconds). The bait is already out. No hidden requirements dump.', suppress: ['preview'], passive: 'lureWait', kind: 'time' },
-  tripwire2: { name: 'Set a Trap ✦', desc: 'MK II: three traps per shift, and a sprung trap also cushions the landing: the arriving team is safe from the first injury.', suppress: ['slotBonus'], suppressOnCompute: true, active: 'setTrap', uses: 3, where: 'map', kind: 'stat' },
+  tripwire2: { name: 'Set a Trap ✦', desc: 'Mk II: I get three traps a shift, and a sprung trap also blocks the first injury.', suppress: ['slotBonus'], suppressOnCompute: true, active: 'setTrap', uses: 3, where: 'map', kind: 'stat' },
   /* ---- Foghorn ---- */
-  bellow: { name: 'Ahoy', desc: 'Active · 2 per shift. A huge AHOY burst: that call\'s timer pauses for about 5 seconds, and teammates there get +1 Presence.', suppress: ['aura'], suppressOnCompute: true, active: 'ahoy', uses: 2, where: 'map', kind: 'stat' },
-  shanty: { name: 'Sing-Along', desc: 'Passive. On a call I am on, we work in time (shorter work). After a success, each teammate gets a small personal XP spark, not a hidden team percent.', suppress: ['xpBoost'], passive: 'singAlong', kind: 'xp' },
+  bellow: { name: 'Ahoy', desc: 'I belt a huge AHOY: that timer pauses about 5 seconds, and teammates there get +1 Presence.', suppress: ['aura'], suppressOnCompute: true, active: 'ahoy', uses: 2, where: 'map', kind: 'stat' },
+  shanty: { name: 'Sing-Along', desc: 'On a call I\'m on, the work takes a little less time. After a win, each teammate gets a small XP spark.', suppress: ['xpBoost'], passive: 'singAlong', kind: 'xp' },
   anchor: { name: 'Drop Anchor', desc: 'Passive. I cannot be downed on a call I am on. If that would have downed me, I rest longer after — I am the anchor.', suppress: ['ignoreInjury'], passive: 'anchorDown', kind: 'injury' },
-  bellow2: { name: 'Ahoy ✦', desc: 'MK II: Ahoy three times per shift, and the shout also rallies their arms: teammates get +1 Might as well.', suppress: ['aura'], suppressOnCompute: true, active: 'ahoy', uses: 3, where: 'map', kind: 'stat' },
+  bellow2: { name: 'Ahoy ✦', desc: 'Mk II: I can Ahoy three times a shift, and teammates also get +1 Might.', suppress: ['aura'], suppressOnCompute: true, active: 'ahoy', uses: 3, where: 'map', kind: 'stat' },
   /* ---- Tidewall ---- */
   breakwater: { name: 'Floodgate', desc: 'Active · 1 per shift. I pick a pending call and hold the water. That timer gets a clear +12 seconds, when I choose, not at the last second by itself.', suppress: ['aura'], active: 'floodgate', uses: 1, where: 'map', kind: 'time' },
   riptide: { name: 'Current', desc: 'Passive. When I finish a call, I ride back fast: my rest after that call is cut in half. Always, no button.', suppress: ['travelMult'], passive: 'tideRest', kind: 'rest' },
   undertow: { name: 'Undertow', desc: 'Passive. The first injury on my call each shift is swallowed by the water. You will see it splash, then it is gone.', suppress: ['immune'], passive: 'tideCushion', kind: 'injury' },
-  breakwater2: { name: 'Floodgate ✦', desc: 'MK II: Floodgate twice per shift. Teammates on a Floodgate call can still be injured, but they cannot be downed there.', suppress: ['aura'], active: 'floodgate', uses: 2, where: 'map', kind: 'time' },
+  breakwater2: { name: 'Floodgate ✦', desc: 'Mk II: I can Floodgate twice a shift. Teammates there can still get hurt, but they can\'t be Downed.', suppress: ['aura'], active: 'floodgate', uses: 2, where: 'map', kind: 'time' },
   /* ---- Drizzle ---- */
   holywater: { name: 'Sprinkler', desc: 'Active · 2 per shift. I stop volunteering. I still get +1 to the call\'s top stat on every call you send me on. I can spray an injured teammate on that call to heal one injury (a visible puddle).', suppress: ['heal', 'healCount'], active: 'sprinkler', uses: 2, where: 'briefing', needAssigned: true, kind: 'stat' }
 };
@@ -4984,8 +4984,8 @@ function v154FailSaves(camp, S, call, R) {
   const out = [];
   const team = (call.team || []).map(id => camp.heroes[id]).filter(Boolean);
   for (const h of team) {
-    if (v154Has(h, 'ductTape') && v154UsesLeft(h, v154Pid(h, 'ductTape')) > 0) out.push({ kind: 'ductTape', hero: h, pid: v154Pid(h, 'ductTape'), label: 'DUCT TAPE', text: h.codename + ' can tape it together for a messy win, then he rests much longer.' });
-    if (v154Has(h, 'holdStill') && v154UsesLeft(h, v154Pid(h, 'holdStill')) > 0 && (call.assigned || []).some(x => !x)) out.push({ kind: 'holdStill', hero: h, pid: v154Pid(h, 'holdStill'), label: 'HOLD STILL', text: h.codename + ' can pin the target for about 10 seconds. Send one backup into an empty slot.' });
+    if (v154Has(h, 'ductTape') && v154UsesLeft(h, v154Pid(h, 'ductTape')) > 0) out.push({ kind: 'ductTape', hero: h, pid: v154Pid(h, 'ductTape'), label: 'DUCT TAPE', text: 'I can tape it together for a messy win, then I rest much longer.' });
+    if (v154Has(h, 'holdStill') && v154UsesLeft(h, v154Pid(h, 'holdStill')) > 0 && (call.assigned || []).some(x => !x)) out.push({ kind: 'holdStill', hero: h, pid: v154Pid(h, 'holdStill'), label: 'HOLD STILL', text: 'I can pin the target for about 10 seconds. Send one backup into an empty slot.' });
   }
   return out;
 }
@@ -4998,10 +4998,10 @@ function v154InjSaves(camp, S, call, R) {
   for (const ev of plan.hits) {
     if (!ev.hit) continue;
     const h = camp.heroes[ev.id]; if (!h) continue;
-    if (v154Has(h, 'standHeat') && v154UsesLeft(h, v154Pid(h, 'standHeat')) > 0) out.push({ kind: 'standHeat', hero: h, target: h, pid: v154Pid(h, 'standHeat'), label: 'STAND THE HEAT', text: h.codename + ' can come out of the fire: ignore this injury and gain +1 Might for the shift.' });
+    if (v154Has(h, 'standHeat') && v154UsesLeft(h, v154Pid(h, 'standHeat')) > 0) out.push({ kind: 'standHeat', hero: h, target: h, pid: v154Pid(h, 'standHeat'), label: 'STAND THE HEAT', text: 'I can come out of the fire: ignore this injury and gain +1 Might for the shift.' });
     if (ev.wouldDown) {
       const rk = v154Ready(camp, S, 'castling').find(x => (call.team || []).includes(x.id) && x.id !== h.id);
-      if (rk) out.push({ kind: 'castling', hero: rk, target: h, pid: v154Pid(rk, 'castling'), label: 'CASTLING', text: rk.codename + ' can pull ' + h.codename + ' to safety and take the injury himself.' });
+      if (rk) out.push({ kind: 'castling', hero: rk, target: h, pid: v154Pid(rk, 'castling'), label: 'CASTLING', text: 'I can pull ' + h.codename + ' to safety and take the injury myself.' });
     }
   }
   return out;
