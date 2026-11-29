@@ -814,25 +814,6 @@ html.hard-grey #game,html.hard-grey #modal,html.hard-grey #lvlBanner,html.hard-g
  .scr.mode151 .card{margin:2px 0;padding:6px 10px}
 }
 
-
-/* v1.52.0 active powers */
-#btnPowers.lit { box-shadow: 0 0 0 2px var(--accent, #ffd23f); }
-.v152-brief-row, .v152-after, .v152-prompt .row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
-.v152-btn { font-size: 12px; padding: 6px 8px; }
-.v152-btn.used, .v152-btn[disabled] { opacity: .55; }
-.v152-stamps { display: flex; flex-wrap: wrap; gap: 4px; }
-.v152-stamp { display: inline-block; font-size: 11px; padding: 2px 6px; border: 1px solid var(--line, #334); border-radius: 999px; }
-.v152-prompt { margin-top: 8px; }
-.v152-card { margin-bottom: 8px; }
-.v152-card small { opacity: .7; }
-.v152-pick { margin: 6px 0; }
-.v152-pick .row, .v152-card .row { display: flex; flex-wrap: wrap; gap: 6px; }
-.v152-fr { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line, #223); font-size: 13px; }
-#btnPowers { font-size: 16px; }
-@media (max-width: 420px) {
-  .v152-brief-row .btn, .v152-after .btn { flex: 1 1 auto; min-width: 0; }
-}
-
 /* ================= v1.9.0 LOOKS (visual only) ================= */
 @font-face{font-family:"ND Bangers";src:url(fonts/bangers.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"ND Rajdhani";src:url(fonts/rajdhani.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -1156,7 +1137,6 @@ html[data-look] .note.instafail-note.if-notice{background:#d0102a!important;colo
       <button id="btnBank" class="ib hidden" aria-label="Spend banked skill points">★!</button>
       <button id="btnSpeed" class="ib" aria-label="Speed">1×</button>
       <button id="btnTools" class="ib" aria-label="Tools">🧰</button>
-      <button id="btnPowers" class="ib hidden" aria-label="Hero powers">⚡</button>
     </header>
     <div id="finale" class="hidden"><div class="fb"><small>🏙 CITY</small><div class="bar"><i id="cityBar"></i></div><b id="cityVal">100</b></div><div class="fb"><small id="bossLbl">☠ NIGHT MAYOR</small><div class="bar boss"><i id="bossBar"></i></div><b id="bossVal">5/5</b></div></div>
     <div id="finBanner" class="hidden"></div>
@@ -1185,7 +1165,7 @@ html[data-look] .note.instafail-note.if-notice{background:#d0102a!important;colo
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.53.0';
+<script>window.ND_VERSION='nd-v1.51.0';
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -1281,7 +1261,6 @@ const CONFIG = {
   v144: { bossPenalty: true, bossTimetable: true, s8Drain: true, solstice: true, fireArt: true },
   v150: { settings: true }, // v1.50.0 (Craig t227u/t228u): slim title with one SETTINGS button (full-screen Settings, 5 sections), Seed box on the New Campaign screen. Off = v1.49.0 title.
   v151: { modes: true }, // v1.51.0 (Craig t229u/t230u): Campaign Mode + Infinite Dispatch Mode screens; Infinite Shift renamed to Infinite Dispatch. Off = v1.50.0 title and wording.
-  v152: { powers: true }, // v1.52.0 (Craig t235u/t236u): unique active replacements for 53 repeat powers among the 21 non-Original heroes. Off = v1.51.0 power behavior exactly.
   v149: { hudColor: true }, // v1.49.0 (Craig t222u-t226u): one hacking counter everywhere in the Kill Switch style: colour emoji ⚡ ⛏️ 🗝️, 📁x/y instead of FILES, red ❤️ hearts (lost = same heart dimmed grey), ❤️∞ unlimited, REBOOT −1❤️; off = v1.48.0
   v148: { squeeze: true }, // v1.48.0 (Craig t220u/t221u): Knuckles' Squeeze In slot is his alone: never an empty slot for other powers, no ghosts, no slot bonus, only he can fill it by any route, drawn 70% size
   v147: { arrowDpad: true, keypadFit: true }, // v1.47.0 (Craig t217u-t219u): ⇄ arrow locks typed on the d-pad/swipes like ⚒ bridge nodes, one shared entry bar (code + CANCEL) for bridges/arrow/number locks, one tap/swipe = one arrow, ACT inert while typing, no arrow guessing before the ⌨ terminal; number keypad sized to fit
@@ -1458,47 +1437,47 @@ const SLAB_SLOTS = [0, 1, 3, 2];
 const SIGNATURES = { overclock: 'overclock2', doubletake: 'doubletake2', settlingin: 'settlingin2', soloact: 'soloact2', borrowedtime: 'borrowedtime2', shiftchange: 'shiftchange2', thickskull: 'thickskull2', positions: 'positions2',
   breakwater: 'breakwater2', headstart: 'headstart2', audittrail: 'audittrail2', headliner: 'headliner2', hammertime: 'hammertime2', coil: 'coil2', jumpstart: 'jumpstart2', deeproots: 'deeproots2', floodlight: 'floodlight2', toolbelt: 'toolbelt2', soothe: 'soothe2', readboard: 'readboard2', updraft: 'updraft2', naptime: 'naptime2', headtime: 'headtime2', tripwire: 'tripwire2', bellow: 'bellow2', moodswing: 'moodswing2', eagermop: 'eagermop2' };
 const POWERS = {
-  overclock: { name: 'Overclock', desc: 'Each win: +1 Might and Agility. A fail resets. Flybae (×0.65).', flies: true, onCompute(c) { const s = c.hero.streak || 0; c.st[0] += s; c.st[2] += s; }, onResult(c) { c.hero.streak = c.success ? (c.hero.streak || 0) + 1 : 0; } },
-  comet: { name: 'Comet', desc: '1+ Overclock: trip and work ×0.6. Fail at 2+ Downs her.', travelMult: 0.6, workMult: 0.6, travelNeedsStreak: 1, burnout: 2, burnoutDown: true },
-  supernova: { name: 'Supernova', desc: '2+ Overclock: Might and Agility 10, skip rest; fail: both 1 next.', supernova: true, restMult: 0, restNeedsStreak: 2, onCompute(c) { const h = c.hero; if (h.burnt) { c.st[0] = 1; c.st[2] = 1; } else if ((h.streak || 0) >= 2) { c.st[0] = Math.max(c.st[0], 10); c.st[2] = Math.max(c.st[2], 10); } }, onResult(c) { const h = c.hero; if (h.burnt) h.burnt = false; else if (!c.success && (c.prev || 0) >= 2) h.burnt = true; } },
-  doubletake: { name: 'Double Take', desc: 'Left hero + empty slot: half-copy (coverage only; never a second try).', illusion: true, illusionRatio: 0.5, illusionNeedsEmpty: true },
-  perfectcopy: { name: 'Perfect Copy', desc: 'Full copy of the left hero (same rules); never a second try.', illusion: true, illusionRatio: 1, illusionNeedsEmpty: true },
-  longrangeillusion: { name: 'Long Range Illusion', desc: 'Once a shift, a vanishing call stays +8 seconds.', extendExpiry: true },
+  overclock: { name: 'Overclock', desc: '+1 Might and Agility for every success this shift. Resets on a failure. Flybae: she flies to calls (travel ×0.65).', flies: true, onCompute(c) { const s = c.hero.streak || 0; c.st[0] += s; c.st[2] += s; }, onResult(c) { c.hero.streak = c.success ? (c.hero.streak || 0) + 1 : 0; } },
+  comet: { name: 'Comet', desc: 'While Overclock has 1+ stacks, travel and work time ×0.6. A failure with 2+ stacks Downs her.', travelMult: 0.6, workMult: 0.6, travelNeedsStreak: 1, burnout: 2, burnoutDown: true },
+  supernova: { name: 'Supernova', desc: 'At 2+ Overclock stacks, Might and Agility jump to 10 and she skips rest after the call. A failure at 2+ stacks drops both to 1 for her next call.', supernova: true, restMult: 0, restNeedsStreak: 2, onCompute(c) { const h = c.hero; if (h.burnt) { c.st[0] = 1; c.st[2] = 1; } else if ((h.streak || 0) >= 2) { c.st[0] = Math.max(c.st[0], 10); c.st[2] = Math.max(c.st[2], 10); } }, onResult(c) { const h = c.hero; if (h.burnt) h.burnt = false; else if (!c.success && (c.prev || 0) >= 2) h.burnt = true; } },
+  doubletake: { name: 'Double Take', desc: 'Doppelganger: if a hero is in the slot to her LEFT and at least one slot is empty, fills an empty slot with a half-copy of that hero\'s final stats (coverage only; no XP, injury, or synergy). Full team or no left neighbor: no effect. Never a second roll.', illusion: true, illusionRatio: 0.5, illusionNeedsEmpty: true },
+  perfectcopy: { name: 'Perfect Copy', desc: 'Double Take copies 100% of the left-slot hero instead of 50% (same empty-slot + left-neighbor rules). Never a second roll.', illusion: true, illusionRatio: 1, illusionNeedsEmpty: true },
+  longrangeillusion: { name: 'Long Range Illusion', desc: 'Once per shift, while she is on shift, a call about to expire stays up +8 s.', extendExpiry: true },
   silvertongue: { name: 'Silver Tongue', desc: 'Slot bonus: +2 Presence in slot 1, +1 Wits in slot 2.', slotBonus: true, onCompute(c) { if (c.slot === 0) c.st[3] += 2; if (c.slot === 1) c.st[4] += 1; } },
-  settlingin: { name: 'Settling In', desc: 'Slots +2: Might, Endurance, Presence, Agility; other stats −1.', slotBonus: true, onCompute(c) { const k = SLAB_SLOTS[c.slot % 4]; for (let i = 0; i < 5; i++) c.st[i] += (i === k ? 2 : -1); } },
-  spreadthin: { name: 'Spread Thin', desc: 'Each empty slot adds 25% of his stats (max +100%, cap 10).', spread: 0.25 },
-  foundhimself: { name: 'Found Himself', desc: 'Once a shift, reshuffle his stats; same total, not mid-call.', respecOncePerShift: true },
-  soloact: { name: 'Solo Act', desc: 'Alone, trip and work are ×0.6.', solo: true },
-  wolfpack: { name: 'Wolf Pack', desc: 'If she\'s on the call, team XP doubles (biggest double wins).', xpBoost: 1.0 },
-  eartoground: { name: 'Ear to the Ground', desc: 'On shift, hover calls to see slots and type, not needs.', previewMeta: true },
-  borrowedtime: { name: 'Borrowed Time', desc: 'Life Trade: heal one sent with her, then +1 Presence or Endurance.', heal: true, lifeTrade: true },
-  visions: { name: 'Life Trade Visions', desc: 'After a heal, her next call shows what it needs.', visionAfterHeal: true },
-  portalritual: { name: 'Portal Ritual', desc: 'After a heal, once a shift her next trip is ×0.3.', portalAfterHeal: true },
+  settlingin: { name: 'Settling In', desc: 'Slot bonus: slot 1 +2 Might, slot 2 +2 Endurance, slot 3 +2 Presence, slot 4 +2 Agility; -1 to the other stats. (Dispatch Diamond slot table not fully public — Night Desk map kept.)', slotBonus: true, onCompute(c) { const k = SLAB_SLOTS[c.slot % 4]; for (let i = 0; i < 5; i++) c.st[i] += (i === k ? 2 : -1); } },
+  spreadthin: { name: 'Spread Thin', desc: 'Fills the gaps: each EMPTY slot on his call adds 25% of his stats to the team (fractions kept, up to +100% = 200% of his contribution, team cap 10).', spread: 0.25 },
+  foundhimself: { name: 'Found Himself', desc: 'Once per shift, open his hero card to redistribute all of his stat points (same total). Does not change mid-call %.', respecOncePerShift: true },
+  soloact: { name: 'Solo Act', desc: 'Travel and work time x0.6 when sent alone.', solo: true },
+  wolfpack: { name: 'Wolf Pack', desc: 'If she is on the call, team XP is doubled (+100%). XP doubles never stack — the larger bonus wins.', xpBoost: 1.0 },
+  eartoground: { name: 'Ear to the Ground', desc: 'While she is on shift, hovering upcoming calls on the map shows their slot count and type/tags (not full requirements).', previewMeta: true },
+  borrowedtime: { name: 'Borrowed Time', desc: 'Life Trade: heals one injury on a teammate sent with her. After a heal, she gains +1 Presence or +1 Endurance for the shift (your choice; stacks). No heal → no stack.', heal: true, lifeTrade: true },
+  visions: { name: 'Life Trade Visions', desc: 'After she heals someone, her next assigned call reveals its requirements in the briefing.', visionAfterHeal: true },
+  portalritual: { name: 'Portal Ritual', desc: 'After she heals someone, once per shift her next travel is ×0.3 (portal approx).', portalAfterHeal: true },
   covenpay: { name: 'Coven Pay', desc: 'Team XP +20% on calls she joins.', xpBoost: 0.20 },
   lastrites: { name: 'Last Rites', desc: 'Once per shift, if a call she is on fails, roll again against the same chance.', retry: true },
-  shiftchange: { name: 'Shift Change', desc: 'After each call, swap Day/Night (Might↔Wits, Endurance↔Presence). Night flies and carries (×0.65).', swap: true, flies: true, travelMult: 0.65, carryTravel: true, formGateTravel: 'night' },
-  batshit: { name: 'Bat Shit', desc: 'Night form: can\'t be hurt; rest halved.', formGate: 'night', immune: true, restMult: 0.5 },
-  talkshit: { name: 'Talk Shit', desc: 'Day form: once a shift, a fail gets one more try.', formGate: 'day', retry: true },
+  shiftchange: { name: 'Shift Change', desc: 'Day form (brains) and Night form (brawn) swap after every call: Might↔Wits, Endurance↔Presence. Strong Back: in Night form he flies and carries the team (travel ×0.65).', swap: true, flies: true, travelMult: 0.65, carryTravel: true, formGateTravel: 'night' },
+  batshit: { name: 'Bat Shit', desc: 'Night form only: immune to injuries; rest time halved.', formGate: 'night', immune: true, restMult: 0.5 },
+  talkshit: { name: 'Talk Shit', desc: 'Day form only: once per shift, if a call he is on fails, roll again against the same chance.', formGate: 'day', retry: true },
   eavesdrop: { name: 'Eavesdrop', desc: 'Hears everything: reveals call requirements in the briefing when assigned.', preview: true },
   nightowl: { name: 'Night Owl', slotBonus: true, desc: 'Slot bonus: +2 Wits in slot 2, +1 Agility in slot 3.', onCompute(c) { if (c.slot === 1) c.st[4] += 2; if (c.slot === 2) c.st[2] += 1; } },
-  thickskull: { name: 'Thick Skull', desc: 'Injuries don\'t weaken him; never Downed.', ignoreInjury: true, noDown: true },
-  squeezein: { name: 'Squeeze In', get desc() { return (CONFIG.v148 && CONFIG.v148.squeeze) ? 'Under 4 slots, adds a tiny slot only he fills (not empty).' : 'On a call with fewer than 4 slots, adds one exclusive slot only he can fill (up to 4 total).'; }, extraSlot: true },
-  harderhead: { name: 'Harder Head', desc: 'Hurt: +2 Might and Endurance; rest ×0.5.', onCompute(c) { if (c.hero.powers.includes('thickskull2')) return; if (c.hero.injuries > 0) { c.st[0] += 2; c.st[1] += 2; } }, restMult: 0.5, restWhileInjured: true },
+  thickskull: { name: 'Thick Skull', desc: 'Ignores injury debuffs and can never be Downed.', ignoreInjury: true, noDown: true },
+  squeezein: { name: 'Squeeze In', get desc() { return (CONFIG.v148 && CONFIG.v148.squeeze) ? 'On a call with fewer than 4 slots, adds a smaller slot only he can fill. It never counts as an empty slot for other powers.' : 'On a call with fewer than 4 slots, adds one exclusive slot only he can fill (up to 4 total).'; }, extraSlot: true },
+  harderhead: { name: 'Harder Head', desc: 'While injured: +2 Might, +2 Endurance, and rest ×0.5.', onCompute(c) { if (c.hero.powers.includes('thickskull2')) return; if (c.hero.injuries > 0) { c.st[0] += 2; c.st[1] += 2; } }, restMult: 0.5, restWhileInjured: true },
   musclememory: { name: 'Muscle Memory', desc: 'Momentum: +1 Might per success this shift, resets on a failure.', onCompute(c) { c.st[0] += (c.hero.streak2 || 0); }, onResult(c) { c.hero.streak2 = c.success ? (c.hero.streak2 || 0) + 1 : 0; } },
   runningtab: { name: 'Running Tab', desc: 'Knows every shortcut: travel time x0.7.', travelMult: CONFIG.shortTravelMult },
-  positions: { name: 'Positions', slotBonus: true, desc: 'Slot 1 +1 Might, 2 +1 Agility; she flies En L\'air (×0.65).', flies: true, onCompute(c) { if (c.hero.powers.includes('alaseconde')) return; if (c.slot === 0) c.st[0] += 1; if (c.slot === 1) c.st[2] += 1; } },
-  encoredanse: { name: 'Encore Dansé', desc: 'Once a shift, a fail she is on gets one more try.', retry: true },
-  alaseconde: { name: 'À la Seconde', slotBonus: true, desc: 'Slot 1 +3 Might, slot 2 +3 Agility (replaces +1/+1).', onCompute(c) { if (c.slot === 0) c.st[0] += 3; if (c.slot === 1) c.st[2] += 3; } },
+  positions: { name: 'Positions', slotBonus: true, desc: 'Slot bonus: +1 Might in slot 1, +1 Agility in slot 2. En L\'air: she flies to calls (travel ×0.65).', flies: true, onCompute(c) { if (c.hero.powers.includes('alaseconde')) return; if (c.slot === 0) c.st[0] += 1; if (c.slot === 1) c.st[2] += 1; } },
+  encoredanse: { name: 'Encore Dansé', desc: 'Once per shift, if a call she is on fails, roll again against the same chance.', retry: true },
+  alaseconde: { name: 'À la Seconde', slotBonus: true, desc: 'Upgrades Positions: +3 Might in slot 1 and +3 Agility in slot 2 (replaces the +1/+1).', onCompute(c) { if (c.slot === 0) c.st[0] += 3; if (c.slot === 1) c.st[2] += 3; } },
   lightfeet: { name: 'Light Feet', desc: 'Travel time x0.7.', travelMult: CONFIG.shortTravelMult },
   // ---- Signature upgrades (LV 8) ----
-  overclock2: { name: 'Overclock ✦', signature: true, desc: 'Mk II: +1 Might and Agility per win (max +4); fail drops 2. Flybae (×0.65).', flies: true, onCompute(c) { const s = Math.min(4, c.hero.streak || 0); c.st[0] += s; c.st[2] += s; }, onResult(c) { c.hero.streak = c.success ? Math.min(4, (c.hero.streak || 0) + 1) : Math.max(0, (c.hero.streak || 0) - 2); } },
-  doubletake2: { name: 'Hall of Mirrors ✦', signature: true, desc: 'Mk II: left half-copy plus +8s once a shift; no right copy.', illusion: true, illusionRatio: 0.5, illusionNeedsEmpty: true, extendExpiry: true },
-  settlingin2: { name: 'Settling In ✦', signature: true, slotBonus: true, desc: 'Mk II: +3 Might, Endurance, Presence, Agility by slot; no penalty.', onCompute(c) { c.st[SLAB_SLOTS[c.slot % 4]] += 3; } },
-  soloact2: { name: 'Solo Act ✦', signature: true, desc: 'Mk II: alone ×0.45 trip and work; solo win +25% XP.', solo: true, soloMult: 0.45, soloXpBoost: 0.25 },
-  borrowedtime2: { name: 'Borrowed Time ✦', signature: true, desc: 'Mk II: heal up to 2; each gives +1 Presence or Endurance.', heal: true, lifeTrade: true, healCount: 2 },
-  shiftchange2: { name: 'Shift Change ✦', signature: true, desc: 'Mk II: still swaps; toggle once a shift. Night still carries (×0.65).', swap: true, manualToggle: true, flies: true, travelMult: 0.65, carryTravel: true, formGateTravel: 'night' },
-  thickskull2: { name: 'Thick Skull ✦', signature: true, desc: 'Mk II: never weakened or Downed; hurt +3 Might and Endurance, half rest.', ignoreInjury: true, noDown: true, onCompute(c) { if (c.hero.injuries > 0) { c.st[0] += 3; c.st[1] += 3; } }, restMult: 0.5, restWhileInjured: true },
-  positions2: { name: 'Positions ✦', signature: true, slotBonus: true, desc: 'Mk II: +2 Might (slot 1), +2 Agility (slot 2). Still flies.', flies: true, onCompute(c) { if (c.hero.powers.includes('alaseconde')) return; if (c.slot === 0) c.st[0] += 2; if (c.slot === 1) c.st[2] += 2; } },
+  overclock2: { name: 'Overclock ✦', signature: true, desc: 'MK II: +1 Might and Agility per success (max +4). A failure only removes 2 stacks. Still flies (travel ×0.65).', flies: true, onCompute(c) { const s = Math.min(4, c.hero.streak || 0); c.st[0] += s; c.st[2] += s; }, onResult(c) { c.hero.streak = c.success ? Math.min(4, (c.hero.streak || 0) + 1) : Math.max(0, (c.hero.streak || 0) - 2); } },
+  doubletake2: { name: 'Hall of Mirrors ✦', signature: true, desc: 'MK II: Double Take (half-copy of left into an empty slot) plus Long Range Illusion once per shift. Never a second roll; no right-side copy.', illusion: true, illusionRatio: 0.5, illusionNeedsEmpty: true, extendExpiry: true },
+  settlingin2: { name: 'Settling In ✦', signature: true, slotBonus: true, desc: 'MK II: slot bonus +3 (slot 1 Might, 2 Endurance, 3 Presence, 4 Agility) with no penalty.', onCompute(c) { c.st[SLAB_SLOTS[c.slot % 4]] += 3; } },
+  soloact2: { name: 'Solo Act ✦', signature: true, desc: 'MK II: solo travel and work x0.45, and a solo success gives +25% XP.', solo: true, soloMult: 0.45, soloXpBoost: 0.25 },
+  borrowedtime2: { name: 'Borrowed Time ✦', signature: true, desc: 'MK II: heals up to 2 injured teammates. After each heal, +1 Presence or +1 Endurance (your choice; stacks).', heal: true, lifeTrade: true, healCount: 2 },
+  shiftchange2: { name: 'Shift Change ✦', signature: true, desc: 'MK II: forms still swap after each call, and you may toggle the form manually once per shift (hero info). Strong Back still applies in Night form.', swap: true, manualToggle: true, flies: true, travelMult: 0.65, carryTravel: true, formGateTravel: 'night' },
+  thickskull2: { name: 'Thick Skull ✦', signature: true, desc: 'MK II: ignores injury debuffs, can never be Downed, and while injured gets +3 Might, +3 Endurance, and rest ×0.5 (deepens Harder Head without granting Squeeze In).', ignoreInjury: true, noDown: true, onCompute(c) { if (c.hero.injuries > 0) { c.st[0] += 3; c.st[1] += 3; } }, restMult: 0.5, restWhileInjured: true },
+  positions2: { name: 'Positions ✦', signature: true, slotBonus: true, desc: 'MK II: Positions becomes +2 Might in slot 1 and +2 Agility in slot 2. Still flies. Does not grant Encore Dansé or full À la Seconde.', flies: true, onCompute(c) { if (c.hero.powers.includes('alaseconde')) return; if (c.slot === 0) c.st[0] += 2; if (c.slot === 1) c.st[2] += 2; } },
 
 
   // ---- v1.3 new-hero powers. New hooks: aura (adds to OTHER heroes on the call, max per stat), smallTeam {max, add}, restMult, injuryShield ----
@@ -1510,26 +1489,26 @@ const POWERS = {
   secondwind: { name: 'Second Wind', desc: 'Once per shift, if a call he is on fails, roll again against the same chance.', retry: true },
   courierroute: { name: 'Courier Route', desc: 'Has run every route: reveals call requirements in the briefing when assigned.', preview: true },
   headstart2: { name: 'Head Start ✦', signature: true, desc: 'MK II: travel time x0.45 and rests half as long between calls.', travelMult: 0.45, restMult: 0.5 },
-  audittrail: { name: 'Audit Trail', desc: 'Follows the money: +1 Wits on calls needing Wits 5+.', onCompute(c) { if (c.req && c.req[4] >= 5) c.st[4] += 1; } },
+  audittrail: { name: 'Audit Trail', desc: 'Follows the money: +1 Wits to the team on calls that need Wits 5+.', onCompute(c) { if (c.req && c.req[4] >= 5) c.st[4] += 1; } },
   runnumbers: { name: 'Run the Numbers', desc: 'The numbers never lie: while she is slotted, the briefing shows the success chance and reveals the call requirements.', revealOdds: true, preview: true }, // v1.32.0: replaces Compound Interest
   fineprint: { name: 'Fine Print', slotBonus: true, desc: '(Retired) Slot bonus: +2 Wits in slot 1.', onCompute(c) { if (c.slot === 0) c.st[4] += 2; } }, // kept for old saves until migrate
-  codewhisper: { name: 'Code Whisper', kind: 'hack', hack: 'code', desc: 'Once a hack, re-show a code already read (hack only).', },
+  codewhisper: { name: 'Code Whisper', kind: 'hack', hack: 'code', desc: 'Hacking: once per hack, re-show a lock or arrow code you already read (no walking back). Does nothing on normal calls.', },
   audittrail2: { name: 'Audit Trail ✦', signature: true, desc: 'MK II: +2 Wits to the team on calls that need Wits 5+, and team XP +15% on her calls.', xpBoost: 0.15, onCompute(c) { if (c.req && c.req[4] >= 5) c.st[4] += 2; } },
   headliner: { name: 'Headliner', slotBonus: true, desc: 'Slot bonus: +2 Presence in slot 1.', onCompute(c) { if (c.slot === 0) c.st[3] += 2; } },
   ovation: { name: 'Standing Ovation', desc: 'Team XP +20% on calls he joins.', xpBoost: 0.20 },
   crowdwork: { name: 'Crowd Work', desc: 'Aura: warms up the room, teammates get +1 Presence (doesn\'t stack with the same aura).', aura: [0, 0, 0, 1, 0] },
   headliner2: { name: 'Headliner ✦', signature: true, slotBonus: true, desc: 'MK II: +3 Presence in slot 1, and aura: teammates get +1 Presence (doesn\'t stack with the same aura).', onCompute(c) { if (c.slot === 0) c.st[3] += 3; }, aura: [0, 0, 0, 1, 0] },
-  hammertime: { name: 'Hammer Time', desc: 'Each win: +1 Might (max +3). A fail resets.', onCompute(c) { c.st[0] += Math.min(3, c.hero.streak || 0); }, onResult(c) { c.hero.streak = c.success ? (c.hero.streak || 0) + 1 : 0; } },
+  hammertime: { name: 'Hammer Time', desc: '+1 Might for every success this shift (max +3). Resets on a failure.', onCompute(c) { c.st[0] += Math.min(3, c.hero.streak || 0); }, onResult(c) { c.hero.streak = c.success ? (c.hero.streak || 0) + 1 : 0; } },
   anvil: { name: 'Anvil', desc: 'Ignores injury debuffs.', ignoreInjury: true },
   forgeahead: { name: 'Forge Ahead', desc: 'Travel time x0.7.', travelMult: CONFIG.shortTravelMult },
-  hammertime2: { name: 'Hammer Time ✦', signature: true, desc: 'Mk II: +1 Might per win (max +5); fail drops 1.', onCompute(c) { c.st[0] += Math.min(5, c.hero.streak || 0); }, onResult(c) { c.hero.streak = c.success ? Math.min(5, (c.hero.streak || 0) + 1) : Math.max(0, (c.hero.streak || 0) - 1); } },
+  hammertime2: { name: 'Hammer Time ✦', signature: true, desc: 'MK II: +1 Might per success (max +5); a failure only removes 1 stack.', onCompute(c) { c.st[0] += Math.min(5, c.hero.streak || 0); }, onResult(c) { c.hero.streak = c.success ? Math.min(5, (c.hero.streak || 0) + 1) : Math.max(0, (c.hero.streak || 0) - 1); } },
   coil: { name: 'Coil', desc: '+2 Might on calls with 2 heroes or fewer.', smallTeam: { max: 2, add: [2, 0, 0, 0, 0] } },
   constrict: { name: 'Constrict', desc: 'Once per shift, if a call he is on fails, roll again against the same chance.', retry: true },
   shedskin: { name: 'Shed Skin', desc: 'Can never be Downed.', noDown: true },
   coil2: { name: 'Coil ✦', signature: true, desc: 'MK II: +3 Might and +1 Agility on calls with 2 heroes or fewer.', smallTeam: { max: 2, add: [3, 0, 1, 0, 0] } },
   jumpstart: { name: 'Jump Start', desc: 'Hot-wires a ride: travel time x0.7.', travelMult: CONFIG.shortTravelMult },
   chopshop: { name: 'Chop Shop', slotBonus: true, desc: '(Retired) Slot bonus: +2 Wits in slot 2.', onCompute(c) { if (c.slot === 1) c.st[4] += 2; } },
-  softreboot: { name: 'Soft Reboot', kind: 'hack', hack: 'softreboot', desc: 'Once a hack, next ↻ REBOOT costs no life; timer still runs.', },
+  softreboot: { name: 'Soft Reboot', kind: 'hack', hack: 'softreboot', desc: 'Hacking: once per hack, the next ↻ REBOOT costs no life (timer still runs). Does nothing on normal calls.', },
   pitstop: { name: 'Pit Stop', desc: 'Rests 40% less between calls.', restMult: 0.6 },
   jumpstart2: { name: 'Jump Start ✦', signature: true, desc: 'MK II: travel time x0.5, and he rests 20% less between calls (with Pit Stop, the better 40% applies).', travelMult: 0.5, restMult: 0.8 },
   deeproots: { name: 'Deep Roots', desc: 'Ignores injury debuffs.', ignoreInjury: true },
@@ -1539,19 +1518,19 @@ const POWERS = {
   floodlight: { name: 'Floodlight', desc: 'Aura: lights up the scene, teammates get +1 Agility (doesn\'t stack with the same aura).', aura: [0, 0, 1, 0, 0] },
   prism: { name: 'Prism', desc: 'Aura: splits the light into ideas, teammates get +1 Wits (doesn\'t stack with the same aura), and reveals the call requirements in the briefing when assigned.', aura: [0, 0, 0, 0, 1], preview: true },
   flashbang: { name: 'Flashbang', slotBonus: true, desc: '(Retired) Slot bonus: +2 Agility in slot 1.', onCompute(c) { if (c.slot === 0) c.st[2] += 2; } },
-  consolescout: { name: 'Console Scout', kind: 'hack', hack: 'scout', desc: 'Once a hack, pulse the whole map: keys, gates, antivirus.', },
+  consolescout: { name: 'Console Scout', kind: 'hack', hack: 'scout', desc: 'Hacking: once per hack, briefly show the whole map and pulse antivirus, keys and gates. Does not change the puzzle. Does nothing on normal calls.', },
   floodlight2: { name: 'Floodlight ✦', signature: true, desc: 'MK II aura: teammates get +1 Wits and +1 Agility (doesn\'t stack with the same aura).', aura: [0, 0, 1, 0, 1] },
-  toolbelt: { name: 'Toolbelt', desc: 'A gadget for every gap: +1 to his two lowest.', onCompute(c) { const o = [0, 1, 2, 3, 4].sort((a, b) => c.hero.stats[a] - c.hero.stats[b] || a - b); c.st[o[0]] += 1; c.st[o[1]] += 1; } },
+  toolbelt: { name: 'Toolbelt', desc: 'A gadget for every gap: +1 to his two lowest stats.', onCompute(c) { const o = [0, 1, 2, 3, 4].sort((a, b) => c.hero.stats[a] - c.hero.stats[b] || a - b); c.st[o[0]] += 1; c.st[o[1]] += 1; } },
   juryrig: { name: 'Jury-Rig', desc: 'Once per shift, if a call he is on fails, roll again against the same chance.', retry: true },
   oddsometer: { name: 'Odds-O-Meter', desc: 'A pocket gizmo that crunches the odds: while he is slotted, the briefing shows the success chance.', revealOdds: true }, // v1.32.0: replaces Gadget Pack
-  toolbelt2: { name: 'Toolbelt ✦', signature: true, desc: 'Mk II: +2 to his two lowest.', onCompute(c) { const o = [0, 1, 2, 3, 4].sort((a, b) => c.hero.stats[a] - c.hero.stats[b] || a - b); c.st[o[0]] += 2; c.st[o[1]] += 2; } },
+  toolbelt2: { name: 'Toolbelt ✦', signature: true, desc: 'MK II: +2 to his two lowest stats.', onCompute(c) { const o = [0, 1, 2, 3, 4].sort((a, b) => c.hero.stats[a] - c.hero.stats[b] || a - b); c.st[o[0]] += 2; c.st[o[1]] += 2; } },
   soothe: { name: 'Soothe', desc: 'Works best alone: solo travel and work x0.6, and +2 Presence and +1 Wits when sent solo.', solo: true, smallTeam: { max: 1, add: [0, 0, 0, 2, 1] } },
   empathy: { name: 'Empathy', desc: 'Heals one injury on a teammate sent with her.', heal: true },
   kindwords: { name: 'Kind Words', desc: 'Team XP +15% on calls she joins.', xpBoost: 0.15 },
   soothe2: { name: 'Soothe ✦', signature: true, desc: 'MK II: solo travel and work x0.5, and +3 Presence and +2 Wits when sent solo.', solo: true, soloMult: 0.5, smallTeam: { max: 1, add: [0, 0, 0, 3, 2] } },
   readboard: { name: 'Read the Board', desc: 'Thinks twelve moves ahead: while he is slotted, the briefing shows the success chance.', revealOdds: true }, // v1.32.0: replaces Gambit (base)
   fork: { name: 'Fork', slotBonus: true, desc: '(Retired) Slot bonus: +2 Might in slot 1.', onCompute(c) { if (c.slot === 0) c.st[0] += 2; } },
-  routeghost: { name: 'Route Ghost', kind: 'hack', hack: 'ghost', desc: 'Once a hack, a short ghost path toward the exit (hint only).', },
+  routeghost: { name: 'Route Ghost', kind: 'hack', hack: 'ghost', desc: 'Hacking: once per hack, show a short ghost path toward the exit for a few seconds. Hint only. Does nothing on normal calls.', },
   castle: { name: 'Castle', desc: 'Always has an escape: can never be Downed.', noDown: true },
   readboard2: { name: 'Read the Board ✦', signature: true, desc: 'MK II: while he is slotted, the briefing shows the success chance and reveals the call requirements.', revealOdds: true, preview: true }, // v1.32.0: replaces Gambit ✦
   updraft: { name: 'Updraft', desc: 'Glides over traffic: travel time x0.6.', travelMult: 0.6 },
@@ -1575,16 +1554,16 @@ const POWERS = {
   anchor: { name: 'Anchor', desc: 'Ignores injury debuffs.', ignoreInjury: true },
   bellow2: { name: 'Bellow ✦', signature: true, desc: 'MK II aura: teammates get +1 Presence and +1 Might (doesn\'t stack with the same aura), and he gets +1 Might.', aura: [1, 0, 0, 1, 0], onCompute(c) { c.st[0] += 1; } },
   // ---- v1.14.0 Zenith / Drizzle / Solstice (desc text is the contract) ----
-  moodswing: { name: 'Mood Swing', kind: 'rest', desc: '2s rest, or 45s after a fail/miss on shift. Flies (×0.65).', flies: true, restFlat: 'zenith' },
-  prescription: { name: 'Prescription', kind: 'rest', desc: 'Bad-mood rest is 20s, not 45s. Otherwise still 2s. Still flies.', gloomRest: 20 },
-  peptalk: { name: 'Pep Talk', kind: 'rest', desc: 'A win he\'s on cuts teammates\' rest in half.', teamRestOnSuccess: 0.5 },
-  moodswing2: { name: 'Mood Swing ✦', kind: 'rest', signature: true, desc: 'Mk II: no bad moods. Rest is always 2s. Still flies.', flies: true, restFlat: 'zenith', noGloom: true },
-  eagermop: { name: 'Eager Mop', kind: 'stat', desc: 'After 3 skips, mops into an empty slot (+1 top stat) until sent.', volunteer: true, volunteerBoost: 1, onCompute(c) { drizzleBoost(c); } },
-  supersoaker: { name: 'Super Soaker', kind: 'stat', desc: 'Volunteer bonus is +3 to the top needed stat, not +1.', volunteerBoost: 3 },
+  moodswing: { name: 'Mood Swing', kind: 'rest', desc: 'Rest is always 2 s. If any call fails or is missed while he is on shift, his next rest is 45 s instead. Flies to calls (travel ×0.65).', flies: true, restFlat: 'zenith' },
+  prescription: { name: 'Prescription', kind: 'rest', desc: 'Bad-mood rest is 20 s instead of 45 s. Otherwise still 2 s. Still flies.', gloomRest: 20 },
+  peptalk: { name: 'Pep Talk', kind: 'rest', desc: 'If a call he is on succeeds, his teammates\' rest is ×0.5.', teamRestOnSuccess: 0.5 },
+  moodswing2: { name: 'Mood Swing ✦', kind: 'rest', signature: true, desc: 'MK II: no more bad moods. Rest is always 2 s. Still flies.', flies: true, restFlat: 'zenith', noGloom: true },
+  eagermop: { name: 'Eager Mop', kind: 'stat', desc: 'Skip him on 3 missions and he volunteers for an empty slot on each new call, with +1 to the mission\'s top stat, until you send him.', volunteer: true, volunteerBoost: 1, onCompute(c) { drizzleBoost(c); } },
+  supersoaker: { name: 'Super Soaker', kind: 'stat', desc: 'Eager Mop volunteer bonus is +3 to the mission\'s top stat instead of +1.', volunteerBoost: 3 },
   holywater: { name: 'Holy Water', kind: 'stat', desc: 'Stops volunteering. Heals up to 2 injured teammates on calls he is sent on, and gets +1 to the mission\'s top stat on every call.', heal: true, healCount: 2, noVolunteer: true, alwaysBoost: 1 },
-  eagermop2: { name: 'Eager Mop ✦', kind: 'stat', signature: true, desc: 'Mk II: bonus also +1 to the second-needed stat.', volunteer: true, volunteerBoost: 1, secondBoost: 1, onCompute(c) { drizzleBoost(c); } },
-  radiantlight: { name: 'Radiant Light', kind: 'injury', desc: 'Flies (×0.65). Each hero with her gets one Radiant injury shield.', flies: true, radiant: true },
-  audited: { name: 'Audited', desc: 'Locked stats, no XP, never hurt.', immune: true, noDown: true },
+  eagermop2: { name: 'Eager Mop ✦', kind: 'stat', signature: true, desc: 'MK II: his bonus also adds +1 to the mission\'s 2nd stat.', volunteer: true, volunteerBoost: 1, secondBoost: 1, onCompute(c) { drizzleBoost(c); } },
+  radiantlight: { name: 'Radiant Light', kind: 'injury', desc: 'Flies (travel ×0.65). Every hero sent on a call with her, including her, gets a Radiant shield that blocks their next injury, then is used up (one at a time; lasts until used or the shift ends). Never changes the %.', flies: true, radiant: true },
+  audited: { name: 'Audited', desc: 'Fixed stats. Gains no XP. Never injured.', immune: true, noDown: true },
 };
 /* v1.10: every power declares where it acts: stat (pentagon -> coverage -> %), cap (acts on the roll itself: re-roll), time (travel/work/expiry),
    rest, xp, injury, info. Explicit `kind` wins; otherwise it is derived from the hooks so a new power can never be left without one. */
@@ -1592,9 +1571,6 @@ const POWER_KINDS = ['stat', 'cap', 'time', 'rest', 'xp', 'injury', 'info', 'hac
 function powerKindOf(P) { if (P.kind) return P.kind; if (P.onCompute || P.smallTeam || P.aura || P.illusion || P.spread || P.swap || P.supernova || P.respecOncePerShift || P.extraSlot) return 'stat'; if (P.retry) return 'cap';
   if (P.travelMult || P.solo || P.extendExpiry || P.flies || P.workMult || P.portalAfterHeal) return 'time'; if (P.restMult) return 'rest'; if (P.xpBoost || P.soloXpBoost) return 'xp'; if (P.heal || P.immune || P.noDown || P.ignoreInjury || P.injuryShield || P.immuneOnSuccess) return 'injury'; if (P.hack) return 'hack'; if (P.preview || P.previewMeta || P.visionAfterHeal || P.revealOdds) return 'info'; return 'info'; }
 for (const k in POWERS) POWERS[k].kind = powerKindOf(POWERS[k]);
-function v152(k) { return !!(typeof CONFIG !== 'undefined' && CONFIG.v152 && CONFIG.v152[k]); }
-function v152on() { return typeof v152 === 'function' && v152('powers'); }
-
 const RETIRED_POWERS = { encore: 'perfectcopy', shortcircuit: 'comet', sparksight: 'supernova', foundation: 'spreadthin', digin: 'foundhimself', shadowstep: 'wolfpack', casejoint: 'eartoground', silvertongue: 'longrangeillusion', covenpay: 'visions', lastrites: 'portalritual', eavesdrop: 'talkshit', nightowl: 'batshit', musclememory: 'harderhead', runningtab: 'squeezein', lightfeet: 'alaseconde', flashbang: 'consolescout', fork: 'routeghost', fineprint: 'codewhisper', chopshop: 'softreboot', gambit: 'readboard', gambit2: 'readboard2', compound: 'runnumbers', earlybird: 'glimpse', gadgetpack: 'oddsometer' }; // v1.10 + v1.12 + v1.19.0 hack-power migrations
 
 /* ================= CALL TEMPLATES ================= */
@@ -2862,15 +2838,8 @@ function easyNoEffect(pid) {
   if (P.preview && P.aura) return '🌱 In Easy only the +1 Wits aura matters: requirements are always shown.';
   if (P.preview || P.visionAfterHeal) return '🌱 No effect in Easy: requirements are always shown.';
   if (P.hackBorrowed) return '🌱 In Easy the +10 s on hacks does nothing (no hack timer). Rest and expiry still work.';
-  if (typeof v152on === 'function' && v152on()) {
-    if (P.v152InfoOnly) return '🌱 No effect in Easy: the chance and requirements are already shown.';
-    const a = P.active152;
-    if (a === 'lightEmUp') return '🌱 In Easy only the Agility gleam matters: the call type is already obvious.';
-    if (a === 'bait' || a === 'pinPlay') return '🌱 In Easy only the extra time (if any) matters: requirements are already shown.';
-    if (a === 'softVoice') return '🌱 In Easy the calm still prevents injury; requirements are already shown.';
-  }
   return ''; }
-function easyDeadPower(pid) { const P = POWERS[pid]; if (P && typeof v152on === 'function' && v152on() && P.v152InfoOnly) return true; return !!(P && (P.revealOdds || ((P.preview || P.visionAfterHeal) && !P.aura))); }
+function easyDeadPower(pid) { const P = POWERS[pid]; return !!(P && (P.revealOdds || ((P.preview || P.visionAfterHeal) && !P.aura))); }
 function newCampaign(seed, opts) {
   seed = (seed >>> 0) || ((Math.random() * 1e9) >>> 0); opts = opts || {};
   const pool = opts.mode === 'selection' ? validatePool(opts.pool) : opts.pool ? validatePool(opts.pool) : opts.mode === 'classic' ? LEGACY_POOL.slice() : pickRoster(seed);
@@ -3076,12 +3045,11 @@ function startShift(camp) {
   if (S.hard === undefined && camp.heroes) hardClearSick(camp); // v1.42.0: a sick flag never survives into a new shift (no-op outside Hard)
   if (isHard(camp)) S.hard = hardSetup(camp, S); // v1.41.0 (Normal / Easy / Infinite: no S.hard at all)
   if (plan.finale && !camp.v113Finale) { camp.solstice = camp.solstice || { joined: false }; S.finaleFails = { boss: 0 }; if (v144('solstice')) { S.solsticeS8 = true; S.finaleFails.regular = 0; S.solsticeAtStart = false; } /* v1.44.0: counts start at 0 in Shift 8 */ else S.solsticeAtStart = campaignFailCount(camp, null) >= CONFIG.solstice.campaignFails; }
-  if (S.deckMode) { if (plan.finale) { camp.finale = { city: 100, bossHP: 5 }; S.finale = camp.finale; } buildDeck(camp, S); if (S.solsticeAtStart) solsticeJoin(camp, S, 'campaign'); camp.__S = S; if (typeof v152on === 'function' && v152on() && typeof v152OnStartShift === 'function') v152OnStartShift(camp, S); return S; }
+  if (S.deckMode) { if (plan.finale) { camp.finale = { city: 100, bossHP: 5 }; S.finale = camp.finale; } buildDeck(camp, S); if (S.solsticeAtStart) solsticeJoin(camp, S, 'campaign'); return S; }
   if (plan.blackout) { const off = [0, 2, 3, 5]; [15, 75, 140, 205].forEach((t, i) => S.hackQueue.push({ t, district: off[i] })); }
   (plan.hacks || []).forEach(t => S.hackQueue.push({ t })); S.hackQueue.sort((a, b) => a.t - b.t);
   if (plan.finale) setupRogueFinale(camp, S);
   if (S.solsticeAtStart && S.finale) solsticeJoin(camp, S, 'campaign');
-  camp.__S = S; if (typeof v152on === 'function' && v152on() && typeof v152OnStartShift === 'function') v152OnStartShift(camp, S);
   return S;
 }
 function shiftClock(S) { const mins = CONFIG.startHour * 60 + Math.floor(S.t / (S.seconds || CONFIG.shiftSeconds) * CONFIG.shiftHours * 60); const h = Math.floor(mins / 60) % 24, m = mins % 60; return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); }
@@ -3222,7 +3190,7 @@ function prsBonusDue(camp, S, healerId, healedN) { // v1.10.3: healer +1 PRS. Bo
 function hasPower(h, flag) { return h.powers.some(p => { const P = POWERS[p]; return P && P[flag] && powerFormOk(h, P); }); }
 function effStats(camp, h, slot, call, opts) {
   opts = opts || {};
-  let st = h.stats.slice();
+  const st = h.stats.slice();
   const tr = opts.trace; const mark = (p, kind, b) => { if (!tr) return; const d = st.map((v, i) => v - b[i]); if (d.some(x => x)) tr.push({ hero: h.id, power: p, kind, delta: d, slot }); };
   if (h.form === 'night' && hasPower(h, 'swap')) { const b = st.slice(); [st[0], st[4]] = [st[4], st[0]]; [st[1], st[3]] = [st[3], st[1]]; mark(h.powers.find(p => POWERS[p] && POWERS[p].swap), 'swap', b); } // v1.10 B9: traced
   const c = { hero: h, slot, st, call, camp, req: opts.req || (call && call.req) || null };
@@ -3236,7 +3204,6 @@ function effStats(camp, h, slot, call, opts) {
   if (injured && !hasPower(h, 'ignoreInjury')) for (let i = 0; i < 5; i++) st[i] -= 1;
   if (injured && hasPower(h, 'ignoreInjury') && tr) { const d = st.map(v => Math.max(1, v - mor) - Math.max(1, v - 1 - mor)); tr.push({ hero: h.id, power: h.powers.find(p => POWERS[p].ignoreInjury), kind: 'ignoreInjury', delta: d, slot }); } // v1.10 B10: real (clamped) delta
   if (mor) for (let i = 0; i < 5; i++) st[i] -= 1;
-  if (typeof v152on === 'function' && v152on() && typeof v152EffStats === 'function') st = v152EffStats(camp, camp.__S, h, call, st);
   return st.map(v => Math.max(1, v));
 }
 function polyArea(pts) { let a = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a) / 2; }
@@ -3348,7 +3315,7 @@ function computeCall(camp, S, call, assigned, opt, xo) {
   let forced = null;
   { const af = afList(tpl).find(x => ids.includes(x.heroId)); if (af) forced = af.reason; }
   if (tpl.overCapFail && capped[tpl.overCapFail.stat] > tpl.overCapFail.value) forced = tpl.overCapFail.reason;
-  const preview = isEasy(camp) || heroes.some(h => h && (hasPower(h, 'preview') || h.visionReady)) || (camp.roster || []).some(id => camp.heroes[id] && hasPower(camp.heroes[id], 'previewAll') && camp.heroes[id].state !== 'downed') || (typeof v152on === 'function' && v152on() && typeof v152Preview === 'function' && v152Preview(camp, S, call));
+  const preview = isEasy(camp) || heroes.some(h => h && (hasPower(h, 'preview') || h.visionReady)) || (camp.roster || []).some(id => camp.heroes[id] && hasPower(camp.heroes[id], 'previewAll') && camp.heroes[id].state !== 'downed');
   if (call.forcedFail) forced = call.forcedFail;
   const breakdown = [{ label: auto ? (tpl.type === 'story' ? 'Story call: always succeeds' : 'Training call: always succeeds') : `Coverage ${Math.round(coverage * 100)}% → base`, delta: base }];
   if (afterCap < base) breakdown.push({ label: `${difficulty === 'hard' ? 'Hard' : 'Difficulty'} cap ${Math.round(cap * 100)}%`, delta: afterCap - base });
@@ -3455,7 +3422,7 @@ function powerPreview(camp, S, call, info) { // what will trigger if dispatched 
   return out; }
 
 /* ---------- Dispatch & mission timeline ---------- */
-function canDispatchHero(camp, id) { const h = camp.heroes[id]; if (!(h && h.state === 'available')) return false; if (typeof v152on === 'function' && v152on() && typeof v152CanDispatch === 'function' && !v152CanDispatch(camp, camp.__S, h)) return false; return true; }
+function canDispatchHero(camp, id) { const h = camp.heroes[id]; return h && h.state === 'available'; }
 /* v1.39.1: 🔒 locked-hero calls. A call may only lock a hero who can be sent right now, and while the lock stands that hero is reserved for it
    (cannot be slotted on or dispatched to any other call), so a locked call can never hold a working / resting / downed hero. */
 const LOCK_SHIFT = (typeof WeakMap !== 'undefined') ? new WeakMap() : null;
@@ -3494,7 +3461,6 @@ function travelTime(camp, call, ids) {
   if (ids.length === 1 && hasPower(camp.heroes[ids[0]], 'solo')) t *= soloMultFor(camp.heroes[ids[0]]);
   const dm = campDiff(camp).travelMult; if (dm !== 1) t *= dm; // v1.40.0 Easy: half travel (the return trip uses the same number)
   const sm = hardSickTravelMult(camp, ids); if (sm !== 1) t *= sm; // v1.42.0 Hard Shift 4: sick heroes travel x2, averaged across the team (only Hard sets h.sick)
-  if (!call._v152Skip && typeof v152on === 'function' && v152on() && typeof v152TravelTime === 'function') t = v152TravelTime(camp, camp.__S, call, ids, t);
   return t;
 }
 function workTimeFor(camp, call, ids) {
@@ -3506,7 +3472,6 @@ function workTimeFor(camp, call, ids) {
   for (const id of ids) { const h = camp.heroes[id]; if (!h) continue; for (const p of h.powers) { const P = POWERS[p]; if (!P || !P.workMult || !powerFormOk(h, P)) continue; if (P.travelNeedsStreak && (h.streak || 0) < P.travelNeedsStreak) continue; w *= P.workMult; } }
   if (ids.length === 1 && hasPower(camp.heroes[ids[0]], 'solo')) w *= soloMultFor(camp.heroes[ids[0]]);
   const dm = campDiff(camp).workMult; if (dm !== 1) w *= dm; // v1.40.0 Easy: half work (Hard x1.5 and powers still apply)
-  if (typeof v152on === 'function' && v152on() && typeof v152WorkTime === 'function') w = v152WorkTime(camp, camp.__S, call, ids, w);
   return w;
 }
 function dispatch(camp, S, call) {
@@ -3536,8 +3501,7 @@ function dispatch(camp, S, call) {
   if (call.requestHero) { const rh = camp.heroes[call.requestHero]; if (ids.includes(call.requestHero)) { rh.morale = 1; rh.nextMorale = Math.max(rh.nextMorale, 1); rh.flags.granted++; Bus.emit('radio', { hero: rh.id, text: 'You let me take it? You are the best boss. (+1 morale: 2× base XP this shift and next)' }); } else refuseRequest(camp, call); }
   if (call.tpl.type === 'competing' && (call.option === null || call.option === undefined)) call.option = 0;
   if (call.tpl.type === 'competing') { const o = call.tpl.options[call.option]; if (o.req) call.req = o.req.slice(); if (o.difficulty) call.difficulty = o.difficulty; }
-  camp.__S = S; call.travel = travelTime(camp, call, ids); call.work = workTimeFor(camp, call, ids);
-  if (typeof v152on === 'function' && v152on() && typeof v152OnDispatch === 'function') v152OnDispatch(camp, S, call, ids);
+  call.travel = travelTime(camp, call, ids); call.work = workTimeFor(camp, call, ids);
   // consume portal on the hero(es) who contributed portalReady
   for (const id of ids) { const h = camp.heroes[id]; if (h.portalReady && !h.portalUsed) { h.portalUsed = true; h.portalReady = false; powerEv(camp, S, { hero: id, power: h.powers.find(p => POWERS[p].portalAfterHeal), kind: 'travel', callUid: call.uid, text: `portal travel ×${CONFIG.portalTravelMult}, does not change the %` }); } }
   call.stage = 'travel'; call.stageT = 0; call.team = ids.slice(); call.teamSlots = call.assigned.slice(); call.dispatchedAt = S.t;
@@ -3563,8 +3527,6 @@ function refuseRequest(camp, call) { const rh = camp.heroes[call.requestHero]; i
 
 function tick(camp, S, dt) {
   if (S.over) return;
-  camp.__S = S;
-  if (typeof v152on === 'function' && v152on() && typeof v152OnTick === 'function') v152OnTick(camp, S, dt);
   S.t += dt;
   if (S.inf) infTickRamps(camp, S);
   if (S.hard) hardTick(camp, S, dt); // v1.41.0 Hard events
@@ -3586,7 +3548,6 @@ function tick(camp, S, dt) {
     if (c.stage === 'pending') {
       if (!c.tpl.noExpiry && c.expiresAt - S.t <= CONFIG.extendExpiryAt && c.expiresAt > S.t && !c.extended) { const ex = camp.roster.map(id => camp.heroes[id]).find(h => h && hasPower(h, 'extendExpiry') && !h.extendUsed && h.state !== 'downed');
         if (ex) { ex.extendUsed = true; c.extended = true; c.expiresAt += CONFIG.extendExpirySeconds; if (c.pairUid) { const o = S.calls.find(x => x.uid === c.pairUid); if (o && o.stage === 'pending') { o.expiresAt = c.expiresAt; o.extended = true; } } powerEv(camp, S, { hero: ex.id, power: ex.powers.find(p => POWERS[p].extendExpiry), kind: 'time', callUid: c.uid, text: `+${CONFIG.extendExpirySeconds} s on "${c.tpl.title}" (once per shift), does not change the %` }); } }
-      if (S.t >= c.expiresAt && typeof v152on === 'function' && v152on() && typeof v152BeforeMiss === 'function' && v152BeforeMiss(camp, S, c)) continue;
       if (S.t >= c.expiresAt && otNow) { otExpire(camp, S, c); continue; } // v1.45.0 Q3/Q11
       if (S.t >= c.expiresAt) { c.stage = 'closed'; c.result = 'missed'; S.stats.missed++; if (c.requestHero) refuseRequest(camp, c);
         if (c.pairUid) { const o = S.calls.find(x => x.uid === c.pairUid); if (o && o.stage === 'pending') { o.stage = 'closed'; o.result = 'declined'; } } // a linked pair is ONE miss
@@ -3596,8 +3557,7 @@ function tick(camp, S, dt) {
     }
     if (c.stage === 'travel' || c.stage === 'work') {
       if (c.disruption && !c.disruption.resolved) { if (c.disruption.hacking) continue; c.disruption.timer -= dt; if (c.disruption.timer <= 0) { c.disruption.resolved = true; c.disruption.outcome = 'timeout'; c.disruption.log.push({ timeout: true, round: c.disruption.round }); c.forcedFail = 'Nobody answered the radio. The situation fell apart.'; Bus.emit('disruptionTimeout', c); } else continue; }
-      const vdt = (typeof v152on === 'function' && v152on() && typeof v152PauseDt === 'function') ? v152PauseDt(S, c, dt) : dt;
-      c.stageT += vdt;
+      c.stageT += dt;
       if (c.hardMishap && hardMishapFire(camp, S, c)) continue; // v1.42.0 Hard Shift 6
       if (c.stage === 'travel' && c.stageT >= c.travel) { c.stage = 'work'; c.stageT = 0; if (c.hardRescue) hardRescueArrive(camp, S, c); for (const id of c.team) { const h = camp.heroes[id]; h.state = 'working'; h.stateTimer = 0; h.stateDur = c.work; } Bus.emit('arrive', c); }
       else if (c.stage === 'work') {
@@ -3623,11 +3583,9 @@ function tick(camp, S, dt) {
 function logInjury(S, e) { if (!S) return; S.injuryLog = S.injuryLog || []; e.t = Math.round(S.t || 0); S.injuryLog.push(e); }
 function applyInjury(camp, S, h, call, out) { // v1.6: factored from applyReview (same rules)
   if (h.radiant) { h.radiant = false; logInjury(S, { id: h.id, kind: 'shielded', by: 'solstice', callUid: call && call.uid }); const sol = camp.heroes.solstice; if (sol && S) powerEv(camp, S, { hero: 'solstice', power: 'radiantlight', kind: 'injury', callUid: call && call.uid, text: 'Radiant Light blocked an injury on ' + h.codename }); return false; } // v1.14.0: no RNG use
-  const vNo = (typeof v152on === 'function' && v152on() && typeof v152NoDown === 'function' && v152NoDown(camp, S, call, h));
-  const noDownNow = hasPower(h, 'noDown') || vNo;
-  if (noDownNow && h.injuries >= 1) powerEv(camp, S, { hero: h.id, power: h.powers.find(p => POWERS[p].noDown) || (vNo && h.powers.find(p => POWERS[p].active152)), kind: 'noDown', callUid: call && call.uid, text: "can't be downed (stays at 1 injury)" });
-  if (noDownNow) h.injuries = 1; else h.injuries++; if (S) S.stats.injuries++;
-  const downed = h.injuries >= 2 && !noDownNow; if (out) { out.injured.push(h.id); if (downed) out.downed.push(h.id); }
+  if (hasPower(h, 'noDown') && h.injuries >= 1) powerEv(camp, S, { hero: h.id, power: h.powers.find(p => POWERS[p].noDown), kind: 'noDown', callUid: call && call.uid, text: "can't be downed (stays at 1 injury)" });
+  if (hasPower(h, 'noDown')) h.injuries = 1; else h.injuries++; if (S) S.stats.injuries++;
+  const downed = h.injuries >= 2 && !hasPower(h, 'noDown'); if (out) { out.injured.push(h.id); if (downed) out.downed.push(h.id); }
   logInjury(S, { id: h.id, kind: downed ? 'downed' : 'injured', callUid: call && call.uid, call: call && call.tpl && call.tpl.title });
   Bus.emit('injured', { id: h.id, injuries: h.injuries, downed, callUid: call && call.uid }); return downed; }
 function injuryView(camp, h) { let base = h.stats.slice(), cur = base.slice();
@@ -3635,11 +3593,9 @@ function injuryView(camp, h) { let base = h.stats.slice(), cur = base.slice();
   const injured = h.injuries > 0, downed = h.state === 'downed', penalty = injured && !hasPower(h, 'ignoreInjury');
   return { injured, downed, penalty, base, cur, noDown: hasPower(h, 'noDown'), immune: hasPower(h, 'immune'), label: downed ? 'DOWNED' : injured ? (penalty ? 'INJURED −1' : 'INJURED') : '' }; }
 function afterReview(camp, h, call, S) {
-  const vNo = (typeof v152on === 'function' && v152on() && typeof v152NoDown === 'function' && v152NoDown(camp, S, call, h));
-  if (h.injuries >= 2 && !hasPower(h, 'noDown') && !vNo) { h.state = 'downed'; h.callUid = null; return; }
+  if (h.injuries >= 2 && !hasPower(h, 'noDown')) { h.state = 'downed'; h.callUid = null; return; }
   const drm = campDiff(camp).restMult; // v1.40.0 Easy: half base rest; powers stack on top
   h.state = 'resting'; h.stateTimer = 0; h.stateDur = (CONFIG.restBase + CONFIG.restPerDiff * DIFF_LVL[call.difficulty]) * ((restMultFor(h) || {}).mult || 1); if (drm !== 1) h.stateDur *= drm;
-  if (typeof v152on === 'function' && v152on() && typeof v152RestMult === 'function') h.stateDur = v152RestMult(camp, S, call, h, h.stateDur);
   const rp = restMultFor(h); if (rp && S) powerEv(camp, S, { hero: h.id, power: rp.power, kind: 'rest', callUid: call.uid, text: 'rest ×' + rp.mult + ', does not change the %' });
   const zf = h.powers.find(p => POWERS[p] && POWERS[p].restFlat === 'zenith'); // v1.14.0 Mood Swing
   if (zf) { const gl = h.gloom && !hasPower(h, 'noGloom'); h.stateDur = gl ? (hasPower(h, 'gloomRest') ? CONFIG.zenith.restGloomPrescription : CONFIG.zenith.restGloom) : CONFIG.zenith.restGood; if (drm !== 1) h.stateDur = Math.round(h.stateDur * drm); h.gloom = false;
@@ -3814,7 +3770,7 @@ function applyReview(camp, S, call, R) { if (S && S.ot && !S.over) S.ot.done++; 
   for (const e of (R.info.trace || [])) if (e.power && camp.heroes[e.hero]) powerEv(camp, S, { hero: e.hero, power: e.power, kind: e.kind, callUid: call.uid, delta: e.kind === 'ignoreInjury' || e.noEffect ? null : e.delta, noEffect: !!e.noEffect, text: traceEventText(camp, e, R.info) });
   if (R.retried) { const rh = camp.heroes[R.retried]; const r2 = R.rolls[1]; powerEv(camp, S, { hero: rh.id, power: rh.powers.find(p => POWERS[p].retry), kind: 'retry', callUid: call.uid, text: 'second try → Roll 2: ' + pctPair(r2.roll, r2.need).join(' vs needed < ') + ' → ' + (R.success ? 'SUCCESS' : 'still failed') }); }
   if (R.success) {
-    S.stats.success++; const X = computeXP(camp, S, call, R); if (typeof v152on === 'function' && v152on() && typeof v152TweakXP === 'function') v152TweakXP(camp, S, call, R, X); out.xpCalc = X; out.bonus = !!X.thrMet; out.before = {};
+    S.stats.success++; const X = computeXP(camp, S, call, R); out.xpCalc = X; out.bonus = !!X.thrMet; out.before = {};
     for (const h of team) { out.before[h.id] = { xp: h.xp, frac: xpFrac(h), level: heroLevel(h) }; const e = X.perHero[h.id]; out.xp[h.id] = addXP(camp, h, e.gain, S, { call: call.tpl.title, reason: Object.keys(e.parts).filter(k => k !== 'base' && e.parts[k]).join('+') || 'base' }); }
     for (const h of team) { for (const p of h.powers) if (POWERS[p].xpBoost) powerEv(camp, S, { hero: h.id, power: p, kind: 'xp', callUid: call.uid, text: `+${Math.round(POWERS[p].xpBoost * 100)}% team XP` });
       const sx = h.powers.find(p => POWERS[p].soloXpBoost); if (sx && team.length === 1) powerEv(camp, S, { hero: h.id, power: sx, kind: 'xp', callUid: call.uid, text: `+${Math.round(POWERS[sx].soloXpBoost * 100)}% solo XP` }); }
@@ -3823,15 +3779,12 @@ function applyReview(camp, S, call, R) { if (S && S.ot && !S.over) S.ot.done++; 
   // injuries
   const opt = call.tpl.type === 'competing' ? call.tpl.options[call.option] : (call.tpl.compReward && call.tpl.compReward.risky ? call.tpl.compReward : null);
   const p = R.success ? (opt && opt.risky ? CONFIG.injuryRiskyCompeting : 0) : (CONFIG.injuryOnFail[call.difficulty] + (opt && opt.risky ? CONFIG.injuryRiskyCompeting : 0));
-  if (typeof v152on === 'function' && v152on() && typeof v152ApplyInjuries === 'function') v152ApplyInjuries(camp, S, call, R, team, out, p);
-  else {
   for (const h of team) { const shields = team.filter(o => o !== h && (powerProp(o, 'injuryShield') || 0) > 0); const shield = team.reduce((m, o) => o !== h ? Math.max(m, powerProp(o, 'injuryShield') || 0) : m, 0);
     if (p > 0) { const roll = rollFor(S, call, 'inj')(), hit = roll < p * (1 - shield); // DESIGN: same single roll as v1.5; the extra checks below only read it
       const imm = hasPower(h, 'immune') || (R.success && hasPower(h, 'immuneOnSuccess'));
       if (hit && !imm) applyInjury(camp, S, h, call, out);
       else if (hit) { const ip = h.powers.find(pw => POWERS[pw].immune || (R.success && POWERS[pw].immuneOnSuccess)); logInjury(S, { id: h.id, kind: 'immune', by: ip, callUid: call.uid }); powerEv(camp, S, { hero: h.id, power: ip, kind: 'immune', callUid: call.uid, text: 'blocked an injury' }); }
       else if (roll < p && shield > 0 && !imm) { const sh = shields.sort((a, b) => powerProp(b, 'injuryShield') - powerProp(a, 'injuryShield'))[0]; logInjury(S, { id: h.id, kind: 'shielded', by: sh.id, callUid: call.uid }); powerEv(camp, S, { hero: sh.id, power: sh.powers.find(pw => POWERS[pw].injuryShield), kind: 'shield', callUid: call.uid, text: 'shielded ' + h.codename + ' from an injury' }); } }
-  }
   }
   // powers onResult, synergy counts, forms
   for (const h of team) { const prev = h.streak || 0; const cm = h.powers.find(pw => POWERS[pw] && POWERS[pw].burnout);
@@ -3845,8 +3798,7 @@ function applyReview(camp, S, call, R) { if (S && S.ot && !S.over) S.ot.done++; 
   out.powerEvents = S && S.powerLog ? S.powerLog.slice(ev0) : [];
   for (const [a, b] of SYNERGY_PAIRS) if (call.team.includes(a) && call.team.includes(b)) { camp.heroes[a].pairCount[b] = (camp.heroes[a].pairCount[b] || 0) + 1; camp.heroes[b].pairCount[a] = (camp.heroes[b].pairCount[a] || 0) + 1; }
   for (const [a, b] of R.info.conPairs) { const k = pairKey(a, b); if (R.success) { camp.conflictWins[k] = (camp.conflictWins[k] || 0) + 1; if (camp.conflictWins[k] >= CONFIG.conflictNeutralWins) { camp.conflictNeutral[k] = true; out.conflictResolved = CONFLICT_RESOLVE[k]; } } else camp.conflictWins[k] = 0; }
-  if (typeof v152on === 'function' && v152on() && typeof v152AfterXP === 'function') v152AfterXP(camp, S, call, R);
-  for (const h of team) { if (h.state === 'awaitingReview') afterReview(camp, h, call, S); if (h.v152) { h.v152.moltMight = false; h.v152.spentPrs = false; } }
+  for (const h of team) { if (h.state === 'awaitingReview') afterReview(camp, h, call, S); }
   if (call.tpl.mission) missionReviewed(camp, S, call, R, out); else if (S.inf) infReviewed(camp, S, call, R); else if (S.legacyFinale) legacyFinaleReviewed(camp, S, call, R);
   if (call.hardFire) hardFireReviewed(camp, S, call, R); // v1.43.0 Hard Shifts 7-8
   Bus.emit('reviewed', { call, R, out });
@@ -4402,7 +4354,6 @@ function startInfinite(camp) { // fresh start (t=0) or resume from the last chec
     seconds: 1e12, spawnStopAt: 1e12, spawned: {}, followQ: [], sabotages: [], dupErrors: 0, heroFails: 0 };
   S.finale = { city: inf.city, cityMax: I.cityMax, inf: true, bossHP: 0, bossMax: 0, won: false, lost: inf.city <= 0 };
   infScheduleHacks(camp, S); lockShift(camp, S); // v1.39.1
-  camp.__S = S; if (typeof v152on === 'function' && v152on() && typeof v152OnStartShift === 'function') v152OnStartShift(camp, S);
   return S; }
 function infClock(S) { const I = CONFIG.infinite, mins = I.startHour * 60 + Math.floor(S.t / I.secPerGameHour * 60); const day = Math.floor(mins / 1440) + 1, m = mins % 1440;
   return { day, hh: Math.floor(m / 60), mm: m % 60, text: String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') }; }
@@ -4441,7 +4392,6 @@ function infRamp(camp, S) { // one ramp: next stage settings, rank points, tool 
   S.tools = { medkit: 0, jump: 0 }; // refill: 1 each once unlocked; never stacks (S.tools counts uses)
   for (const id of camp.roster) { const h = camp.heroes[id]; if (!h) continue; h.morale = h.nextMorale || 0; h.nextMorale = 0; if (h.flags) { h.flags.requestedRefused = 0; h.flags.granted = 0; }
     h.retryUsed = false; h.extendUsed = false; h.respecUsed = false; h.portalUsed = false; h.formToggled = false; }
-  if (typeof v152on === 'function' && v152on() && typeof v152OnRamp === 'function') v152OnRamp(camp, S);
   S.pairShift = {}; infScheduleHacks(camp, S); S.nextSpawn = Math.min(S.nextSpawn, S.t + infSpawnInterval(S));
   const ev = { ramp: inf.ramps, stage: S.infStage, idx, day: infIsDay(S.infStage), clock: infClock(S), pts, rank: camp.rank, rankBefore: before, rewards, wild,
     refilled: ['medkit', 'jump'].filter(t => unlockedBefore[t]), unlocked: ['medkit', 'jump'].filter(t => !unlockedBefore[t] && toolUnlocked(camp, t)) };
@@ -4464,705 +4414,6 @@ function infCheckpoint(camp, S) { // JSON-safe copy of the run at the last ramp 
   return { v: 1, ver: (typeof window !== 'undefined' && window.ND_VERSION) || '', savedAt: Date.now(), camp: c }; }
 function infRestore(obj) { if (!obj || obj.v !== 1 || !obj.camp || !obj.camp.inf || !Array.isArray(obj.camp.pool) || obj.camp.pool.length !== CONFIG.infinite.crew) throw new Error('bad infinite save');
   const c = obj.camp; for (const id of c.pool) if (!c.heroes[id] || !heroDef(id)) throw new Error('bad infinite hero'); c.missionBag = c.missionBag || emptyMissionBag(); c.wildQueue = c.wildQueue || []; c.levelQueue = c.levelQueue || []; return c; }
-
-/* v1.52.0 unique active powers (CONFIG.v152.powers). With the switch off, POWERS getters
-   return the v1.51.0 names, flags and hooks so same-seed fingerprints stay identical. */
-const V152_CATALOG = {
-  /* ---- Quickstep ---- */
-  headstart: { name: 'Shortcut', desc: 'Twice a shift, a shortcut halves the whole team\'s trip.', suppress: ['travelMult'], active: 'shortcut', uses: 2, where: 'briefing', needAssigned: true, kind: 'time' },
-  secondwind: { name: 'U-Turn', desc: 'Once a shift, one more try; then he rests twice as long.', suppress: ['retry'], active: 'uturn', uses: 1, where: 'reaction', kind: 'cap' },
-  courierroute: { name: 'Priority Slip', desc: 'Once a shift, stamp a call: it shows its needs (not Easy).', suppress: ['preview'], active: 'prioritySlip', uses: 1, where: 'map', infoOnly: true, kind: 'info' },
-  headstart2: { name: 'Shortcut ✦', desc: 'Mk II: 3 Shortcuts; after a win, one Relay into a gap.', suppress: ['travelMult', 'restMult'], active: 'shortcut', uses: 3, extra: { relay: 1 }, where: 'briefing', needAssigned: true, kind: 'time' },
-  /* ---- Ledger ---- */
-  runnumbers: { name: 'Red Flag', desc: 'Twice a shift, stamp the books: short, covered, or surplus (not Easy).', suppress: ['revealOdds', 'preview'], active: 'redFlag', uses: 2, where: 'briefing', infoOnly: true, kind: 'info' },
-  audittrail2: { name: 'Audit Trail ✦', desc: 'Mk II: +2 Wits on Wits 5+; Found Funds: one +1 teammate stat.', suppress: ['xpBoost'], keepOnCompute: true, active: 'foundFunds', uses: 0, extra: { foundFunds: 1 }, where: 'after', kind: 'stat' },
-  /* ---- Marquee ---- */
-  headliner: { name: 'Spotlight', desc: 'Twice a shift, spotlight him or a teammate: +2 Presence this call.', suppress: ['slotBonus'], suppressOnCompute: true, active: 'spotlight', uses: 2, where: 'briefing', kind: 'stat' },
-  ovation: { name: 'Curtain Call', desc: 'Once after a win: bonus XP, longer rest, next local +1 Presence.', suppress: ['xpBoost'], active: 'curtainCall', uses: 1, where: 'after', kind: 'xp' },
-  crowdwork: { name: 'Warm-Up', desc: 'Once a shift, warm a waiting call; he\'s busy; arrivals +1 Presence.', suppress: ['aura'], active: 'warmUp', uses: 1, where: 'map', kind: 'stat' },
-  headliner2: { name: 'Spotlight ✦', desc: 'Mk II: Spotlight 3 times; self-spotlight also gives the team +1 Presence.', suppress: ['slotBonus', 'aura'], suppressOnCompute: true, active: 'spotlight', uses: 3, where: 'briefing', kind: 'stat' },
-  /* ---- Ironmonger ---- */
-  anvil: { name: 'Stand the Heat', desc: 'Once a shift, walk through fire: ignore the hit, glow +1 Might.', suppress: ['ignoreInjury'], active: 'standHeat', uses: 1, where: 'reaction', kind: 'injury' },
-  forgeahead: { name: 'Leave a Bench', desc: 'After a win, leave a bench once; rests there stay shorter.', suppress: ['travelMult'], active: 'leaveBench', uses: 1, where: 'after', kind: 'rest' },
-  /* ---- Copperhead ---- */
-  coil: { name: 'Lockup', desc: 'Twice a shift, bind the call: slower work, +1 Might for everyone.', suppress: ['smallTeam'], active: 'lockup', uses: 2, where: 'briefing', needAssigned: true, kind: 'stat' },
-  constrict: { name: 'Hold Still', desc: 'Once, pin a fail ~10s; send one backup or it fails.', suppress: ['retry'], active: 'holdStill', uses: 1, where: 'reaction', kind: 'cap' },
-  shedskin: { name: 'Molt', desc: 'Shed once: clear a hit or Down, then −1 Might next call.', suppress: ['noDown'], active: 'molt', uses: 1, where: 'card', kind: 'injury' },
-  coil2: { name: 'Lockup ✦', desc: 'Mk II: 3 binds; on a Locked call he can\'t be hurt.', suppress: ['smallTeam'], active: 'lockup', uses: 3, where: 'briefing', needAssigned: true, kind: 'stat' },
-  /* ---- Hotwire ---- */
-  jumpstart: { name: 'Hot-Wire', desc: 'Twice a shift, spark any leaving team: they depart at once.', suppress: ['travelMult'], active: 'hotwire', uses: 2, where: 'map', kind: 'time' },
-  pitstop: { name: 'Quick Tune', desc: 'Once a shift, pit one hero after a call for half rest.', suppress: ['restMult'], active: 'quickTune', uses: 1, where: 'after', kind: 'rest' },
-  jumpstart2: { name: 'Hot-Wire ✦', desc: 'Mk II: 3 Hot-Wires plus on-road nitro; Quick Tune can pit everyone.', suppress: ['travelMult', 'restMult'], active: 'hotwire', uses: 3, where: 'map', kind: 'time' },
-  /* ---- Gravemoss ---- */
-  deeproots: { name: 'Root In', desc: 'Once a shift, plant him: he can\'t be hurt, then rests longer.', suppress: ['ignoreInjury'], active: 'rootIn', uses: 1, where: 'briefing', needAssigned: true, kind: 'injury' },
-  photosynth: { name: 'Sunbreak', desc: 'Twice a shift, a sunbeam heals anyone; they bask a few seconds.', suppress: ['heal'], active: 'sunbreak', uses: 2, where: 'roster', kind: 'injury' },
-  overgrowth: { name: 'Canopy', desc: 'Once a shift, grow a leaf cover: the first injury is blocked.', suppress: ['slotBonus'], suppressOnCompute: true, active: 'canopy', uses: 1, where: 'briefing', needAssigned: true, kind: 'injury' },
-  deeproots2: { name: 'Root In ✦', desc: 'Mk II: the district stays mossy (+1 Endurance); Sunbreak gets 3 uses.', suppress: ['ignoreInjury', 'noDown', 'aura'], active: 'rootIn', uses: 1, where: 'briefing', needAssigned: true, kind: 'injury' },
-  /* ---- Halogen ---- */
-  floodlight: { name: "Light 'Em Up", desc: 'Twice a shift, light a call: +1 Agility (Easy: gleam only).', suppress: ['aura'], active: 'lightEmUp', uses: 2, where: 'map', kind: 'stat' },
-  prism: { name: 'Rainbow Cue', desc: 'Once a shift, rainbow beams show the wanted stats (not Easy).', suppress: ['aura', 'preview'], active: 'rainbowCue', uses: 1, where: 'briefing', infoOnly: true, kind: 'info' },
-  floodlight2: { name: "Light 'Em Up ✦", desc: 'Mk II: 3 lights; a lit call blinds the first injury (strobe).', suppress: ['aura'], active: 'lightEmUp', uses: 3, where: 'map', kind: 'stat' },
-  /* ---- Brass Tack ---- */
-  juryrig: { name: 'Duct Tape', desc: 'Once, tape a fail into a messy win; long rest after.', suppress: ['retry'], active: 'ductTape', uses: 1, where: 'reaction', kind: 'cap' },
-  oddsometer: { name: 'Spare Part', desc: 'Twice a shift, hand a wrench: +1 to one stat you pick.', suppress: ['revealOdds'], active: 'sparePart', uses: 2, where: 'briefing', kind: 'stat' },
-  /* ---- Murmur ---- */
-  soothe: { name: 'Soft Voice', desc: 'Once, talk over a full call without a slot; nobody gets hurt.', suppress: ['solo', 'smallTeam'], active: 'softVoice', uses: 1, where: 'briefing', kind: 'injury' },
-  empathy: { name: 'Share the Weight', desc: 'Once a shift, ease any injury; her next Presence is 0.', suppress: ['heal'], active: 'shareWeight', uses: 1, where: 'reaction', kind: 'injury' },
-  kindwords: { name: 'A Kind Word', desc: 'After a win, once: extra XP and less rest for one teammate.', suppress: ['xpBoost'], active: 'kindWord', uses: 1, where: 'after', kind: 'xp' },
-  soothe2: { name: 'Soft Voice ✦', desc: 'Mk II: Soft Voice twice; calmed calls show needs (Easy: calm only).', suppress: ['solo', 'smallTeam', 'soloMult'], active: 'softVoice', uses: 2, where: 'briefing', kind: 'injury' },
-  /* ---- Rook ---- */
-  readboard: { name: 'Pin the Play', desc: 'Twice a shift, pin a call: needs + hero tip (not Easy).', suppress: ['revealOdds'], active: 'pinPlay', uses: 2, where: 'map', infoOnly: true, kind: 'info' },
-  castle: { name: 'Castling', desc: 'Once a shift, castle a teammate out; Rook takes the injury.', suppress: ['noDown'], active: 'castling', uses: 1, where: 'reaction', kind: 'injury' },
-  readboard2: { name: 'Pin the Play ✦', desc: 'Mk II: 3 pins, Fork two once; second +5s (Easy: time only).', suppress: ['revealOdds', 'preview'], active: 'pinPlay', uses: 3, extra: { fork: 1 }, where: 'map', kind: 'info' },
-  /* ---- Kitefall ---- */
-  updraft: { name: 'Rooftop Hop', desc: 'Twice a shift, she glides in at once; teammates still travel normally.', suppress: ['travelMult'], active: 'rooftopHop', uses: 2, where: 'briefing', needAssigned: true, kind: 'time' },
-  swoop: { name: 'Drop In', desc: 'Once a shift, drop into an empty slot mid-call from the sky.', suppress: ['slotBonus'], suppressOnCompute: true, active: 'dropIn', uses: 1, where: 'map', kind: 'time' },
-  landing: { name: 'Gotcha', desc: 'Once a shift, catch a teammate: that injury never happens.', suppress: ['immune'], active: 'gotcha', uses: 1, where: 'reaction', kind: 'injury' },
-  updraft2: { name: 'Rooftop Hop ✦', desc: 'Mk II: 3 Hops, 2 Drop Ins; after either, teammates +1 Presence.', suppress: ['travelMult', 'immuneOnSuccess'], active: 'rooftopHop', uses: 3, extra: { dropIn: 1 }, where: 'briefing', needAssigned: true, kind: 'time' },
-  /* ---- Matron ---- */
-  naptime: { name: 'Lights Out', desc: 'Once a shift, lights out: everyone is safe; she can\'t be Downed.', suppress: ['noDown', 'injuryShield'], active: 'lightsOut', uses: 1, where: 'briefing', needAssigned: true, kind: 'injury' },
-  curfew: { name: 'Everybody In', desc: 'Once a shift, ring the bell: rests to 2s; trips ≤3s arrive.', suppress: ['aura'], active: 'everybodyIn', uses: 1, where: 'map', kind: 'time' },
-  timeout: { name: 'Time-Out Chair', desc: 'Twice a shift, time-out heals one injury, then an 8-second sit.', suppress: ['heal', 'healCount'], active: 'timeoutChair', uses: 2, where: 'roster', kind: 'injury' },
-  naptime2: { name: 'Lights Out ✦', desc: 'Mk II: Lights Out twice a shift, same protection both times.', suppress: ['noDown', 'injuryShield'], active: 'lightsOut', uses: 2, where: 'briefing', needAssigned: true, kind: 'injury' },
-  /* ---- Sundial ---- */
-  headtime: { name: 'Skip Ahead', desc: 'Twice a shift, spin a rest clock down to 2 seconds.', suppress: ['restMult'], active: 'skipAhead', uses: 2, where: 'roster', kind: 'rest' },
-  rewind: { name: 'Wind Back', desc: 'Once, wind a trip back to waiting. Heals already given stay.', suppress: ['retry'], active: 'windBack', uses: 1, where: 'map', kind: 'time' },
-  glimpse: { name: 'Future Roster', desc: 'Once a shift, peek 20 seconds ahead: who is free or busy.', suppress: ['revealOdds'], active: 'futureRoster', uses: 1, where: 'map', kind: 'info' },
-  headtime2: { name: 'Skip Ahead ✦', desc: 'Mk II: 3 Skip Aheads; keeps +8s expiry and +10s a hack.', suppress: ['restMult'], keepFlags: ['extendExpiry', 'hackBorrowed'], active: 'skipAhead', uses: 3, where: 'roster', kind: 'time' },
-  /* ---- Snare ---- */
-  tripwire: { name: 'Set a Trap', desc: 'Twice a shift, trap a waiting call: Caught, +2 Agility, or wasted.', suppress: ['slotBonus'], suppressOnCompute: true, active: 'setTrap', uses: 2, where: 'map', kind: 'stat' },
-  netgun: { name: 'Fire the Net', desc: 'Once a shift, bag a failing call: it succeeds for less XP.', suppress: ['slotBonus'], suppressOnCompute: true, active: 'fireNet', uses: 1, where: 'reaction', kind: 'cap' },
-  lure: { name: 'Bait', desc: 'Once a shift, bait a call: +10s plus needs (Easy: time only).', suppress: ['preview'], active: 'bait', uses: 1, where: 'map', kind: 'time' },
-  tripwire2: { name: 'Set a Trap ✦', desc: 'Mk II: 3 traps; a sprung trap also blocks the first injury.', suppress: ['slotBonus'], suppressOnCompute: true, active: 'setTrap', uses: 3, where: 'map', kind: 'stat' },
-  /* ---- Foghorn ---- */
-  bellow: { name: 'Ahoy', desc: 'Twice a shift, shout AHOY: pause ~5s, teammates +1 Presence.', suppress: ['aura'], suppressOnCompute: true, active: 'ahoy', uses: 2, where: 'map', kind: 'stat' },
-  shanty: { name: 'Sing-Along', desc: 'Once, a shanty shortens work; a win gives each teammate XP.', suppress: ['xpBoost'], active: 'singAlong', uses: 1, where: 'briefing', needAssigned: true, kind: 'xp' },
-  anchor: { name: 'Drop Anchor', desc: 'Anchor once: can\'t be Downed; near-miss +10s, then a long rest.', suppress: ['ignoreInjury'], active: 'dropAnchor', uses: 1, where: 'briefing', needAssigned: true, kind: 'injury' },
-  bellow2: { name: 'Ahoy ✦', desc: 'Mk II: Ahoy 3 times; teammates also get +1 Might.', suppress: ['aura'], suppressOnCompute: true, active: 'ahoy', uses: 3, where: 'map', kind: 'stat' },
-  /* ---- Tidewall ---- */
-  breakwater: { name: 'Floodgate', desc: 'Once a shift, raise a water wall: +12s on a waiting call.', suppress: ['aura'], active: 'floodgate', uses: 1, where: 'map', kind: 'time' },
-  riptide: { name: 'Current', desc: 'Twice a shift, a current halves leftover time (whole team mid-trip).', suppress: ['travelMult'], active: 'current', uses: 2, where: 'map', kind: 'time' },
-  undertow: { name: 'Take the Hit', desc: 'Once a shift, she takes a teammate\'s injury instead.', suppress: ['immune'], active: 'takeTheHit', uses: 1, where: 'reaction', kind: 'injury' },
-  breakwater2: { name: 'Floodgate ✦', desc: 'Mk II: two water walls a shift; hurt allowed, not Downed.', suppress: ['aura'], active: 'floodgate', uses: 2, where: 'map', kind: 'time' },
-  /* ---- Drizzle ---- */
-  holywater: { name: 'Sprinkler', desc: 'Twice a shift, spray-heal one injury; no volunteer, still +1 when sent.', suppress: ['heal', 'healCount'], keepFlags: ['noVolunteer', 'alwaysBoost'], active: 'sprinkler', uses: 2, where: 'briefing', needAssigned: true, kind: 'injury' }
-};
-
-function v152Def(pid) { return V152_CATALOG[pid] || null; }
-
-let V152_INSTALLED = false;
-function v152InstallPowers() {
-  if (V152_INSTALLED) return;
-  V152_INSTALLED = true;
-  for (const pid of Object.keys(V152_CATALOG)) {
-    const off = POWERS[pid]; const on = V152_CATALOG[pid]; if (!off || !on) continue;
-    const orig = {};
-    for (const k of Object.keys(off)) orig[k] = off[k];
-    const suppress = on.suppress || [];
-    const keep = on.keepFlags || [];
-    if (on.suppressOnCompute && orig.onCompute) {
-      off.onCompute = function (c) { if (v152on()) return; return orig.onCompute.call(this, c); };
-    }
-    Object.defineProperty(off, 'name', { configurable: true, enumerable: true, get() { return v152on() ? on.name : orig.name; } });
-    Object.defineProperty(off, 'desc', { configurable: true, enumerable: true, get() { return v152on() ? on.desc : orig.desc; } });
-    for (const k of suppress) {
-      if (keep.indexOf(k) >= 0) continue;
-      const val = orig[k];
-      Object.defineProperty(off, k, { configurable: true, enumerable: true, get() { return v152on() ? undefined : val; } });
-    }
-    Object.defineProperty(off, 'active152', { configurable: true, enumerable: true, get() { return v152on() ? on.active : undefined; } });
-    Object.defineProperty(off, 'v152Uses', { configurable: true, enumerable: true, get() { return v152on() ? on.uses : undefined; } });
-    Object.defineProperty(off, 'v152Where', { configurable: true, enumerable: true, get() { return v152on() ? on.where : undefined; } });
-    Object.defineProperty(off, 'v152InfoOnly', { configurable: true, enumerable: true, get() { return v152on() ? !!on.infoOnly : undefined; } });
-    const origKind = orig.kind;
-    Object.defineProperty(off, 'kind', { configurable: true, enumerable: true, get() { return v152on() ? (on.kind || origKind) : origKind; } });
-  }
-}
-
-function v152State(S) { if (!S) return null; S.v152 = S.v152 || { marks: {}, bench: null, moss: null, curtain: null, kindWord: null, forkUsed: false, hold: null, pause: {} }; return S.v152; }
-function v152Marks(S) { return v152State(S).marks; }
-function v152Mark(S, key, uid) { const m = v152Marks(S); m[key] = m[key] || {}; return uid == null ? m[key] : m[key][uid]; }
-function v152SetMark(S, key, uid, val) { const m = v152Marks(S); m[key] = m[key] || {}; if (val === undefined) delete m[key][uid]; else m[key][uid] = val; }
-
-function v152ResetHero(h) {
-  if (!h) return;
-  h.v152 = { uses: {}, extra: {}, toasted: false, uturn: false, moltMight: false, spentPrs: false, rootRest: false, anchorRest: false, busyUntil: 0, glowMight: 0 };
-  if (!v152on()) return;
-  for (const pid of (h.powers || [])) {
-    const d = v152Def(pid); if (!d) continue;
-    h.v152.uses[pid] = d.uses || 0;
-    if (d.extra) for (const k of Object.keys(d.extra)) h.v152.extra[k] = (h.v152.extra[k] || 0) + d.extra[k];
-  }
-  if ((h.powers || []).includes('deeproots2') && (h.powers || []).includes('photosynth')) h.v152.uses.photosynth = 3;
-  if ((h.powers || []).includes('updraft2')) { h.v152.extra.dropIn = (h.v152.extra.dropIn || 0) + 1; }
-}
-
-function v152OnStartShift(camp, S) {
-  if (!v152on()) return;
-  v152State(S);
-  for (const id of v152RosterIds(camp, S)) v152ResetHero(camp.heroes[id]);
-}
-
-function v152OnRamp(camp, S) {
-  if (!v152on()) return;
-  S.v152 = { marks: {}, bench: null, moss: null, curtain: null, kindWord: null, forkUsed: false, hold: null, pause: {} };
-  for (const id of v152RosterIds(camp, S)) v152ResetHero(camp.heroes[id]);
-}
-
-function v152Has(h, active) { return !!(h && v152on() && (h.powers || []).some(p => POWERS[p] && POWERS[p].active152 === active)); }
-function v152Pid(h, active) { return (h.powers || []).find(p => POWERS[p] && POWERS[p].active152 === active); }
-function v152UsesLeft(h, pid) { if (!h || !h.v152) return 0; return h.v152.uses[pid] || 0; }
-function v152ExtraLeft(h, k) { return (h && h.v152 && h.v152.extra && h.v152.extra[k]) || 0; }
-
-function v152Spend(camp, S, h, pid, text) {
-  if (!v152on() || !h || !pid) return false;
-  if (!h.v152) v152ResetHero(h);
-  if ((h.v152.uses[pid] || 0) <= 0) return false;
-  h.v152.uses[pid]--;
-  if (S) powerEv(camp, S, { hero: h.id, power: pid, kind: 'active', callUid: null, text: text || 'used' });
-  if (typeof revealPower === 'function') revealPower(camp, h.id, pid);
-  return true;
-}
-function v152SpendExtra(camp, S, h, key, pid, text) {
-  if (!v152on() || !h || !h.v152) return false;
-  if ((h.v152.extra[key] || 0) <= 0) return false;
-  h.v152.extra[key]--;
-  if (S) powerEv(camp, S, { hero: h.id, power: pid, kind: 'active', text: text || key });
-  if (pid && typeof revealPower === 'function') revealPower(camp, h.id, pid);
-  return true;
-}
-
-function v152RosterIds(camp, S) {
-  const a = (S && S.roster) || [], b = (camp && camp.roster) || [];
-  return Array.from(new Set(a.concat(b)));
-}
-function v152HeroesWith(camp, S, active) {
-  return v152RosterIds(camp, S).map(id => camp.heroes[id]).filter(h => h && v152Has(h, active) && h.state !== 'downed');
-}
-function v152Ready(camp, S, active, extraKey) {
-  return v152HeroesWith(camp, S, active).filter(h => {
-    const pid = v152Pid(h, active);
-    if (extraKey) return v152ExtraLeft(h, extraKey) > 0;
-    return v152UsesLeft(h, pid) > 0;
-  });
-}
-
-function v152AddTime(S, call, sec) {
-  if (!call || !S || !sec) return;
-  call.expiresAt = (call.expiresAt || 0) + sec;
-  if (call.pairUid) { const o = S.calls.find(x => x.uid === call.pairUid); if (o && o.stage === 'pending') o.expiresAt = call.expiresAt; }
-}
-
-function v152TravelTime(camp, S, call, ids, t) {
-  if (!v152on() || !S || !call) return t;
-  const hw = v152Mark(S, 'hotwire', call.uid);
-  const hopId = v152Mark(S, 'hop', call.uid);
-  if (hopId) {
-    const others = ids.filter(id => id !== hopId);
-    if (!others.length) t = 0.8;
-    else t = travelTime(camp, Object.assign({}, call, { _v152Skip: true }), others);
-  }
-  if (v152Mark(S, 'shortcut', call.uid)) t *= 0.5;
-  if (hw === 'now' || hw === 'arm') t = Math.min(t, 0.8);
-  return t;
-}
-
-function v152WorkTime(camp, S, call, ids, w) {
-  if (!v152on() || !S || !call) return w;
-  if (v152Mark(S, 'lockup', call.uid)) w *= 1.15;
-  if (v152Mark(S, 'singAlong', call.uid)) w *= 0.75;
-  return w;
-}
-
-function v152OnDispatch(camp, S, call, ids) {
-  if (!v152on() || !S || !call) return;
-  const trap = v152Mark(S, 'trap', call.uid);
-  if (trap && !trap.sprung) {
-    trap.sprung = true;
-    v152SetMark(S, 'trapSprung', call.uid, trap);
-    const h = camp.heroes[trap.hero];
-    if (h && S) powerEv(camp, S, { hero: trap.hero, power: v152Pid(h, 'setTrap'), kind: 'active', callUid: call.uid, text: 'trap sprung: Caught, +2 Agility' });
-  }
-  if (v152Mark(S, 'hotwire', call.uid) === 'arm') v152SetMark(S, 'hotwire', call.uid, 'now');
-  if (v152State(S).curtain === call.district) {
-    v152SetMark(S, 'curtainBuff', call.uid, true);
-    v152State(S).curtain = null;
-  }
-  if (v152Mark(S, 'warmUp', call.uid)) v152SetMark(S, 'warmActive', call.uid, true);
-  if (typeof Bus !== 'undefined') Bus.emit('v152dispatch', { call, ids });
-}
-
-function v152EffStats(camp, S, h, call, st) {
-  if (!v152on() || !h || !st) return st;
-  if (h.v152 && h.v152.moltMight) st[0] -= 1;
-  if (h.v152 && h.v152.spentPrs) st[3] = 1;
-  if (h.v152 && h.v152.glowMight) st[0] += h.v152.glowMight;
-  if (!S || !call) return st;
-  const uid = call.uid;
-  const ids = (call.assigned || call.team || []).filter(Boolean);
-  const onCall = ids.includes(h.id);
-  if (v152Mark(S, 'lockup', uid) && onCall) st[0] += 1;
-  const sp = v152Mark(S, 'spotlight', uid);
-  if (sp && sp.hero === h.id) st[3] += 2;
-  if (sp && sp.team && onCall && h.id !== sp.hero) st[3] += 1;
-  const part = v152Mark(S, 'sparePart', uid);
-  if (part && part.hero === h.id && part.stat != null) st[part.stat] += 1;
-  if ((v152Mark(S, 'light', uid) || v152Mark(S, 'lightDist', call.district)) && onCall) st[2] += 1;
-  if (v152Mark(S, 'ahoy', uid) && onCall) { st[3] += 1; if (v152Mark(S, 'ahoyMight', uid)) st[0] += 1; }
-  if (v152Mark(S, 'trapSprung', uid) && onCall) st[2] += 2;
-  if (v152Mark(S, 'warmActive', uid) && onCall) st[3] += 1;
-  if (v152Mark(S, 'curtainBuff', uid) && onCall) st[3] += 1;
-  if (v152Mark(S, 'sparkle', uid) && onCall && h.id !== v152Mark(S, 'sparkle', uid)) st[3] += 1;
-  const moss = S.v152 && S.v152.moss;
-  if (moss != null && call.district === moss && onCall && h.id !== 'gravemoss') st[1] += 1;
-  return st;
-}
-
-function v152Preview(camp, S, call) {
-  if (!v152on() || !S || !call || isEasy(camp)) return false;
-  if (v152Mark(S, 'preview', call.uid)) return true;
-  if (v152State(S).priority === call.uid) return true;
-  return false;
-}
-
-function v152CanDispatch(camp, S, h) {
-  if (!v152on() || !S || !h || !h.v152) return true;
-  if (h.v152.busyUntil && S.t < h.v152.busyUntil) return false;
-  return true;
-}
-
-function v152OnTick(camp, S, dt) {
-  if (!v152on() || !S) return;
-  const st = v152State(S);
-  if (st.hold && st.hold.until <= S.t) {
-    const call = S.calls.find(c => c.uid === st.hold.uid);
-    if (call && !call.reviewed && st.hold.failR) {
-      applyReview(camp, S, call, st.hold.failR);
-    }
-    st.hold = null;
-  }
-  for (const id of (S.roster || [])) {
-    const h = camp.heroes[id];
-    if (h && h.v152 && h.v152.busyUntil && S.t >= h.v152.busyUntil && h.state === 'resting' && h.v152.chair) {
-      h.state = 'available'; h.callUid = null; h.v152.chair = false; h.v152.busyUntil = 0; Bus.emit('heroReady', h);
-    }
-  }
-}
-
-function v152PauseDt(S, call, dt) {
-  if (!v152on() || !S || !call) return dt;
-  const until = v152State(S).pause[call.uid];
-  if (until && S.t < until) return 0;
-  return dt;
-}
-
-function v152BeforeMiss(camp, S, call) {
-  if (!v152on() || !S || !call) return false;
-  if (v152Mark(S, 'anchor', call.uid) && !call.v152AnchorHeld) {
-    call.v152AnchorHeld = true;
-    v152AddTime(S, call, 10);
-    const hid = v152Mark(S, 'anchor', call.uid);
-    const h = camp.heroes[hid];
-    if (h && S) powerEv(camp, S, { hero: hid, power: v152Pid(h, 'dropAnchor'), kind: 'active', callUid: call.uid, text: 'anchor holds the call +10 s' });
-    return true;
-  }
-  return false;
-}
-
-function v152Relock(camp, S, call) {
-  if (!call || call.stage === 'pending') return;
-  const ids = (call.assigned || []).filter(Boolean);
-  call.team = ids.slice();
-  const info = successChance(camp, S, call, call.assigned, { atDispatch: true, noSabotage: true });
-  call.locked = JSON.parse(JSON.stringify(info));
-}
-
-function v152TweakXP(camp, S, call, R, X) {
-  if (!v152on() || !X || !X.perHero) return;
-  if (v152Mark(S, 'fireNet', call.uid)) {
-    for (const id of Object.keys(X.perHero)) X.perHero[id].gain = Math.round(X.perHero[id].gain * 0.7);
-  }
-  if (v152Mark(S, 'singAlong', call.uid) && R.success) {
-    for (const id of Object.keys(X.perHero)) X.perHero[id].gain = Math.round(X.perHero[id].gain * 1.15);
-  }
-  if (S.v152 && S.v152.kindWord && X.perHero[S.v152.kindWord] && R.success) {
-    X.perHero[S.v152.kindWord].gain = Math.round(X.perHero[S.v152.kindWord].gain * 1.25);
-    S.v152.kindWordOn = S.v152.kindWord;
-  }
-}
-
-function v152AfterXP(camp, S, call, R) {
-  if (!v152on() || !S) return;
-  if (S.v152 && S.v152.kindWordOn && (call.team || []).includes(S.v152.kindWordOn)) S.v152.kindWord = null;
-}
-
-function v152InjuryImmune(camp, S, call, h, R) {
-  if (!v152on() || !S || !h) return false;
-  const uid = call && call.uid;
-  if (v152Mark(S, 'lightsOut', uid)) return true;
-  if (v152Mark(S, 'softVoice', uid)) return true;
-  if (v152Mark(S, 'rootIn', uid) === h.id) return true;
-  { const locker = v152Mark(S, 'lockup', uid); const lh = locker && camp.heroes[locker]; if (lh && (lh.powers || []).includes('coil2')) return true; }
-  return false;
-}
-
-function v152NoDown(camp, S, call, h) {
-  if (!v152on() || !S || !h) return false;
-  const uid = call && call.uid;
-  if (v152Mark(S, 'lightsOut', uid) && h.id === v152Mark(S, 'lightsOutHero', uid)) return true;
-  if (v152Mark(S, 'anchor', uid) === h.id) return true;
-  { const fg = v152Mark(S, 'floodgate', uid); const fh = fg && camp.heroes[fg]; if (fh && (fh.powers || []).includes('breakwater2') && (call.team || []).includes(h.id)) return true; }
-  return false;
-}
-
-function v152FirstBlock(camp, S, call) {
-  if (!v152on() || !S || !call) return null;
-  if (v152Mark(S, 'canopy', call.uid) && !v152Mark(S, 'canopyUsed', call.uid)) return 'canopy';
-  if (v152Mark(S, 'light', call.uid) && v152Mark(S, 'lightBlind', call.uid) && !v152Mark(S, 'lightUsed', call.uid)) return 'strobe';
-  if (v152Mark(S, 'trapSprung', call.uid)) {
-    const tr = v152Mark(S, 'trapSprung', call.uid);
-    const setter = tr && camp.heroes[tr.hero];
-    if (setter && (setter.powers || []).includes('tripwire2') && !tr.cushionUsed) return 'trap';
-  }
-  return null;
-}
-
-function v152ConsumeBlock(S, call, kind) {
-  if (kind === 'canopy') v152SetMark(S, 'canopyUsed', call.uid, true);
-  if (kind === 'strobe') v152SetMark(S, 'lightUsed', call.uid, true);
-  if (kind === 'trap') { const tr = v152Mark(S, 'trapSprung', call.uid); if (tr) tr.cushionUsed = true; }
-}
-
-function v152RestMult(camp, S, call, h, dur) {
-  if (!v152on() || !h) return dur;
-  if (h.v152 && h.v152.uturn) { dur *= 2; h.v152.uturn = false; }
-  if (h.v152 && h.v152.toasted) { dur *= 2; h.v152.toasted = false; }
-  if (h.v152 && h.v152.rootRest) { dur *= 1.5; h.v152.rootRest = false; }
-  if (h.v152 && h.v152.anchorRest) { dur *= 1.5; h.v152.anchorRest = false; }
-  if (S && S.v152 && S.v152.kindWordOn === h.id) dur *= 0.8;
-  if (S && call && S.v152 && S.v152.bench === call.district) dur *= 0.6;
-  if (S && v152Mark(S, 'curtainRest', call && call.uid) && (call.team || []).includes(h.id)) dur *= 1.5;
-  if (S && v152Mark(S, 'pit', h.id)) { dur *= 0.5; v152SetMark(S, 'pit', h.id, undefined); }
-  if (S && v152Mark(S, 'pitTeam', call && call.uid) && (call.team || []).includes(h.id)) dur *= 0.5;
-  return dur;
-}
-
-function v152ClearOnceFlags(h) {
-  if (!h || !h.v152) return;
-  h.v152.moltMight = false;
-  h.v152.spentPrs = false;
-}
-
-
-function v152InjRng(S, call) { return mulberry32(hash32(S.seed, S.rollNonce, call.uid, 'inj')); }
-
-function v152PlanInjuries(camp, S, call, R, team) {
-  team = team || (call.team || []).map(id => camp.heroes[id]);
-  const opt = call.tpl.type === 'competing' ? call.tpl.options[call.option] : (call.tpl.compReward && call.tpl.compReward.risky ? call.tpl.compReward : null);
-  const p = R.success ? (opt && opt.risky ? CONFIG.injuryRiskyCompeting : 0) : (CONFIG.injuryOnFail[call.difficulty] + (opt && opt.risky ? CONFIG.injuryRiskyCompeting : 0));
-  const rng = v152InjRng(S, call);
-  const hits = [];
-  for (const h of team) {
-    const shields = team.filter(o => o !== h && (powerProp(o, 'injuryShield') || 0) > 0);
-    const shield = team.reduce((m, o) => o !== h ? Math.max(m, powerProp(o, 'injuryShield') || 0) : m, 0);
-    if (p <= 0) { hits.push({ id: h.id, hit: false, p, shield }); continue; }
-    const roll = rng(), would = roll < p * (1 - shield);
-    const imm = hasPower(h, 'immune') || (R.success && hasPower(h, 'immuneOnSuccess')) || v152InjuryImmune(camp, S, call, h, R);
-    const wouldDown = would && !imm && (h.injuries + 1 >= 2) && !hasPower(h, 'noDown') && !v152NoDown(camp, S, call, h);
-    hits.push({ id: h.id, hit: would && !imm, immune: would && imm, shielded: roll < p && shield > 0 && !imm && !would, roll, p, shield, wouldDown, injuries: h.injuries });
-  }
-  return { p, hits };
-}
-
-function v152ApplyInjuries(camp, S, call, R, team, out, p) {
-  const plan = call._v152InjPlan || v152PlanInjuries(camp, S, call, R, team);
-  const choices = call._v152Choices || {};
-  let blockKind = v152FirstBlock(camp, S, call);
-  for (let i = 0; i < team.length; i++) {
-    const h = team[i], ev = plan.hits[i]; if (!h || !ev) continue;
-    const shields = team.filter(o => o !== h && (powerProp(o, 'injuryShield') || 0) > 0);
-    const imm = hasPower(h, 'immune') || (R.success && hasPower(h, 'immuneOnSuccess')) || v152InjuryImmune(camp, S, call, h, R);
-    if (ev.hit) {
-      const ch = choices[h.id];
-      if (blockKind) {
-        v152ConsumeBlock(S, call, blockKind);
-        logInjury(S, { id: h.id, kind: 'shielded', by: blockKind, callUid: call.uid });
-        powerEv(camp, S, { hero: h.id, power: (h.powers || []).find(pw => POWERS[pw] && POWERS[pw].active152), kind: 'injury', callUid: call.uid, text: (blockKind === 'strobe' ? 'strobe blinded the first hit' : blockKind === 'trap' ? 'trap cushioned the landing' : 'canopy blocked the first injury') });
-        blockKind = null;
-        continue;
-      }
-      if (ch === 'gotcha') {
-        const kf = v152Ready(camp, S, 'gotcha')[0];
-        if (kf && v152Spend(camp, S, kf, v152Pid(kf, 'gotcha'), 'Gotcha: caught ' + h.codename)) {
-          logInjury(S, { id: h.id, kind: 'shielded', by: kf.id, callUid: call.uid });
-          continue;
-        }
-      }
-      if (ch === 'standHeat' && v152Has(h, 'standHeat') && v152Spend(camp, S, h, v152Pid(h, 'standHeat'), 'Stand the Heat: came out glowing')) {
-        h.v152.glowMight = (h.v152.glowMight || 0) + 1; h.buff[0] = (h.buff[0] || 0) + 1;
-        logInjury(S, { id: h.id, kind: 'immune', by: 'standHeat', callUid: call.uid });
-        continue;
-      }
-      if (ch === 'takeTheHit') {
-        const tw = v152Ready(camp, S, 'takeTheHit').find(x => (call.team || []).includes(x.id));
-        if (tw && v152Spend(camp, S, tw, v152Pid(tw, 'takeTheHit'), 'Take the Hit: stepped in for ' + h.codename)) {
-          applyInjury(camp, S, tw, call, out);
-          continue;
-        }
-      }
-      if (ch === 'castling' && ev.wouldDown) {
-        const rk = v152Ready(camp, S, 'castling').find(x => (call.team || []).includes(x.id) && x.id !== h.id);
-        if (rk && v152Spend(camp, S, rk, v152Pid(rk, 'castling'), 'Castling: pulled ' + h.codename + ' to safety')) {
-          applyInjury(camp, S, rk, call, out);
-          h.v152 = h.v152 || {}; h.v152.castled = true;
-          continue;
-        }
-      }
-      applyInjury(camp, S, h, call, out);
-    } else if (ev.immune) {
-      const ip = h.powers.find(pw => POWERS[pw].immune || (R.success && POWERS[pw].immuneOnSuccess)) || (v152InjuryImmune(camp, S, call, h, R) && (h.powers || []).find(pw => POWERS[pw] && POWERS[pw].active152));
-      logInjury(S, { id: h.id, kind: 'immune', by: ip, callUid: call.uid });
-      if (ip) powerEv(camp, S, { hero: h.id, power: ip, kind: 'immune', callUid: call.uid, text: 'blocked an injury' });
-    } else if (ev.shielded) {
-      const sh = shields.sort((a, b) => powerProp(b, 'injuryShield') - powerProp(a, 'injuryShield'))[0];
-      if (sh) { logInjury(S, { id: h.id, kind: 'shielded', by: sh.id, callUid: call.uid }); powerEv(camp, S, { hero: sh.id, power: sh.powers.find(pw => POWERS[pw].injuryShield), kind: 'shield', callUid: call.uid, text: 'shielded ' + h.codename + ' from an injury' }); }
-    }
-  }
-}
-
-function v152FailSaves(camp, S, call, R) {
-  if (!v152on() || !R || R.success || R.forced || R.guaranteedFire) return [];
-  const out = [];
-  const team = (call.team || []).map(id => camp.heroes[id]).filter(Boolean);
-  for (const h of team) {
-    if (v152Has(h, 'uturn') && v152UsesLeft(h, v152Pid(h, 'uturn')) > 0) out.push({ kind: 'uturn', hero: h, pid: v152Pid(h, 'uturn'), label: 'U-TURN', text: 'Go back: one more try, then ' + h.codename + ' rests twice as long.' });
-    if (v152Has(h, 'ductTape') && v152UsesLeft(h, v152Pid(h, 'ductTape')) > 0) out.push({ kind: 'ductTape', hero: h, pid: v152Pid(h, 'ductTape'), label: 'DUCT TAPE', text: 'Tape it into a messy win; then a long rest.' });
-    if (v152Has(h, 'fireNet') && v152UsesLeft(h, v152Pid(h, 'fireNet')) > 0) out.push({ kind: 'fireNet', hero: h, pid: v152Pid(h, 'fireNet'), label: 'FIRE THE NET', text: 'Bag the target: a messy catch, less XP.' });
-    if (v152Has(h, 'holdStill') && v152UsesLeft(h, v152Pid(h, 'holdStill')) > 0 && (call.assigned || []).some(x => !x)) out.push({ kind: 'holdStill', hero: h, pid: v152Pid(h, 'holdStill'), label: 'HOLD STILL', text: 'Pin the target ~10s. Send one backup into an empty slot.' });
-  }
-  return out;
-}
-
-function v152InjSaves(camp, S, call, R) {
-  if (!v152on() || !R) return [];
-  const plan = call._v152InjPlan || v152PlanInjuries(camp, S, call, R);
-  call._v152InjPlan = plan;
-  const out = [];
-  for (const ev of plan.hits) {
-    if (!ev.hit) continue;
-    const h = camp.heroes[ev.id]; if (!h) continue;
-    const kf = v152Ready(camp, S, 'gotcha').find(x => (call.team || []).includes(x.id));
-    if (kf) out.push({ kind: 'gotcha', hero: kf, target: h, pid: v152Pid(kf, 'gotcha'), label: 'GOTCHA', text: 'Catch ' + h.codename + ': that injury never happens.' });
-    const tw = v152Ready(camp, S, 'takeTheHit').find(x => (call.team || []).includes(x.id) && x.id !== h.id);
-    if (tw) out.push({ kind: 'takeTheHit', hero: tw, target: h, pid: v152Pid(tw, 'takeTheHit'), label: 'TAKE THE HIT', text: tw.codename + ' takes this hit for ' + h.codename + '.' });
-    if (v152Has(h, 'standHeat') && v152UsesLeft(h, v152Pid(h, 'standHeat')) > 0) out.push({ kind: 'standHeat', hero: h, target: h, pid: v152Pid(h, 'standHeat'), label: 'STAND THE HEAT', text: 'Walk through the fire: ignore this hit, glow +1 Might.' });
-    if (ev.wouldDown) {
-      const rk = v152Ready(camp, S, 'castling').find(x => (call.team || []).includes(x.id) && x.id !== h.id);
-      if (rk) out.push({ kind: 'castling', hero: rk, target: h, pid: v152Pid(rk, 'castling'), label: 'CASTLING', text: 'Castle ' + h.codename + ' to safety; ' + rk.codename + ' takes the hit.' });
-    }
-  }
-  const mur = v152Ready(camp, S, 'shareWeight')[0];
-  if (mur && plan.hits.some(ev => ev.hit)) out.push({ kind: 'shareWeight', hero: mur, target: null, pid: v152Pid(mur, 'shareWeight'), label: 'SHARE THE WEIGHT', text: 'Ease one injury; her next Presence is 0.', after: true });
-  return out;
-}
-
-function v152ApplyFailSave(camp, S, call, R, kind, hero) {
-  if (kind === 'uturn') {
-    if (!v152Spend(camp, S, hero, v152Pid(hero, 'uturn'), 'U-Turn: second try')) return R;
-    hero.v152.uturn = true;
-    const rng = rollFor(S, call, 'roll');
-    const p = R.rolledAgainst || R.lockedChance || (R.info && R.info.chance) || 0;
-    const roll = rng(); const ok = roll < p;
-    R.rolls = (R.rolls || []).concat([{ roll, need: p, ok, hero: hero.id, power: v152Pid(hero, 'uturn') }]);
-    R.success = ok; R.retried = hero.id; R.roll = roll;
-    return R;
-  }
-  if (kind === 'ductTape') {
-    if (!v152Spend(camp, S, hero, v152Pid(hero, 'ductTape'), 'Duct Tape: messy win')) return R;
-    hero.v152.toasted = true; R.success = true; R.v152Messy = 'tape';
-    return R;
-  }
-  if (kind === 'fireNet') {
-    if (!v152Spend(camp, S, hero, v152Pid(hero, 'fireNet'), 'Fire the Net: messy catch')) return R;
-    v152SetMark(S, 'fireNet', call.uid, hero.id); R.success = true; R.v152Messy = 'net';
-    return R;
-  }
-  if (kind === 'holdStill') {
-    if (!v152Spend(camp, S, hero, v152Pid(hero, 'holdStill'), 'Hold Still: pin the target')) return R;
-    v152State(S).hold = { uid: call.uid, until: S.t + 10, failR: R, hero: hero.id };
-    call.stage = 'held'; call.v152Held = true;
-    return 'held';
-  }
-  return R;
-}
-
-function v152WindBack(camp, S, call) {
-  const hs = v152Ready(camp, S, 'windBack');
-  if (!hs.length || !call || call.stage !== 'travel' || call.reviewed) return false;
-  const h = hs[0];
-  if (!v152Spend(camp, S, h, v152Pid(h, 'windBack'), 'Wind Back: dispatch undone')) return false;
-  for (const id of (call.team || [])) {
-    const hh = camp.heroes[id]; if (!hh) continue;
-    hh.state = 'available'; hh.callUid = null; hh.stateTimer = 0; hh.stateDur = 0;
-  }
-  call.stage = 'pending'; call.stageT = 0; call.team = []; call.locked = null; call.dispatchedAt = null; call.travel = 0; call.work = 0;
-  Bus.emit('v152windback', { call, hero: h.id });
-  return true;
-}
-
-function v152EverybodyIn(camp, S, h) {
-  if (!v152Spend(camp, S, h, v152Pid(h, 'everybodyIn'), 'Everybody In: bell wave')) return false;
-  let n = 0;
-  for (const id of v152RosterIds(camp, S)) {
-    const hh = camp.heroes[id]; if (!hh) continue;
-    if (hh.state === 'resting') { hh.stateTimer = Math.max(hh.stateTimer, (hh.stateDur || 0) - 2); n++; }
-  }
-  for (const c of (S.calls || [])) {
-    if (c.stage === 'travel' && (c.travel - (c.stageT || 0)) <= 3) {
-      c.stage = 'work'; c.stageT = 0;
-      if (c.hardRescue && typeof hardRescueArrive === 'function') hardRescueArrive(camp, S, c);
-      for (const id of (c.team || [])) { const hh = camp.heroes[id]; if (!hh) continue; hh.state = 'working'; hh.stateTimer = 0; hh.stateDur = c.work; }
-      if (typeof Bus !== 'undefined' && Bus.emit) Bus.emit('arrive', c);
-      n++;
-    }
-  }
-  return { ok: true, n };
-}
-
-function v152SkipAhead(camp, S, user, target) {
-  if (!v152Spend(camp, S, user, v152Pid(user, 'skipAhead'), 'Skip Ahead: ' + target.codename + ' rest → 2 s')) return false;
-  if (target.state === 'resting') { target.stateTimer = Math.max(0, (target.stateDur || 0) - 2); }
-  return true;
-}
-
-function v152Current(camp, S, user, target) {
-  if (!v152Spend(camp, S, user, v152Pid(user, 'current'), 'Current: carries ' + target.codename)) return false;
-  if (target.state === 'resting') { const left = Math.max(0, (target.stateDur || 0) - (target.stateTimer || 0)); target.stateTimer += left / 2; return true; }
-  const call = S.calls.find(c => c.uid === target.callUid && c.stage === 'travel');
-  if (call) { const left = Math.max(0, (call.travel || 0) - (call.stageT || 0)); call.stageT += left / 2; }
-  return true;
-}
-
-function v152HotWire(camp, S, user, call) {
-  if (!call) return false;
-  if (!v152Spend(camp, S, user, v152Pid(user, 'hotwire'), 'Hot-Wire: sparked a ride')) return false;
-  if (call.stage === 'pending') v152SetMark(S, 'hotwire', call.uid, 'arm');
-  else if (call.stage === 'travel') {
-    const left = Math.max(0, (call.travel || 0) - (call.stageT || 0));
-    call.stageT += left / 2;
-    v152SetMark(S, 'hotwire', call.uid, 'nitro');
-  }
-  return true;
-}
-
-function v152AddHeroToCall(camp, S, call, hid, instant) {
-  if (!call || !hid) return false;
-  ensureAssignedSlots(camp, call);
-  const i = (call.assigned || []).findIndex(x => !x);
-  if (i < 0) return false;
-  const h = camp.heroes[hid]; if (!h || !canDispatchHero(camp, hid)) return false;
-  if (heroLockCall && heroLockCall(camp, S, hid, call)) return false;
-  call.assigned[i] = hid;
-  if (call.stage !== 'pending') {
-    call.team = (call.assigned || []).filter(Boolean);
-    h.callUid = call.uid;
-    if (call.stage === 'travel') { h.state = 'traveling'; h.stateDur = call.travel; h.stateTimer = call.stageT; }
-    else if (call.stage === 'work' || call.stage === 'held') { h.state = 'working'; h.stateDur = call.work; h.stateTimer = call.stageT || 0; }
-    else if (call.stage === 'return') { h.state = 'returning'; h.stateDur = call.travel; h.stateTimer = call.stageT; }
-    v152Relock(camp, S, call);
-  }
-  return true;
-}
-
-function v152DropIn(camp, S, user, call) {
-  if (!call || !['travel', 'work'].includes(call.stage)) return false;
-  const pid = v152Pid(user, 'dropIn');
-  const fromMk2 = !pid && (user.powers || []).includes('updraft2');
-  if (fromMk2) { if (!v152SpendExtra(camp, S, user, 'dropIn', 'updraft2', 'Drop In from the sky')) return false; }
-  else if (!pid || !v152Spend(camp, S, user, pid, 'Drop In from the sky')) return false;
-  if (!v152AddHeroToCall(camp, S, call, user.id, true)) return false;
-  v152SetMark(S, 'hop', call.uid, user.id);
-  if ((user.powers || []).includes('updraft2')) v152SetMark(S, 'sparkle', call.uid, user.id);
-  return true;
-}
-
-function v152Relay(camp, S, user, call) {
-  if (!call || call.stage !== 'pending') return false;
-  if (!v152SpendExtra(camp, S, user, 'relay', 'headstart2', 'Relay: already there')) return false;
-  return v152AddHeroToCall(camp, S, call, user.id, true);
-}
-
-function v152HealOne(h) {
-  if (!h || h.injuries <= 0) return false;
-  const wasDown = h.state === 'downed' || h.injuries >= 2;
-  h.injuries = Math.max(0, h.injuries - 1);
-  if (wasDown && h.injuries < 2 && h.state === 'downed') { h.state = 'available'; h.callUid = null; }
-  return true;
-}
-
-function v152Molt(camp, S, h) {
-  if (!v152Has(h, 'molt') || !v152UsesLeft(h, v152Pid(h, 'molt'))) return false;
-  if (!(h.injuries > 0 || h.state === 'downed')) return false;
-  if (!v152Spend(camp, S, h, v152Pid(h, 'molt'), 'Molt: shed an injury')) return false;
-  if (h.state === 'downed') { h.injuries = 1; h.state = 'available'; h.callUid = null; }
-  else h.injuries = Math.max(0, h.injuries - 1);
-  h.v152.moltMight = true;
-  return true;
-}
-
-function v152Sunbreak(camp, S, user, target) {
-  if (!target || target.injuries <= 0) return false;
-  if (!v152Spend(camp, S, user, v152Pid(user, 'sunbreak'), 'Sunbreak: ' + target.codename)) return false;
-  v152HealOne(target);
-  logInjury(S, { id: target.id, kind: 'healed', by: user.id });
-  Bus.emit('healed', { id: target.id, by: user.id, source: 'sunbreak' });
-  if (target.state === 'available') { target.state = 'resting'; target.stateTimer = 0; target.stateDur = 3; target.v152 = target.v152 || {}; target.v152.busyUntil = (S.t || 0) + 3; }
-  return true;
-}
-
-function v152TimeoutChair(camp, S, user, target) {
-  if (!target || target.injuries <= 0 || target.state === 'downed') return false;
-  if (!v152Spend(camp, S, user, v152Pid(user, 'timeoutChair'), 'Time-Out Chair: ' + target.codename)) return false;
-  v152HealOne(target);
-  logInjury(S, { id: target.id, kind: 'healed', by: user.id });
-  Bus.emit('healed', { id: target.id, by: user.id, source: 'timeoutChair' });
-  target.state = 'resting'; target.stateTimer = 0; target.stateDur = 8; target.callUid = null;
-  target.v152 = target.v152 || {}; target.v152.busyUntil = (S.t || 0) + 8; target.v152.chair = true;
-  return true;
-}
-
-function v152Sprinkler(camp, S, user, target) {
-  if (!target || target.injuries <= 0) return false;
-  if (!v152Spend(camp, S, user, v152Pid(user, 'sprinkler'), 'Sprinkler: ' + target.codename)) return false;
-  v152HealOne(target);
-  logInjury(S, { id: target.id, kind: 'healed', by: user.id });
-  Bus.emit('healed', { id: target.id, by: user.id, source: 'sprinkler' });
-  return true;
-}
-
-function v152ShareWeight(camp, S, user, target) {
-  if (!target || target.injuries <= 0) return false;
-  if (!v152Spend(camp, S, user, v152Pid(user, 'shareWeight'), 'Share the Weight: ' + target.codename)) return false;
-  v152HealOne(target);
-  logInjury(S, { id: target.id, kind: 'healed', by: user.id });
-  Bus.emit('healed', { id: target.id, by: user.id, source: 'shareWeight' });
-  user.v152.spentPrs = true;
-  return true;
-}
-
-function v152FoundFunds(camp, S, user, target, stat) {
-  if (!v152SpendExtra(camp, S, user, 'foundFunds', 'audittrail2', 'Found Funds: +1 ' + STAT_NAMES[STATS[stat]] + ' for ' + target.codename)) return false;
-  target.stats[stat] += 1;
-  return true;
-}
-
-function v152Install() {
-  v152InstallPowers();
-}
-
-v152Install();
-
-if (typeof module !== 'undefined') module.exports = { V152_CATALOG, v152on, v152Install };
 
 /* ================= AUDIO (WebAudio synth SFX; music in music.js) ================= */
 const Sfx = {
@@ -5563,7 +4814,7 @@ function callIcon(cl) { const tpl = cl.tpl; return cl.hardFire ? '🔥' : cl.har
 function updateFinale() { const S = UI.S, el = $('finale'); if (!el) return; const F = S && S.finale; el.classList.toggle('hidden', !F); if (!F) return; if (F.inf && typeof infUpdateFinale === 'function') { infUpdateFinale(S, F); return; }
   $('cityBar').style.width = F.city + '%'; $('cityBar').style.background = F.city > 50 ? '#4cd97b' : F.city > 20 ? '#ffb03a' : '#ff4d5e'; $('cityVal').textContent = F.city; const BM = F.bossMax || 5; $('bossBar').style.width = (100 * F.bossHP / BM) + '%'; $('bossVal').textContent = F.bossHP + '/' + BM; const bl = $('bossLbl'); if (bl) bl.textContent = F.rogue ? '☠ ' + bossName(S).toUpperCase() : '☠ NIGHT MAYOR'; }
 function finBanner(text, lost) { if (hackOverlaysHeld()) { HackHold.fins.push({ text, lost }); return; } const b = $('finBanner'); if (!b) return; clearTimeout(finBannerTimer); b.innerHTML = text; b.classList.toggle('lost', !!lost); b.classList.remove('hidden'); finBannerTimer = setTimeout(() => b.classList.add('hidden'), 4200); }
-function updateTop() { if (typeof v152UpdateHud === 'function') v152UpdateHud(); const S = UI.S, camp = UI.camp; if (S && S.inf && typeof infUpdateTop === 'function') { infUpdateTop(S, camp); return; } updateFinale(); $('clock').textContent = shiftClock(S); $('shiftLbl').textContent = 'SHIFT ' + (S.idx + 1) + '/' + CONFIG.campaignShifts + (isEasy(camp) ? ' · 🌱 EASY' : isHard(camp) ? ' · 💀 HARD' : ''); otTopUpdate(S); $('scoreLbl').textContent = shiftScore(S); if (S.hard || $('hardCard')) hardCardUpdate(S); if ((S.hard && S.hard.rush) || $('hardRush')) hardRushChip(S);
+function updateTop() { const S = UI.S, camp = UI.camp; if (S && S.inf && typeof infUpdateTop === 'function') { infUpdateTop(S, camp); return; } updateFinale(); $('clock').textContent = shiftClock(S); $('shiftLbl').textContent = 'SHIFT ' + (S.idx + 1) + '/' + CONFIG.campaignShifts + (isEasy(camp) ? ' · 🌱 EASY' : isHard(camp) ? ' · 💀 HARD' : ''); otTopUpdate(S); $('scoreLbl').textContent = shiftScore(S); if (S.hard || $('hardCard')) hardCardUpdate(S); if ((S.hard && S.hard.rush) || $('hardRush')) hardRushChip(S);
   $('rankName').textContent = 'Rank ' + camp.rank + ' · ' + CONFIG.rankNames[camp.rank - 1]; const lo = CONFIG.rankThresholds[camp.rank - 1], hi = CONFIG.rankThresholds[camp.rank]; const pts = camp.rankPts + S.stats.success; $('rankBar').style.width = hi ? (100 * clamp((pts - lo) / (hi - lo), 0, 1)) + '%' : '100%';
   $('btnSpeed').textContent = S.speed + '×'; $('btnPause').textContent = UI.userPaused ? '▶' : '⏸'; $('pausedTag').classList.toggle('hidden', !UI.userPaused); $('btnTools').classList.toggle('on', toolUnlocked(camp, 'medkit')); }
 
@@ -5922,7 +5173,6 @@ function openBriefing(c) {
       if (c.pairUid && pp) tutorial('pairswitch', '⇄ Tap Switch to compare the two options. The clock is paused while you look.');
       P.F.querySelector('[data-a=close]').onclick = () => { Sfx.click(); closeModal(); };
       P.F.querySelector('[data-a=go]').onclick = () => doDispatch();
-      if (typeof v152BindBriefing === 'function') v152BindBriefing(m, camp, S, c, render);
       m.keyHero = i => { const id = camp.roster[i]; if (id) assign(id, null); }; m.enter = () => doDispatch();
     };
     const cueFull = () => { toast('All slots are full.', 1800); const el = m.sheet.querySelector('.bdock .slots'); if (el) { el.classList.remove('full-shake'); void el.offsetWidth; el.classList.add('full-shake'); } };
@@ -6113,9 +5363,7 @@ function openReview(c) {
     const P = sheetParts(m, `<span class="diff ${c.difficulty}">${c.difficulty.toUpperCase()}</span><h2>Review: ${esc(c.tpl.title)}</h2>`, fire ? `<div class="fire-guar rev" role="note"><span class="fg-ico" aria-hidden="true">🔥</span><b>GUARANTEED</b><span>Fires and riots always succeed. They just take a long time.</span></div><div class="resarea"></div>` : `<canvas class="revcv"></canvas><div class="statrow" style="margin-top:4px"><span style="color:#fff">⬡ call</span><span style="color:#ff9f1c">⬢ team</span><span style="color:#4cd97b">overlap = success area</span></div>${two ? `<div class="note rolllabel" role="status">🎲 Roll 1…</div>` : ''}${bandHTML(R)}${R.decided ? checkHTML(camp, R.check) : c.tpl.story || c.tpl.training ? '<div class="chance good"><div class="ch-head"><span>Outcome</span><b class="ch-pct">Always succeeds</b></div></div>' : chanceHTML(two ? Object.assign({}, R.info, { retry: null, retrySpent: { text: `${POWERS[R.rolls[1].power].name} (${camp.heroes[R.rolls[1].hero].codename}): second try used on this call` } }) : R.info, true, true)}<div class="resarea"></div>`, `<button class="btn ghost" data-a="skip">SKIP ▶▶</button>`);
     const cv = P.B.querySelector('.revcv'); let t0 = performance.now(), lastHop = -1;
     const finish = () => {
-      if (done) return;
-      if (typeof v152on === 'function' && v152on() && typeof v152ReviewGate === 'function' && !c._v152SaveDone) { v152ReviewGate(camp, S, c, R, finish); return; }
-      done = true; applied = applyReview(camp, S, c, R); const ok = R.success;
+      if (done) return; done = true; applied = applyReview(camp, S, c, R); const ok = R.success;
       const hl = [0, 0, 0, 0, 0]; for (const e of applied.powerEvents || []) if (e.delta) e.delta.forEach((v, k) => { if (v > 0) hl[k] = 1; }); m.hl = hl;
       if (cv) drawRadar(cv, { req, team, overlap, dot: land, dotCol: ok ? '#4cd97b' : '#ff4d5e', hl, overCap: c.tpl.overCapFail || null, bonus: c.tpl.bonusThreshold || null });
       if (ok) Sfx.chime(); else { Sfx.thud(); shake(); }
@@ -6144,7 +5392,6 @@ function openReview(c) {
       const qh = c.team[c.uid % c.team.length]; const def = heroDef(qh); html += `<div class="quip"><b style="color:${camp.heroes[qh].color}">${esc(camp.heroes[qh].codename)}:</b> "${ok ? esc(['Nailed it.', 'Another one for the scrapbook.', 'Did you see that? Tell me you saw that.'][c.uid % 3]) : esc(['That... could have gone better.', 'In my defense, I was not prepared.', 'We do NOT talk about this one.'][c.uid % 3])}"</div>`;
       if (UI.debug) html += `<div class="dbgbox">roll=${R.roll.toFixed(4)} chance=${R.info.chance.toFixed(4)} coverage=${R.info.coverage.toFixed(3)}\nsynergy=${R.info.synergy.toFixed(2)} conflict=${R.info.conflict.toFixed(2)} morale=${R.info.morale.toFixed(2)} forced=${!!R.forced}</div>`;
       P.B.querySelector('.resarea').innerHTML = html;
-      if (typeof v152AfterButtons === 'function') v152AfterButtons(camp, S, c, R, applied, P.B.querySelector('.resarea'));
       P.F.innerHTML = `<button class="btn pri" data-a="ok">CONTINUE</button>`; P.F.querySelector('[data-a=ok]').onclick = () => { if (applied.trainingOffer && !UI.auto) { closeModal(); openTrainingCall(applied.trainingOffer); return; } if (!UI.auto && pruneLevelQueue(camp).length) openLevelUpChoice(); else closeModal(); };
       for (const [id, x] of xps) { if (x) floatXP(id, '+' + x); }
       animateXPBars(P.B, applied);
@@ -6412,7 +5659,6 @@ function heroInfoBuild(m, id, opts) {
     const sp = P.F.querySelector('[data-a=spend]'); if (sp) sp.onclick = () => openAllocate(id, () => openHeroInfo(id));
     const fm = P.F.querySelector('[data-a=form]'); if (fm) fm.onclick = () => { hh.form = hh.form === 'day' ? 'night' : 'day'; hh.formToggled = true; powerEv(UI.camp, UI.S, { hero: id, power: hh.powers.find(p => POWERS[p].manualToggle), kind: 'toggle', text: 'toggled to ' + (hh.form === 'night' ? 'Night' : 'Day') + ' form' }); Sfx.chime(); radio(id, hh.form === 'night' ? 'Night mode. Knuckles out.' : 'Day mode. Glasses on.'); render(); };
     const rs = P.F.querySelector('[data-a=respec]'); if (rs) rs.onclick = () => openRespec(id, () => openHeroInfo(id));
-    if (typeof v152BindHeroCard === 'function') v152BindHeroCard(hh, P.F);
   }; render(); m.render = render; }
 }
 function openRespec(id, back) {
@@ -6525,7 +5771,7 @@ function helpHTML() { const C = CONFIG, T = C.trainingAfterShifts, n = v => v.to
     `Slide the hero row to scroll. Tap a hero to fill the first open slot, or hold and drag them into a chosen slot. Tap a filled slot to remove that hero.`,
     `Colored words in the call hint at the stats it needs: ${stats}.`,
     `Team stats add up (max ${C.teamCap} each). The closer the team matches the call, the better the chance. 🔗 Synergy helps; ⚡ conflict hurts (from Shift ${C.conflictsFromShift}).`,
-    !UI.inSetup && isEasy(UI.camp) ? `🎲 🌱 Easy: the requirements show as soon as you open a briefing, and the success chance appears as you slot heroes.` : (typeof v152on === 'function' && v152on() ? `🎲 The chance is hidden unless you use a scouting power: Pin the Play and Priority Slip reveal requirements; Red Flag stamps a band, not the exact number.` : `🎲 The chance is hidden unless you slot a hero with an odds power: Read the Board, Run the Numbers, Glimpse Ahead or Odds-O-Meter.`),
+    !UI.inSetup && isEasy(UI.camp) ? `🎲 🌱 Easy: the requirements show as soon as you open a briefing, and the success chance appears as you slot heroes.` : `🎲 The chance is hidden unless you slot a hero with an odds power: Read the Board, Run the Numbers, Glimpse Ahead or Odds-O-Meter.`,
     `⛔ A red <b>Instant fail if…</b> line at the top of a briefing names what makes that call fail on the spot (a hero who must not go, or a stat that must not go over a limit). If it turns into <b>Instant fail:</b>, this team can't win. Change it.`,
     `★ <b>Double XP</b>: some calls name a stat target. Reach it to double the XP.`,
     `⏱ A pin that runs out of time counts as missed.`]) +
@@ -6793,543 +6039,6 @@ function hardRefuseFx(m, c, id) { const hh = UI.camp.heroes[id]; if (!hh) return
   if (host && !host.classList.contains('hidden') && UI.modals.length) { host.querySelectorAll('.hard-refuse-toast').forEach(x => x.remove()); const t = h('div', 'toast hard-refuse-toast', msg); t.setAttribute('role', 'status'); host.appendChild(t); setTimeout(() => t.remove(), 2600); } // shown over the open briefing (map toasts sit under pop-ups)
   else toast(msg, 2600); }
 
-/* v1.52.0 active-power UI: briefing buttons, map tray, reaction prompts, after-action choices. Hidden when CONFIG.v152.powers is off. */
-function v152UI() { return typeof v152on === 'function' && v152on(); }
-
-function v152Btn(label, used, title) {
-  return `<button class="btn v152-btn${used ? ' used' : ''}" ${used ? 'disabled' : ''} data-v152="${esc(label)}" title="${esc(title || label)}">${esc(label)}${used ? ' · used' : ''}</button>`;
-}
-
-function v152UsesTag(h, pid, extraKey) {
-  if (extraKey) return v152ExtraLeft(h, extraKey);
-  return v152UsesLeft(h, pid);
-}
-
-function v152Assigned(c) { return (c.assigned || []).filter(Boolean); }
-
-function v152BriefingActs(camp, S, c) {
-  if (!v152UI() || !S || !c || c.stage !== 'pending') return [];
-  const acts = [];
-  const assigned = v152Assigned(c);
-  const push = (h, pid, kind, label, needAssigned) => {
-    if (!h || !pid) return;
-    if (needAssigned && !assigned.includes(h.id)) return;
-    const left = v152UsesLeft(h, pid);
-    acts.push({ kind, hero: h, pid, label, left, needAssigned });
-  };
-  for (const id of assigned) {
-    const h = camp.heroes[id]; if (!h) continue;
-    for (const pid of h.powers || []) {
-      const P = POWERS[pid]; if (!P || !P.active152 || P.v152Where !== 'briefing') continue;
-      push(h, pid, P.active152, P.name.replace(' ✦', ''), !!v152Def(pid).needAssigned);
-    }
-  }
-  /* powers that do not require being assigned (Red Flag, Rainbow Cue, Soft Voice, Spotlight/Spare Part still need a briefing) */
-  for (const h of (typeof v152RosterIds === 'function' ? v152RosterIds(camp, S) : (S.roster || [])).map(id => camp.heroes[id]).filter(Boolean)) {
-    if (h.state === 'downed') continue;
-    for (const pid of h.powers || []) {
-      const P = POWERS[pid]; if (!P || !P.active152) continue;
-      const d = v152Def(pid); if (!d || d.where !== 'briefing' || d.needAssigned) continue;
-      if (acts.some(a => a.hero.id === h.id && a.kind === P.active152)) continue;
-      push(h, pid, P.active152, P.name.replace(' ✦', ''), false);
-    }
-  }
-  return acts.filter(a => a.left > 0 || true);
-}
-
-function v152StampsHTML(camp, S, c) {
-  if (!v152UI() || !S || !c) return '';
-  const bits = [];
-  if (v152Mark(S, 'floodgate', c.uid)) bits.push('🌊 Floodgate +12s');
-  if (v152Mark(S, 'bait', c.uid)) bits.push('🪝 Bait +10s');
-  if (v152Mark(S, 'trap', c.uid)) bits.push('🕸️ Trap set');
-  if (v152Mark(S, 'trapSprung', c.uid)) bits.push('🕸️ Caught!');
-  if (v152Mark(S, 'shortcut', c.uid)) bits.push('👟 Shortcut');
-  if (v152Mark(S, 'hop', c.uid)) bits.push('🪁 Rooftop Hop');
-  if (v152Mark(S, 'hotwire', c.uid)) bits.push('🔧 Hot-Wire');
-  if (v152Mark(S, 'lockup', c.uid)) bits.push('🐍 Lockup');
-  if (v152Mark(S, 'canopy', c.uid)) bits.push('🌿 Canopy');
-  if (v152Mark(S, 'lightsOut', c.uid)) bits.push('🛡️ Lights Out');
-  if (v152Mark(S, 'softVoice', c.uid)) bits.push('🫧 Soft Voice');
-  if (v152Mark(S, 'anchor', c.uid)) bits.push('⚓ Anchor');
-  if (v152Mark(S, 'singAlong', c.uid)) bits.push('📢 Sing-Along');
-  if (v152Mark(S, 'ahoy', c.uid)) bits.push('📢 AHOY');
-  if (v152Mark(S, 'warmUp', c.uid) || v152Mark(S, 'warmActive', c.uid)) bits.push('🎭 Warm-Up');
-  if (v152Mark(S, 'light', c.uid) || v152Mark(S, 'lightDist', c.district)) bits.push("💡 Lit");
-  if (v152Mark(S, 'preview', c.uid) || (S.v152 && S.v152.priority === c.uid)) bits.push('📌 Requirements marked');
-  const rf = v152Mark(S, 'redFlag', c.uid);
-  if (rf) bits.push(rf === 'under' ? '🧾 Underfunded' : rf === 'surplus' ? '🧾 Surplus' : '🧾 Covers the books');
-  if (v152Mark(S, 'rainbow', c.uid)) {
-    const req = c.req || (c.tpl && c.tpl.req) || [];
-    const names = STATS.map((s, i) => req[i] > 0 ? STAT_NAMES[s] : null).filter(Boolean);
-    if (!isEasy(camp)) bits.push('🌈 Needs: ' + names.join(', '));
-  }
-  if (v152Mark(S, 'spotlight', c.uid)) bits.push('🎭 Spotlight');
-  if (v152Mark(S, 'sparePart', c.uid)) bits.push('⚙️ Spare Part');
-  if (v152Mark(S, 'rootIn', c.uid)) bits.push('🌿 Rooted');
-  if (!bits.length) return '';
-  return `<div class="note v152-stamps">${bits.map(b => `<span class="v152-stamp">${esc(b)}</span>`).join(' ')}</div>`;
-}
-
-function v152UseBriefing(camp, S, c, act, extra, render) {
-  const h = act.hero, pid = act.pid, kind = act.kind;
-  const need = () => { toast('Assign ' + h.codename + ' to this call first.'); return false; };
-  if (kind === 'shortcut') {
-    if (!v152Assigned(c).includes(h.id)) return need();
-    if (!v152Spend(camp, S, h, pid, 'Shortcut marked')) return false;
-    v152SetMark(S, 'shortcut', c.uid, h.id); toast('👟 Shortcut: path marked'); return true;
-  }
-  if (kind === 'rooftopHop') {
-    if (!v152Assigned(c).includes(h.id)) return need();
-    if (!v152Spend(camp, S, h, pid, 'Rooftop Hop')) return false;
-    v152SetMark(S, 'hop', c.uid, h.id);
-    if ((h.powers || []).includes('updraft2')) v152SetMark(S, 'sparkle', c.uid, h.id);
-    toast('🪁 ' + h.codename + ' will glide in'); return true;
-  }
-  if (kind === 'lockup') {
-    if (!v152Assigned(c).includes(h.id)) return need();
-    if (!v152Spend(camp, S, h, pid, 'Lockup')) return false;
-    v152SetMark(S, 'lockup', c.uid, h.id); toast('🐍 Locked'); return true;
-  }
-  if (kind === 'canopy') {
-    if (!v152Assigned(c).includes(h.id)) return need();
-    if (!v152Spend(camp, S, h, pid, 'Canopy')) return false;
-    v152SetMark(S, 'canopy', c.uid, h.id); toast('🌿 Canopy grown'); return true;
-  }
-  if (kind === 'lightsOut') {
-    if (!v152Assigned(c).includes(h.id)) return need();
-    if (!v152Spend(camp, S, h, pid, 'Lights Out')) return false;
-    v152SetMark(S, 'lightsOut', c.uid, true); v152SetMark(S, 'lightsOutHero', c.uid, h.id);
-    toast('🛡️ Lights Out — shh'); return true;
-  }
-  if (kind === 'rootIn') {
-    if (!v152Assigned(c).includes(h.id)) return need();
-    if (!v152Spend(camp, S, h, pid, 'Root In')) return false;
-    v152SetMark(S, 'rootIn', c.uid, h.id); h.v152.rootRest = true;
-    if ((h.powers || []).includes('deeproots2')) v152State(S).moss = c.district;
-    toast('🌿 Rooted in'); return true;
-  }
-  if (kind === 'dropAnchor') {
-    if (!v152Assigned(c).includes(h.id)) return need();
-    if (!v152Spend(camp, S, h, pid, 'Drop Anchor')) return false;
-    v152SetMark(S, 'anchor', c.uid, h.id); h.v152.anchorRest = true;
-    toast('⚓ Anchor dropped'); return true;
-  }
-  if (kind === 'singAlong') {
-    if (!v152Assigned(c).includes(h.id)) return need();
-    if (!v152Spend(camp, S, h, pid, 'Sing-Along')) return false;
-    v152SetMark(S, 'singAlong', c.uid, h.id); toast('📢 Sing-along started'); return true;
-  }
-  if (kind === 'softVoice') {
-    if (!v152Spend(camp, S, h, pid, 'Soft Voice')) return false;
-    v152SetMark(S, 'softVoice', c.uid, h.id);
-    if ((h.powers || []).includes('soothe2') && !isEasy(camp)) v152SetMark(S, 'preview', c.uid, true);
-    toast('🫧 ' + h.codename + ' talks over the scene'); return true;
-  }
-  if (kind === 'redFlag') {
-    if (isEasy(camp)) { toast('🌱 No effect in Easy: you already see the chance.'); return false; }
-    if (!v152Assigned(c).length) { toast('Slot a team first.'); return false; }
-    if (!v152Spend(camp, S, h, pid, 'Red Flag')) return false;
-    const info = successChance(camp, S, c, c.assigned, { atDispatch: true });
-    const band = info.chance < 0.5 ? 'under' : info.chance < 0.8 ? 'covers' : 'surplus';
-    v152SetMark(S, 'redFlag', c.uid, band);
-    toast(band === 'under' ? '🧾 Underfunded' : band === 'surplus' ? '🧾 Surplus' : '🧾 Covers the books');
-    return true;
-  }
-  if (kind === 'rainbowCue') {
-    if (isEasy(camp)) { toast('🌱 No effect in Easy: requirements are already shown.'); return false; }
-    if (!v152Spend(camp, S, h, pid, 'Rainbow Cue')) return false;
-    v152SetMark(S, 'rainbow', c.uid, true); toast('🌈 Colored beams up'); return true;
-  }
-  if (kind === 'spotlight') {
-    const hid = extra && extra.hero; if (!hid) return 'pickHero';
-    if (!v152Spend(camp, S, h, pid, 'Spotlight on ' + camp.heroes[hid].codename)) return false;
-    v152SetMark(S, 'spotlight', c.uid, { hero: hid, team: hid === h.id && (h.powers || []).includes('headliner2') });
-    toast('🎭 Spotlight on ' + camp.heroes[hid].codename); return true;
-  }
-  if (kind === 'sparePart') {
-    if (!extra || extra.hero == null || extra.stat == null) return 'pickPart';
-    if (!v152Spend(camp, S, h, pid, 'Spare Part')) return false;
-    v152SetMark(S, 'sparePart', c.uid, { hero: extra.hero, stat: extra.stat });
-    toast('⚙️ +1 ' + STAT_NAMES[STATS[extra.stat]] + ' for ' + camp.heroes[extra.hero].codename); return true;
-  }
-  if (kind === 'sprinkler') {
-    const tid = extra && extra.hero; if (!tid) return 'pickInjured';
-    if (!v152Sprinkler(camp, S, h, camp.heroes[tid])) return false;
-    toast('💧 Sorry about the puddle'); return true;
-  }
-  return false;
-}
-
-function v152PickList(camp, ids, label) {
-  return `<div class="v152-pick"><div class="txt">${esc(label)}</div><div class="row">${ids.map(id => `<button class="btn" data-v152pick="${id}">${esc(camp.heroes[id].codename)}</button>`).join('')}</div></div>`;
-}
-
-function v152BindBriefing(m, camp, S, c, render) {
-  if (!v152UI() || !m || !m.sheet) return;
-  const box = m.sheet.querySelector('.binfo') || m.sheet.querySelector('.sh-b');
-  if (box && !m.sheet.querySelector('.v152-stamps')) {
-    const st = v152StampsHTML(camp, S, c);
-    if (st) box.insertAdjacentHTML('afterbegin', st);
-  }
-  const foot = m.sheet.querySelector('.bbtns');
-  if (!foot || foot.querySelector('[data-v152act]')) return;
-  const acts = v152BriefingActs(camp, S, c);
-  if (!acts.length) return;
-  const row = document.createElement('div');
-  row.className = 'v152-brief-row';
-  row.innerHTML = acts.map(a => `<button class="btn v152-btn${a.left <= 0 ? ' used' : ''}" data-v152act="${a.kind}" data-hid="${a.hero.id}" data-pid="${a.pid}" ${a.left <= 0 ? 'disabled' : ''}>${esc(a.label)}${a.left > 0 ? ' · ' + a.left : ' · used'}</button>`).join('');
-  foot.insertBefore(row, foot.firstChild);
-  row.querySelectorAll('[data-v152act]').forEach(b => b.onclick = ev => {
-    ev.preventDefault(); ev.stopPropagation();
-    const act = acts.find(a => a.kind === b.dataset.v152act && a.hero.id === b.dataset.hid);
-    if (!act) return;
-    const go = (extra) => { const r = v152UseBriefing(camp, S, c, act, extra, render); Sfx.click(); if (r === true) { radio(act.hero.id, act.label + '.'); render(); } return r; };
-    const r = go();
-    if (r === 'pickHero') {
-      const ids = v152Assigned(c).concat(act.hero.id).filter((id, i, a) => a.indexOf(id) === i);
-      openModal('v152pick', mm => {
-        const P = sheetParts(mm, `<h2>Spotlight</h2>`, v152PickList(camp, ids, 'Who gets the spotlight?'), `<button class="btn ghost" data-a="close">CANCEL</button>`);
-        P.F.querySelector('[data-a=close]').onclick = () => { Sfx.click(); closeModal(); };
-        P.B.querySelectorAll('[data-v152pick]').forEach(x => x.onclick = () => { closeModal(); go({ hero: x.dataset.v152pick }); });
-      });
-    } else if (r === 'pickPart') {
-      const ids = v152Assigned(c);
-      if (!ids.length) { toast('Slot a teammate first.'); return; }
-      openModal('v152pick', mm => {
-        const P = sheetParts(mm, `<h2>Spare Part</h2>`, ids.map(id => `<div class="v152-pick"><b>${esc(camp.heroes[id].codename)}</b><div class="row">${STATS.map((s, i) => `<button class="btn" data-hid="${id}" data-st="${i}">+1 ${STAT_NAMES[s]}</button>`).join('')}</div></div>`).join(''), `<button class="btn ghost" data-a="close">CANCEL</button>`);
-        P.F.querySelector('[data-a=close]').onclick = () => { Sfx.click(); closeModal(); };
-        P.B.querySelectorAll('[data-hid]').forEach(x => x.onclick = () => { closeModal(); go({ hero: x.dataset.hid, stat: +x.dataset.st }); });
-      });
-    } else if (r === 'pickInjured') {
-      const ids = v152Assigned(c).filter(id => id !== act.hero.id && camp.heroes[id] && camp.heroes[id].injuries > 0);
-      if (!ids.length) { toast('No injured teammate on this call.'); return; }
-      openModal('v152pick', mm => {
-        const P = sheetParts(mm, `<h2>Sprinkler</h2>`, v152PickList(camp, ids, 'Who gets the puddle?'), `<button class="btn ghost" data-a="close">CANCEL</button>`);
-        P.F.querySelector('[data-a=close]').onclick = () => { Sfx.click(); closeModal(); };
-        P.B.querySelectorAll('[data-v152pick]').forEach(x => x.onclick = () => { closeModal(); go({ hero: x.dataset.v152pick }); });
-      });
-    }
-  });
-}
-
-function v152MapActs(camp, S) {
-  if (!v152UI() || !S) return [];
-  const acts = [];
-  for (const id of S.roster || []) {
-    const h = camp.heroes[id]; if (!h || h.state === 'downed') continue;
-    for (const pid of h.powers || []) {
-      const P = POWERS[pid]; if (!P || !P.active152) continue;
-      const d = v152Def(pid); if (!d) continue;
-      if (d.where === 'map' || d.where === 'roster' || P.active152 === 'windBack' || P.active152 === 'dropIn') {
-        const left = v152UsesLeft(h, pid) + (d.extra ? Object.keys(d.extra).reduce((a, k) => a + v152ExtraLeft(h, k), 0) : 0);
-        acts.push({ kind: P.active152, hero: h, pid, label: P.name.replace(' ✦', ''), left, where: d.where });
-      }
-    }
-    if ((h.powers || []).includes('headstart2') && v152ExtraLeft(h, 'relay') > 0) acts.push({ kind: 'relay', hero: h, pid: 'headstart2', label: 'Relay', left: v152ExtraLeft(h, 'relay'), where: 'map' });
-  }
-  return acts.filter(a => a.left > 0);
-}
-
-function v152PendingCalls(S) { return (S.calls || []).filter(c => c.stage === 'pending'); }
-function v152LiveCalls(S) { return (S.calls || []).filter(c => c.stage === 'travel' || c.stage === 'work' || c.stage === 'held'); }
-function v152CallBtn(c) { return `<button class="btn" data-v152call="${c.uid}">${esc(c.tpl.title)} · ${esc((DISTRICTS[c.district] || {}).name || '')} · ${c.stage}</button>`; }
-
-function v152OpenTray() {
-  if (!v152UI() || !UI.camp || !UI.S) { toast('No active powers right now.'); return; }
-  const camp = UI.camp, S = UI.S;
-  const acts = v152MapActs(camp, S);
-  openModal('v152tray', m => {
-    const render = () => {
-      const list = v152MapActs(camp, S);
-      const P = sheetParts(m, `<h2>⚡ Hero Powers</h2>`, list.length ? list.map(a => `<div class="card v152-card"><h3>${esc(a.hero.codename)} · ${esc(a.label)} <small>${a.left} left</small></h3><p class="txt">${esc((POWERS[a.pid] && POWERS[a.pid].desc) || '')}</p><button class="btn pri" data-v152act="${a.kind}" data-hid="${a.hero.id}" data-pid="${a.pid}">USE</button></div>`).join('') : '<p class="txt">No ready map powers. Briefing and reaction powers show up on the call itself.</p>', `<button class="btn ghost" data-a="close">CLOSE</button>`);
-      P.F.querySelector('[data-a=close]').onclick = () => { Sfx.click(); closeModal(); };
-      P.B.querySelectorAll('[data-v152act]').forEach(b => b.onclick = () => v152RunMapAct(camp, S, list.find(a => a.kind === b.dataset.v152act && a.hero.id === b.dataset.hid), () => { closeModal(); if (typeof updateTop === 'function') updateTop(); if (typeof render === 'function') {} }));
-    };
-    render();
-  });
-}
-
-function v152PickCall(title, calls, cb) {
-  if (!calls.length) { toast('No matching calls.'); return; }
-  if (calls.length === 1) { cb(calls[0]); return; }
-  openModal('v152pick', m => {
-    const P = sheetParts(m, `<h2>${esc(title)}</h2>`, `<div class="v152-pick">${calls.map(v152CallBtn).join('')}</div>`, `<button class="btn ghost" data-a="close">CANCEL</button>`);
-    P.F.querySelector('[data-a=close]').onclick = () => { Sfx.click(); closeModal(); };
-    P.B.querySelectorAll('[data-v152call]').forEach(b => b.onclick = () => { const c = calls.find(x => String(x.uid) === b.dataset.v152call); Sfx.click(); closeModal(); cb(c); });
-  });
-}
-
-function v152PickHero(title, heroes, cb) {
-  if (!heroes.length) { toast('No matching heroes.'); return; }
-  if (heroes.length === 1) { cb(heroes[0]); return; }
-  openModal('v152pick', m => {
-    const P = sheetParts(m, `<h2>${esc(title)}</h2>`, v152PickList(UI.camp, heroes.map(h => h.id), 'Pick someone'), `<button class="btn ghost" data-a="close">CANCEL</button>`);
-    P.F.querySelector('[data-a=close]').onclick = () => { Sfx.click(); closeModal(); };
-    P.B.querySelectorAll('[data-v152pick]').forEach(b => b.onclick = () => { Sfx.click(); closeModal(); cb(UI.camp.heroes[b.dataset.v152pick]); });
-  });
-}
-
-function v152RunMapAct(camp, S, act, done) {
-  if (!act) return;
-  const h = act.hero, kind = act.kind, finish = (ok, msg) => { if (ok) { Sfx.chime(); if (msg) toast(msg); radio(h.id, act.label + '.'); } done && done(ok); };
-  if (kind === 'floodgate') return v152PickCall('Floodgate', v152PendingCalls(S), c => { if (!v152Spend(camp, S, h, act.pid, 'Floodgate')) return finish(false); v152AddTime(S, c, 12); v152SetMark(S, 'floodgate', c.uid, h.id); finish(true, '🌊 +12 s on ' + c.tpl.title); });
-  if (kind === 'bait') return v152PickCall('Bait', v152PendingCalls(S), c => { if (!v152Spend(camp, S, h, act.pid, 'Bait')) return finish(false); v152AddTime(S, c, 10); v152SetMark(S, 'bait', c.uid, h.id); if (!isEasy(camp)) v152SetMark(S, 'preview', c.uid, true); finish(true, '🪝 Bait on ' + c.tpl.title); });
-  if (kind === 'setTrap') return v152PickCall('Set a Trap', v152PendingCalls(S), c => { if (!v152Spend(camp, S, h, act.pid, 'Set a Trap')) return finish(false); v152SetMark(S, 'trap', c.uid, { hero: h.id, sprung: false }); finish(true, '🕸️ Trap set on ' + c.tpl.title); });
-  if (kind === 'prioritySlip') {
-    if (isEasy(camp)) { toast('🌱 No effect in Easy: requirements are already shown.'); return finish(false); }
-    return v152PickCall('Priority Slip', v152PendingCalls(S), c => { if (!v152Spend(camp, S, h, act.pid, 'Priority Slip')) return finish(false); v152State(S).priority = c.uid; v152SetMark(S, 'preview', c.uid, true); finish(true, '📌 Stamp on ' + c.tpl.title); });
-  }
-  if (kind === 'pinPlay') {
-    if (isEasy(camp)) { toast('🌱 No effect in Easy: you already see the requirements.'); return finish(false); }
-    const doPin = (c, fork) => {
-      if (fork) { if (!v152SpendExtra(camp, S, h, 'fork', act.pid, 'Fork')) return; v152AddTime(S, c, 5); }
-      else if (!v152Spend(camp, S, h, act.pid, 'Pin the Play')) return;
-      v152SetMark(S, 'preview', c.uid, true);
-      const info = successChance(camp, S, c, c.assigned, { atDispatch: true });
-      const free = (S.roster || []).map(id => camp.heroes[id]).filter(x => x && canDispatchHero(camp, x.id));
-      let tip = 'No obvious piece.';
-      if (free.length) {
-        const best = free.map(x => { const asg = (c.assigned || []).slice(); const i = asg.findIndex(z => !z); if (i < 0) asg.push(x.id); else asg[i] = x.id; const inf = successChance(camp, S, c, asg, { atDispatch: true }); return { x, ch: inf.chance }; }).sort((a, b) => b.ch - a.ch)[0];
-        if (best) tip = best.x.codename + ' would cover it.';
-      }
-      toast('♜ ' + c.tpl.title + ': ' + tip);
-      finish(true);
-    };
-    return v152PickCall('Pin the Play', v152PendingCalls(S), c => {
-      if ((h.powers || []).includes('readboard2') && v152ExtraLeft(h, 'fork') > 0 && !v152State(S).forkUsed) {
-        openModal('v152pick', m => {
-          const others = v152PendingCalls(S).filter(x => x !== c);
-          const P = sheetParts(m, `<h2>Pin the Play ✦</h2>`, `<p class="txt">Pin "${esc(c.tpl.title)}" only, or Fork a second call (+5 s)?</p><button class="btn pri" data-a="one">PIN THIS ONE</button>${others.length ? others.map(v152CallBtn).join('') : ''}`, `<button class="btn ghost" data-a="close">CANCEL</button>`);
-          P.F.querySelector('[data-a=close]').onclick = () => { Sfx.click(); closeModal(); };
-          P.B.querySelector('[data-a=one]').onclick = () => { closeModal(); doPin(c, false); };
-          P.B.querySelectorAll('[data-v152call]').forEach(b => b.onclick = () => { const o = others.find(x => String(x.uid) === b.dataset.v152call); closeModal(); doPin(c, false); if (o) { v152State(S).forkUsed = true; doPin(o, true); } });
-        });
-      } else doPin(c, false);
-    });
-  }
-  if (kind === 'ahoy') return v152PickCall('Ahoy', v152PendingCalls(S).concat(v152LiveCalls(S)), c => {
-    if (!v152Spend(camp, S, h, act.pid, 'Ahoy')) return finish(false);
-    v152AddTime(S, c, 5);
-    v152State(S).pause[c.uid] = S.t + 5;
-    v152SetMark(S, 'ahoy', c.uid, h.id);
-    if ((h.powers || []).includes('bellow2')) v152SetMark(S, 'ahoyMight', c.uid, true);
-    finish(true, '📢 AHOY!');
-  });
-  if (kind === 'warmUp') return v152PickCall('Warm-Up', v152PendingCalls(S), c => {
-    if (!v152Spend(camp, S, h, act.pid, 'Warm-Up')) return finish(false);
-    v152SetMark(S, 'warmUp', c.uid, h.id);
-    if (h.state === 'available') { h.state = 'resting'; h.stateTimer = 0; h.stateDur = 3; h.v152.busyUntil = S.t + 3; }
-    finish(true, '🎭 Warming up ' + c.tpl.title);
-  });
-  if (kind === 'lightEmUp') return v152PickCall("Light 'Em Up", v152PendingCalls(S).concat(v152LiveCalls(S)), c => {
-    if (!v152Spend(camp, S, h, act.pid, "Light 'Em Up")) return finish(false);
-    v152SetMark(S, 'light', c.uid, h.id);
-    v152SetMark(S, 'lightDist', c.district, true);
-    if ((h.powers || []).includes('floodlight2')) v152SetMark(S, 'lightBlind', c.uid, true);
-    finish(true, '💡 ' + c.tpl.title + ' is lit');
-  });
-  if (kind === 'hotwire') return v152PickCall('Hot-Wire', v152PendingCalls(S).concat((S.calls || []).filter(c => c.stage === 'travel')), c => { const ok = v152HotWire(camp, S, h, c); finish(ok, ok ? '🔧 Ride sparked' : null); });
-  if (kind === 'windBack') return v152PickCall('Wind Back', (S.calls || []).filter(c => c.stage === 'travel'), c => { const ok = v152WindBack(camp, S, c); finish(ok, ok ? '⏳ Dispatch undone' : null); });
-  if (kind === 'dropIn') return v152PickCall('Drop In', v152LiveCalls(S).filter(c => (c.assigned || []).some(x => !x)), c => { const ok = v152DropIn(camp, S, h, c); finish(ok, ok ? '🪁 Dropping in' : null); });
-  if (kind === 'relay') return v152PickCall('Relay', v152PendingCalls(S).filter(c => (c.assigned || []).some(x => !x)), c => { const ok = v152Relay(camp, S, h, c); finish(ok, ok ? '👟 Already there' : null); });
-  if (kind === 'everybodyIn') { const ok = v152EverybodyIn(camp, S, h); return finish(ok, ok ? '🔔 Everybody in!' : null); }
-  if (kind === 'futureRoster') {
-    if (!v152Spend(camp, S, h, act.pid, 'Future Roster')) return finish(false);
-    const t = 20;
-    const rows = (S.roster || []).map(id => {
-      const hh = camp.heroes[id]; if (!hh) return '';
-      let later = hh.state, note = '';
-      if (hh.state === 'resting') { const left = (hh.stateDur || 0) - (hh.stateTimer || 0); later = left <= t ? 'available' : 'resting'; note = left <= t ? 'free in ' + Math.ceil(Math.max(0, left)) + 's' : 'still resting'; }
-      else if (hh.state === 'traveling' || hh.state === 'working' || hh.state === 'returning') { later = 'busy'; note = 'still out'; }
-      else if (hh.state === 'available') { later = 'available'; note = 'free'; }
-      else { later = hh.state; note = hh.state; }
-      return `<div class="v152-fr"><b>${esc(hh.codename)}</b> <span>${esc(note)}</span></div>`;
-    }).join('');
-    openModal('v152pick', m => {
-      const P = sheetParts(m, `<h2>⏳ Future Roster</h2>`, `<p class="txt">About 20 seconds from now:</p>${rows}`, `<button class="btn pri" data-a="close">GOT IT</button>`);
-      P.F.querySelector('[data-a=close]').onclick = () => { Sfx.click(); closeModal(); finish(true); };
-    });
-    return;
-  }
-  if (kind === 'current') {
-    const hs = (S.roster || []).map(id => camp.heroes[id]).filter(x => x && (x.state === 'resting' || x.state === 'traveling'));
-    return v152PickHero('Current', hs, t => { const ok = v152Current(camp, S, h, t); finish(ok, ok ? '🌊 Current carries ' + t.codename : null); });
-  }
-  if (kind === 'skipAhead') {
-    const hs = (S.roster || []).map(id => camp.heroes[id]).filter(x => x && x.state === 'resting');
-    return v152PickHero('Skip Ahead', hs, t => { const ok = v152SkipAhead(camp, S, h, t); finish(ok, ok ? '⏳ ' + t.codename + ' skips ahead' : null); });
-  }
-  if (kind === 'sunbreak') {
-    const hs = (S.roster || []).map(id => camp.heroes[id]).filter(x => x && x.injuries > 0);
-    return v152PickHero('Sunbreak', hs, t => { const ok = v152Sunbreak(camp, S, h, t); finish(ok, ok ? '🌿 ' + t.codename + ' basks' : null); });
-  }
-  if (kind === 'timeoutChair') {
-    const hs = (S.roster || []).map(id => camp.heroes[id]).filter(x => x && x.injuries > 0 && x.state !== 'downed');
-    return v152PickHero('Time-Out Chair', hs, t => { const ok = v152TimeoutChair(camp, S, h, t); finish(ok, ok ? '🪑 ' + t.codename + ' sits out' : null); });
-  }
-  finish(false);
-}
-
-function v152ReviewGate(camp, S, c, R, finish) {
-  if (!v152UI()) return finish();
-  const prompt = (saves, applyChoice, next) => {
-    if (!saves || !saves.length) return next();
-    const s0 = saves[0];
-    const foot = document.querySelector('#modal .sh-f') || document.querySelector('.sh-f');
-    const host = document.querySelector('#modal .resarea') || document.querySelector('#modal .sh-b') || document.querySelector('#modal');
-    if (!host) return next();
-    const box = document.createElement('div');
-    box.className = 'v152-prompt';
-    box.innerHTML = `<div class="note warn"><b>${esc(s0.label)}</b><div class="why">${esc(s0.text)}</div></div><div class="row"><button class="btn pri" data-a="yes">${esc(s0.label)}</button><button class="btn ghost" data-a="no">LET IT STAND</button></div>`;
-    host.appendChild(box);
-    box.querySelector('[data-a=yes]').onclick = () => { Sfx.chime(); box.remove(); applyChoice(s0, () => prompt(saves.slice(1), applyChoice, next)); };
-    box.querySelector('[data-a=no]').onclick = () => { Sfx.click(); box.remove(); prompt(saves.slice(1), applyChoice, next); };
-  };
-  const fails = (!R.success && !c._v152FailDone) ? v152FailSaves(camp, S, c, R) : [];
-  prompt(fails, (s, cont) => {
-    const out = v152ApplyFailSave(camp, S, c, R, s.kind, s.hero);
-    c._v152FailDone = true;
-    if (out === 'held') { toast('🐍 Held — send backup'); closeModal(); v152OpenHold(camp, S, c); return; }
-    if (R.success) toast(s.label + ': it works!');
-    else toast(s.label + ': still failed.');
-    cont();
-  }, () => {
-    c._v152InjPlan = v152PlanInjuries(camp, S, c, R);
-    const injs = v152InjSaves(camp, S, c, R).filter(x => !x.after);
-    c._v152Choices = c._v152Choices || {};
-    prompt(injs, (s, cont) => {
-      c._v152Choices[s.target.id] = s.kind;
-      toast(s.label);
-      cont();
-    }, () => {
-      c._v152SaveDone = true;
-      finish();
-      const after = (v152InjSaves(camp, S, c, R) || []).filter(x => x.after);
-      if (after.length) {
-        /* share weight after injuries land: handled in v152AfterButtons */
-      }
-    });
-  });
-}
-
-function v152OpenHold(camp, S, c) {
-  openModal('v152hold', m => {
-    const render = () => {
-      const hold = S.v152 && S.v152.hold;
-      const left = hold ? Math.max(0, Math.ceil(hold.until - S.t)) : 0;
-      const free = (S.roster || []).filter(id => canDispatchHero(camp, id) && !(c.assigned || []).includes(id) && id !== 'comptroller' && id !== 'solstice');
-      const P = sheetParts(m, `<h2>🐍 Held — send backup</h2>`, `<p class="txt">Pinned ${left}s. Add one ready hero, or the fail stands.</p><div class="row">${free.map(id => `<button class="btn pri" data-id="${id}">${esc(camp.heroes[id].codename)}</button>`).join('') || '<span class="txt">No one is free.</span>'}</div>`, `<button class="btn ghost" data-a="close">WAIT</button>`);
-      P.F.querySelector('[data-a=close]').onclick = () => { Sfx.click(); closeModal(); };
-      P.B.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
-        if (!v152AddHeroToCall(camp, S, c, b.dataset.id, true)) { toast('Could not add them.'); return; }
-        const info = successChance(camp, S, c, c.assigned, { atDispatch: true });
-        const rng = rollFor(S, c, 'hold2'); const roll = rng(); const ok = roll < info.chance;
-        const NR = { info, roll, firstRoll: roll, success: ok, retried: false, forced: null, rolls: [{ roll, need: info.chance, ok }], lockedChance: info.chance, rolledAgainst: info.chance };
-        S.v152.hold = null; c.stage = 'review'; c.v152Held = false;
-        Sfx.chime(); closeModal();
-        applyReview(camp, S, c, NR);
-        toast(ok ? 'Backup arrived — success!' : 'Backup arrived, but it still failed.');
-        if (typeof renderAll === 'function') renderAll(); else if (typeof draw === 'function') {}
-      });
-    };
-    render();
-  });
-}
-
-function v152AfterButtons(camp, S, c, R, out, host) {
-  if (!v152UI() || !host) return;
-  const row = document.createElement('div'); row.className = 'v152-after';
-  const add = (label, fn) => { const b = document.createElement('button'); b.className = 'btn v152-btn'; b.textContent = label; b.onclick = () => { Sfx.chime(); fn(); b.disabled = true; b.classList.add('used'); }; row.appendChild(b); };
-  const team = (c.team || []).map(id => camp.heroes[id]).filter(Boolean);
-  if (R.success) {
-    const mq = team.find(h => v152Has(h, 'curtainCall') && v152UsesLeft(h, v152Pid(h, 'curtainCall')) > 0);
-    if (mq) add('BOW · Curtain Call', () => {
-      if (!v152Spend(camp, S, mq, v152Pid(mq, 'curtainCall'), 'Curtain Call')) return;
-      v152SetMark(S, 'curtainRest', c.uid, true);
-      v152State(S).curtain = c.district;
-      for (const h of team) {
-        if (h.state === 'resting') h.stateDur *= 1.5;
-        const gain = Math.round(((out.xp && out.xp[h.id] && (out.xp[h.id].gain || out.xp[h.id])) || 20) * 0.25) || 10;
-        addXP(camp, h, gain, S, { call: c.tpl.title, reason: 'curtain call' });
-      }
-      toast('🎭 Curtain call — the crowd is warm');
-    });
-    const mur = team.find(h => v152Has(h, 'kindWord') && v152UsesLeft(h, v152Pid(h, 'kindWord')) > 0);
-    if (mur) add('A KIND WORD', () => {
-      const others = team.filter(x => x.id !== mur.id);
-      if (!others.length) { toast('No teammate to thank.'); return; }
-      v152PickHero('A Kind Word', others, t => {
-        if (!v152Spend(camp, S, mur, v152Pid(mur, 'kindWord'), 'A Kind Word for ' + t.codename)) return;
-        v152State(S).kindWord = t.id;
-        toast('🫧 A kind word for ' + t.codename);
-      });
-    });
-    const ld = team.find(h => (h.powers || []).includes('audittrail2') && v152ExtraLeft(h, 'foundFunds') > 0);
-    if (ld) add('FOUND FUNDS', () => {
-      const others = team.filter(x => x.id !== ld.id);
-      if (!others.length) { toast('No teammate to fund.'); return; }
-      openModal('v152pick', m => {
-        const P = sheetParts(m, `<h2>Found Funds</h2>`, others.map(t => `<div class="v152-pick"><b>${esc(t.codename)}</b><div class="row">${STATS.map((s, i) => `<button class="btn" data-hid="${t.id}" data-st="${i}">+1 ${STAT_NAMES[s]}</button>`).join('')}</div></div>`).join(''), `<button class="btn ghost" data-a="close">CANCEL</button>`);
-        P.F.querySelector('[data-a=close]').onclick = () => { Sfx.click(); closeModal(); };
-        P.B.querySelectorAll('[data-hid]').forEach(b => b.onclick = () => { closeModal(); if (v152FoundFunds(camp, S, ld, camp.heroes[b.dataset.hid], +b.dataset.st)) toast('🧾 Found funds'); });
-      });
-    });
-    const im = team.find(h => v152Has(h, 'leaveBench') && v152UsesLeft(h, v152Pid(h, 'leaveBench')) > 0);
-    if (im) add('LEAVE A BENCH', () => {
-      if (!v152Spend(camp, S, im, v152Pid(im, 'leaveBench'), 'Leave a Bench')) return;
-      v152State(S).bench = c.district;
-      toast('🔨 A bench in ' + ((DISTRICTS[c.district] || {}).name || 'the district'));
-    });
-    const hw = team.find(h => v152Has(h, 'quickTune') && v152UsesLeft(h, v152Pid(h, 'quickTune')) > 0);
-    if (hw) add('QUICK TUNE', () => {
-      const mk2 = (hw.powers || []).includes('jumpstart2');
-      if (mk2) {
-        if (!v152Spend(camp, S, hw, v152Pid(hw, 'quickTune'), 'Quick Tune: whole team')) return;
-        v152SetMark(S, 'pitTeam', c.uid, true);
-        for (const t of team) if (t.state === 'resting') t.stateDur *= 0.5;
-        toast('🔧 Pit stop for the team');
-      } else {
-        v152PickHero('Quick Tune', team, t => {
-          if (!v152Spend(camp, S, hw, v152Pid(hw, 'quickTune'), 'Quick Tune: ' + t.codename)) return;
-          v152SetMark(S, 'pit', t.id, true);
-          if (t.state === 'resting') t.stateDur *= 0.5;
-          toast('🔧 Pit stop for ' + t.codename);
-        });
-      }
-    });
-  }
-  const mur2 = v152Ready(camp, S, 'shareWeight')[0];
-  const injured = (out && out.injured || []).map(id => camp.heroes[id]).filter(Boolean);
-  if (mur2 && injured.length) add('SHARE THE WEIGHT', () => {
-    v152PickHero('Share the Weight', injured, t => { if (v152ShareWeight(camp, S, mur2, t)) toast('🫧 ' + mur2.codename + ' takes the edge off'); });
-  });
-  if (row.childNodes.length) host.appendChild(row);
-}
-
-function v152BindHeroCard(hh, foot) {
-  if (!v152UI() || !hh || !foot) return;
-  if (v152Has(hh, 'molt') && v152UsesLeft(hh, v152Pid(hh, 'molt')) > 0 && (hh.injuries > 0 || hh.state === 'downed')) {
-    if (foot.querySelector('[data-a=molt]')) return;
-    const b = document.createElement('button');
-    b.className = 'btn v152-btn'; b.setAttribute('data-a', 'molt'); b.textContent = '🐍 MOLT';
-    b.onclick = () => { if (v152Molt(UI.camp, UI.S, hh)) { Sfx.chime(); toast('🐍 ' + hh.codename + ' molts'); if (typeof openHeroInfo === 'function') openHeroInfo(hh.id); } };
-    foot.appendChild(b);
-  }
-}
-
-function v152UpdateHud() {
-  const b = document.getElementById('btnPowers');
-  if (!b) return;
-  if (!v152UI() || !UI.S || !UI.camp) { b.classList.add('hidden'); return; }
-  const n = v152MapActs(UI.camp, UI.S).length;
-  b.classList.toggle('hidden', false);
-  b.textContent = n ? '⚡' + (n > 9 ? '' : '') : '⚡';
-  b.setAttribute('aria-label', n ? 'Hero powers, ' + n + ' ready' : 'Hero powers');
-  b.classList.toggle('lit', n > 0);
-}
-
-
 /* ---------- screens ---------- */
 function showScreen(html, after) { UI.screen = 'menu'; if (typeof hardGreyApply === 'function') hardGreyApply(); { const hc = $('hardCard'); if (hc) hc.classList.add('hidden'); const hr = $('hardRush'); if (hr) hr.classList.add('hidden'); if ($('hardStorm') && typeof hardStormHide === 'function') hardStormHide(); } // v1.41.0: summary / briefing screens stay in color; the outage card never outlives its shift
   $('game').classList.add('hidden'); const s = $('screen'); s.classList.remove('hidden'); s.innerHTML = `<div class="scr">${html}</div>`; s.scrollTop = 0; if (after) after(s); }
@@ -7536,7 +6245,7 @@ function rookEasyDue(camp, idx) { if (!camp || camp.inf || !isEasy(camp) || !(ca
   if (!w.start) return onNow ? 'both' : 'start'; if (!w.join && onNow) return 'join'; return null; }
 function rookEasyCheck(camp, idx) { if (UI.screen !== 'menu' || UI.camp !== camp || camp.shiftIdx !== idx) return; const due = rookEasyDue(camp, idx); if (!due) return;
   const w = camp.easyWarn = camp.easyWarn || {}; if (due === 'start' || due === 'both') w.start = true; if (due === 'join' || due === 'both') w.join = true; saveCamp(); UI.rookWarned = (UI.rookWarned || 0) + 1;
-  openModal('rookEasy', m => { const P = sheetParts(m, '<h2>♜ Rook in an Easy campaign</h2>', `<p class="txt rook-easy">Easy mode always shows mission requirements and the success chance, so Rook's power, <b>${typeof v152on === 'function' && v152on() ? 'Pin the Play' : 'Read the Board'}</b> (and its ✦ upgrade), has no effect this campaign. He still works like any other hero: his stats count, and he earns XP, levels up and can train.</p>${due === 'join' ? '<p class="txt"><small>He joins the roster tonight.</small></p>' : ''}`, '<button class="btn pri">GOT IT</button>'); P.F.querySelector('button').onclick = closeModal; }); }
+  openModal('rookEasy', m => { const P = sheetParts(m, '<h2>♜ Rook in an Easy campaign</h2>', `<p class="txt rook-easy">Easy mode always shows mission requirements and the success chance, so Rook's power, <b>Read the Board</b> (and its ✦ upgrade), has no effect this campaign. He still works like any other hero: his stats count, and he earns XP, levels up and can train.</p>${due === 'join' ? '<p class="txt"><small>He joins the roster tonight.</small></p>' : ''}`, '<button class="btn pri">GOT IT</button>'); P.F.querySelector('button').onclick = closeModal; }); }
 function beginShift() {
   const rn = UI.camp.revertNote; delete UI.camp.revertNote; UI.shiftPicks = {}; UI.replay = UI.camp.pickMemory || {}; delete UI.camp.pickMemory; UI.earnedMem = {}; UI.bankedAtStart = {}; for (const id in UI.camp.heroes) UI.bankedAtStart[id] = UI.camp.heroes[id].unspentPoints || 0;
   if (UI.camp.rollNonceFor !== UI.camp.shiftIdx || UI.camp.rollNonce === undefined) { UI.camp.rollNonce = newRollNonce(); UI.camp.rollNonceFor = UI.camp.shiftIdx; } // v1.9.2: dice for this attempt (kept by save reloads)
@@ -7737,7 +6446,6 @@ function initInput() {
   $('btnPause').onclick = () => { Sfx.init(); openPause(); };
   $('btnSpeed').onclick = () => { if (!UI.S) return; const sp = CONFIG.speeds; UI.S.speed = sp[(sp.indexOf(UI.S.speed) + 1) % sp.length]; Sfx.click(); updateTop(); };
   $('btnTools').onclick = () => { Sfx.click(); openTools(); };
-  if ($('btnPowers')) $('btnPowers').onclick = () => { Sfx.click(); if (typeof v152OpenTray === 'function') v152OpenTray(); };
   $('rankBox').onclick = () => { Sfx.click(); openDispatcherFile(); };
   $('btnBank').onclick = () => { const h = Object.values(UI.camp.heroes).find(h => h.unspentPoints > 0 && !h.noXP && h.joined !== false); if (!h) return; Sfx.click(); openAllocate(h.id, null); };
   document.addEventListener('keydown', e => {
