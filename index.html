@@ -833,6 +833,40 @@ html.hard-grey #game,html.hard-grey #modal,html.hard-grey #lvlBanner,html.hard-g
 .qtip{display:block;font-size:10px;color:var(--dim);font-weight:400}
 .sheet.hero-card .hs-nav,.sheet[data-kind="hero"] .hs-nav{margin-top:2px}
 
+/* v1.56.0 (Craig t261u): face tokens + info-screen portraits. Hidden when CONFIG.heroArt is off (markup is then unchanged). */
+.face-tok{position:relative;display:inline-block;width:var(--face-s,24px);height:var(--face-s,24px);border-radius:50%;flex:none;vertical-align:middle;line-height:0}
+.face-tok .face-img{display:block;width:100%;height:100%;border-radius:50%;background-image:url(art/atlas-128.webp);background-repeat:no-repeat;background-size:calc(8 * var(--face-s,24px)) calc(4 * var(--face-s,24px));background-position:calc(-1 * var(--face-x,0) * var(--face-s,24px)) calc(-1 * var(--face-y,0) * var(--face-s,24px))}
+.face-tok .face-fb{display:none}
+.face-atlas-miss .face-tok .face-img,.face-tok.face-miss .face-img{display:none}
+.face-atlas-miss .face-tok .face-fb,.face-tok.face-miss .face-fb{display:inline;font-size:calc(var(--face-s,24px) * .72);line-height:var(--face-s,24px)}
+.face-pip{position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border-radius:50%;background:#0b1020;color:#fde047;font-size:8px;line-height:12px;text-align:center;pointer-events:none;box-shadow:0 0 0 1px #0008;overflow:hidden}
+.face-pip[data-form="night"]{color:#93c5fd}
+.hc .por.por-face{background:transparent;border:none;padding:0;overflow:visible}
+.hc .por .face-tok{width:100%;height:100%;--face-s:50px}
+@media (max-height:700px) and (orientation:portrait){.hc .por .face-tok{--face-s:40px}}
+.inj-por .face-tok{width:48px;height:48px;--face-s:48px}
+.chip .face-tok,.mini .face-tok{--face-s:24px}
+.slot .face-tok{--face-s:28px}
+@media (max-height:600px) and (orientation:portrait){.sheet.bfix .bdock .slot .face-tok{--face-s:18px}.sheet.bfix .bdock .chip .face-tok{--face-s:18px}}
+.cx-emo.face-tok,.cx-top .face-tok{--face-s:22px}
+.hs-chip .face-tok{--face-s:18px;margin-right:4px}
+.hero-art-row{display:grid;grid-template-columns:minmax(132px,160px) 1fr;gap:8px;align-items:stretch;margin:0 0 10px}
+.hero-art-stage{position:relative;border-radius:12px;overflow:hidden;background:#080c1c;border:1px solid color-mix(in srgb,var(--hc,#6a80c0) 45%,transparent);min-height:200px;max-height:236px}
+.hero-art-img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
+.hero-art-radar{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hero-art-row.art-miss{grid-template-columns:1fr}
+.hero-art-row.art-miss .hero-art-stage{display:none}
+@keyframes hero-idle-bob{0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 0 transparent)}50%{transform:translateY(4px) scale(1.02);filter:drop-shadow(0 0 8px var(--hc,#ffd23f))}}
+.hero-idle{animation:hero-idle-bob 3s ease-in-out infinite;transform-origin:center bottom;will-change:transform}
+html.reduce-fx .hero-idle{animation:none !important;filter:none !important}
+@media (prefers-reduced-motion:reduce){.hero-idle{animation:none !important;filter:none !important}}
+@media (orientation:portrait) and (max-height:700px){.hero-art-stage{min-height:168px;max-height:188px}.hero-art-row{grid-template-columns:minmax(116px,140px) 1fr}}
+@media (orientation:landscape) and (max-height:520px){.hero-art-stage{min-height:130px;max-height:150px}.hero-art-row{grid-template-columns:minmax(100px,120px) 1fr}}
+
+.sel-sb .face-tok{--face-s:18px;flex-shrink:0}
+.e.por .face-tok,span.e.por.face-tok{--face-s:44px;width:44px;height:44px}
+.ghostdrag.face-tok{position:fixed;pointer-events:none;z-index:80;margin:0}
+
 /* ================= v1.9.0 LOOKS (visual only) ================= */
 @font-face{font-family:"ND Bangers";src:url(fonts/bangers.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"ND Rajdhani";src:url(fonts/rajdhani.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -1185,7 +1219,7 @@ html[data-look] .note.instafail-note.if-notice{background:#d0102a!important;colo
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.55.0';
+<script>window.ND_VERSION='nd-v1.56.0';
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -1282,6 +1316,7 @@ const CONFIG = {
   v150: { settings: true }, // v1.50.0 (Craig t227u/t228u): slim title with one SETTINGS button (full-screen Settings, 5 sections), Seed box on the New Campaign screen. Off = v1.49.0 title.
   v151: { modes: true }, // v1.51.0 (Craig t229u/t230u): Campaign Mode + Infinite Dispatch Mode screens; Infinite Shift renamed to Infinite Dispatch. Off = v1.50.0 title and wording.
   v154: { powers: true, briefingTools: true, heroSwitch: true }, // v1.54.0 (Craig t245u): one active per path, briefing Powers + Desk Tools panels, hero-info roster switch. Off = v1.51.0 gameplay.
+  heroArt: true, // v1.56.0 (Craig t261u): approved portraits on the hero info screen + face tokens in place of emoji / map glyphs. Off = v1.55.0 icons and info layout.
   v149: { hudColor: true }, // v1.49.0 (Craig t222u-t226u): one hacking counter everywhere in the Kill Switch style: colour emoji ⚡ ⛏️ 🗝️, 📁x/y instead of FILES, red ❤️ hearts (lost = same heart dimmed grey), ❤️∞ unlimited, REBOOT −1❤️; off = v1.48.0
   v148: { squeeze: true }, // v1.48.0 (Craig t220u/t221u): Knuckles' Squeeze In slot is his alone: never an empty slot for other powers, no ghosts, no slot bonus, only he can fill it by any route, drawn 70% size
   v147: { arrowDpad: true, keypadFit: true }, // v1.47.0 (Craig t217u-t219u): ⇄ arrow locks typed on the d-pad/swipes like ⚒ bridge nodes, one shared entry bar (code + CANCEL) for bridges/arrow/number locks, one tap/swipe = one arrow, ACT inert while typing, no arrow guessing before the ⌨ terminal; number keypad sized to fit
@@ -5205,6 +5240,104 @@ v154Install();
 
 if (typeof module !== 'undefined') module.exports = { V154_CATALOG, v154on, v154Install };
 
+/* v1.56.0 (Craig t261u): face tokens + info-screen portraits. CONFIG.heroArt default on; off restores emoji / glyphs and the v1.55.0 info layout. */
+'use strict';
+const HERO_ART_IDS = ['brightwire', 'mirrorlark', 'slab', 'hush', 'velvethex', 'echo', 'knuckles', 'pasdechat', 'tidewall', 'quickstep', 'ledger', 'marquee', 'ironmonger', 'copperhead', 'hotwire', 'gravemoss', 'halogen', 'brasstack', 'murmur', 'rook', 'kitefall', 'matron', 'sundial', 'snare', 'foghorn', 'zenith', 'drizzle', 'solstice', 'comptroller'];
+const HERO_ART_COLS = 8, HERO_ART_CELL = 128;
+const HERO_ART_IX = {};
+HERO_ART_IDS.forEach((id, i) => { HERO_ART_IX[id] = i; });
+const HeroArt = { img: null, ready: false, failed: false };
+
+function heroArtOn() { return typeof CONFIG !== 'undefined' && CONFIG.heroArt !== false; }
+function hasHeroArt(id) { return id != null && HERO_ART_IX[id] != null; }
+
+function heroArtEnsure() {
+  if (!heroArtOn() || HeroArt.img) return;
+  const im = new Image();
+  im.onload = () => { HeroArt.ready = true; };
+  im.onerror = () => { HeroArt.failed = true; document.documentElement.classList.add('face-atlas-miss'); };
+  im.src = 'art/atlas-128.webp';
+  HeroArt.img = im;
+}
+
+function heroArtForm(h) {
+  if (!h) return '';
+  const swap = h.id === 'echo' || (Array.isArray(h.powers) && typeof hasPower === 'function' && hasPower(h, 'swap'));
+  if (!swap) return '';
+  return h.form === 'night' ? 'night' : (h.form === 'day' ? 'day' : '');
+}
+
+/* size is CSS pixels. opts.offHTML is returned verbatim when the switch is off (keeps v1.55.0 markup). */
+function heroFaceHTML(h, size, opts) {
+  opts = opts || {};
+  const emoji = (h && h.emoji) || '';
+  if (!heroArtOn() || !h || !hasHeroArt(h.id) || HeroArt.failed) return opts.offHTML != null ? opts.offHTML : emoji;
+  function heroDragGhost(fromEl) {
+  const tok = fromEl && fromEl.querySelector && fromEl.querySelector('.face-tok');
+  if (heroArtOn() && tok) {
+    const g = tok.cloneNode(true);
+    g.classList.add('ghostdrag');
+    return g;
+  }
+  const eEl = (fromEl && fromEl.querySelector) ? (fromEl.querySelector('.e') || fromEl) : fromEl;
+  const text = (eEl && eEl.textContent || '').trim().slice(0, 8);
+  return (typeof h === 'function') ? h('div', 'ghostdrag', text) : null;
+}
+
+heroArtEnsure();
+  const i = HERO_ART_IX[h.id], col = i % HERO_ART_COLS, row = (i / HERO_ART_COLS) | 0;
+  const s = size || 24;
+  const cls = [opts.cls || '', 'face-tok', opts.extra || ''].filter(Boolean).join(' ');
+  const form = opts.form !== undefined ? opts.form : heroArtForm(h);
+  const pip = (h.id === 'echo' && form) ? `<span class="face-pip" data-form="${form}" aria-hidden="true">${form === 'night' ? '☾' : '☀'}</span>` : '';
+  const color = h.color || '#888';
+  return `<span class="${cls}" data-hid="${h.id}" style="--face-s:${s}px;--hc:${color};--face-x:${col};--face-y:${row}" aria-hidden="true"><span class="face-img"></span>${pip}<span class="face-fb">${emoji}</span></span>`;
+}
+
+function drawHeroFace(g, x, y, hh, r) {
+  if (!heroArtOn() || !hh || !hasHeroArt(hh.id) || !HeroArt.ready || HeroArt.failed) return false;
+  const i = HERO_ART_IX[hh.id], col = i % HERO_ART_COLS, row = (i / HERO_ART_COLS) | 0, S = HERO_ART_CELL;
+  g.save();
+  g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.closePath(); g.clip();
+  try { g.drawImage(HeroArt.img, col * S, row * S, S, S, x - r, y - r, r * 2, r * 2); }
+  catch (e) { g.restore(); return false; }
+  g.restore();
+  if (hh.id === 'echo') {
+    const form = heroArtForm(hh);
+    if (form) {
+      const px = x + r * 0.7, py = y + r * 0.7, pr = Math.max(5, r * 0.42);
+      g.fillStyle = '#0b1020'; g.beginPath(); g.arc(px, py, pr, 0, 7); g.fill();
+      g.font = Math.max(8, Math.round(r * 0.7)) + 'px sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = form === 'night' ? '#93c5fd' : '#fde047';
+      g.fillText(form === 'night' ? '☾' : '☀', px, py + 0.5);
+    }
+  }
+  return true;
+}
+
+function heroArtRowOpen(h) {
+  if (!heroArtOn() || !h || !hasHeroArt(h.id)) return '';
+  return `<div class="hero-art-row" style="--hc:${h.color}"><div class="hero-art-stage"><img class="hero-art-img hero-idle" src="art/portraits/${h.id}.webp" alt="" width="300" height="400" onerror="var r=this.closest('.hero-art-row');if(r)r.classList.add('art-miss')"></div><div class="hero-art-radar">`;
+}
+function heroArtRowClose(h) {
+  if (!heroArtOn() || !h || !hasHeroArt(h.id)) return '';
+  return `</div></div>`;
+}
+
+function heroDragGhost(fromEl) {
+  const eEl = (fromEl && fromEl.querySelector) ? (fromEl.querySelector('.e') || fromEl.querySelector('.face-tok') || fromEl) : fromEl;
+  if (heroArtOn() && eEl && eEl.classList && eEl.classList.contains('face-tok')) {
+    const g = eEl.cloneNode(true);
+    g.classList.add('ghostdrag');
+    return g;
+  }
+  const text = (eEl && eEl.textContent || '').trim().slice(0, 8);
+  return (typeof h === 'function') ? h('div', 'ghostdrag', text) : null;
+}
+
+heroArtEnsure();
+
 /* ================= AUDIO (WebAudio synth SFX; music in music.js) ================= */
 const Sfx = {
   ctx: null, master: null, on: true, music: null, step: 0, nextNote: 0, tempo: 1,
@@ -5456,8 +5589,9 @@ function heroMapGlyphPath(g, id, x, y, s, ink, disc) {
   g.restore(); return true;
 }
 function drawHeroMapToken(g, x, y, hh) {
-  const r = 10;
+  const r = heroArtOn() ? 12 : 10;
   if (hh.sick) { hardSickToken(g, x, y, hh, r); return; } // v1.42.0 Hard Shift 4: sick heroes turn green (+ 🤢 mark)
+  if (typeof drawHeroFace === 'function' && drawHeroFace(g, x, y, hh, r)) return;
   g.fillStyle = hh.color; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
   // dark rim so light-coloured heroes still read on bright map art
   g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 1.25; g.stroke();
@@ -5559,7 +5693,7 @@ function mapHit(px, py) { if (!UI.S) return null; const R = pinRadius() + 10; le
 function buildRoster() {
   const r = $('roster'); r.innerHTML = '';
   UI.camp.roster.forEach((id, i) => { const hh = UI.camp.heroes[id]; const c = h('button', 'hc'); c.dataset.id = id;
-    c.innerHTML = `<span class="lv">LV 1</span><span class="badge" aria-hidden="true"></span><span class="pwr" aria-hidden="true">⚡</span><span class="injtag" aria-hidden="true"></span><span class="toolbtn hidden" role="button" tabindex="0"></span>${(isExtraHero(id) && (id === 'solstice' || UI.camp.shiftIdx === CONFIG.extraJoinShiftIdx)) ? '<span class="newrib" aria-hidden="true">NEW</span>' : ''}<span class="xtra" aria-hidden="true"></span><div class="por" style="background:${hh.color}33;border:2px solid ${hh.color}">${hh.emoji}<div class="ring"></div><span class="spc hidden">★1</span></div><div class="nm">${esc(hh.codename)}</div><div class="xpb"><i></i></div><div class="stt"></div><div class="pips" aria-hidden="true"></div><div class="pb"><i></i></div>`;
+    c.innerHTML = `<span class="lv">LV 1</span><span class="badge" aria-hidden="true"></span><span class="pwr" aria-hidden="true">⚡</span><span class="injtag" aria-hidden="true"></span><span class="toolbtn hidden" role="button" tabindex="0"></span>${(isExtraHero(id) && (id === 'solstice' || UI.camp.shiftIdx === CONFIG.extraJoinShiftIdx)) ? '<span class="newrib" aria-hidden="true">NEW</span>' : ''}<span class="xtra" aria-hidden="true"></span><div class="por ${heroArtOn() ? 'por-face' : ''}" style="${heroArtOn() ? 'background:transparent;border:none' : `background:${hh.color}33;border:2px solid ${hh.color}`}">${heroFaceHTML(hh, 50, { offHTML: hh.emoji })}<div class="ring"></div><span class="spc hidden">★1</span></div><div class="nm">${esc(hh.codename)}</div><div class="xpb"><i></i></div><div class="stt"></div><div class="pips" aria-hidden="true"></div><div class="pb"><i></i></div>`;
     c.onclick = e => { const tb = e.target.closest && e.target.closest('.toolbtn'); if (tb && !tb.classList.contains('hidden')) { e.stopPropagation(); confirmTool(id, tb.dataset.tool); return; } Sfx.click(); openHeroInfo(id); }; r.appendChild(c); });
 }
 function updateRoster() {
@@ -5635,7 +5769,7 @@ function injToast(id, text) { const now = Date.now(), m = UI._injT = UI._injT ||
 function injPipsHTML(v) { return v.cur.map((x, i) => `<span class="ipip" style="--c:${STAT_COLORS[STATS[i]]}">${STATS[i]} ${v.base[i]}→<b>${x}</b></span>`).join(''); }
 function injBannerHTML(camp, id, downed, S) { const hh = camp.heroes[id], v = injuryView(camp, hh), rm = reducedMotion();
   const jump = downed && toolUnlocked(camp, 'jump') && S && S.tools.jump < 1; const ign = hh.powers.find(p => POWERS[p].ignoreInjury);
-  return `<div class="inj-banner ${downed ? 'down' : 'inj'} ${rm ? '' : 'anim'}" role="alert" data-inj="${id}"><div class="inj-por" style="--hc:${hh.color}">${hh.emoji}<span class="inj-ico">${downed ? '✚' : '🩹'}</span></div>
+  return `<div class="inj-banner ${downed ? 'down' : 'inj'} ${rm ? '' : 'anim'}" role="alert" data-inj="${id}"><div class="inj-por" style="--hc:${hh.color}">${heroFaceHTML(hh, 48, { offHTML: hh.emoji })}<span class="inj-ico">${downed ? '✚' : '🩹'}</span></div>
     <div class="inj-txt"><b>${esc(hh.codename)} · ${downed ? 'DOWNED' : v.penalty ? 'INJURED · −1 ALL STATS' : `INJURED · no penalty (${esc(POWERS[ign].name)})`}</b>
     <small>${downed ? 'Out for the rest of the shift.' + (jump ? ' ⚡ Jump Start can revive.' : '') : v.noDown ? "Can't be downed." : 'A second injury downs them for the shift.'}</small>${!downed && v.penalty ? `<div class="inj-pips">${injPipsHTML(v)}</div>` : ''}</div></div>`; }
 function injFlash(container) { if (reducedMotion()) return; const f = h('div', 'inj-flash'); container.appendChild(f); setTimeout(() => f.remove(), 600); }
@@ -5652,7 +5786,8 @@ function hardOpenRepair() { const camp = UI.camp, S = UI.S; if (!S || !hardComms
 /* v1.41.0 💀 Hard: Shift 3 glitch greyscale (from START SHIFT to the summary; hacking consoles too while the Hard-only setting is On) */
 function hardGreyActive() { return !!(UI.screen === 'game' && UI.S && UI.S.hard && UI.S.hard.grey && !UI.S.inf); }
 /* ---------- v1.42.0 💀 Hard Release 2 (Shifts 4-6) UI ---------- */
-function hardSickToken(g, x, y, hh, r) { const col = '#3fbf4f'; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 1.25; g.stroke();
+function hardSickToken(g, x, y, hh, r) { if (typeof drawHeroFace === 'function' && drawHeroFace(g, x, y, hh, r)) { g.font = '9px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🤢', x + r * 0.85, y - r * 0.85); return; }
+  const col = '#3fbf4f'; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 1.25; g.stroke();
   const ink = heroTokenInk(col); if (!heroMapGlyphPath(g, hh.id, x, y, r, ink, col)) { g.font = '12px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = ink; g.fillText(hh.emoji, x, y + 1); }
   g.font = '9px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🤢', x + r * 0.85, y - r * 0.85); }
 function hardStrandedDraw(g, S, camp, t, R) { for (const cl of S.calls) { if (!cl.hardRescue || cl.stage === 'closed' || cl.stage === 'work' || cl.stage === 'return') continue; const hh = camp.heroes[cl.hardRescue.id]; if (!hh || hh.state !== 'stranded') continue;
@@ -5861,7 +5996,7 @@ function illusionGhostSlotHTML(camp, assigned, i, selOn) {
   const ratio = illusionGhostRatio(ml);
   const solid = ratio >= 0.999;
   const pct = Math.round(ratio * 100);
-  return `<div class="slot illus-ghost ${solid ? 'solid' : 'half'}${selOn ? ' sel' : ''}" data-slot="${i}" data-illus="1" style="--hc:${src.color}" aria-label="Illusion: ${pct}% copy of ${esc(src.codename)} (empty slot — drop a hero to replace)"><span class="illus-badge" aria-hidden="true">🪞</span><div class="e">${src.emoji}</div><div class="n">${esc(src.codename)}</div><div class="illus-tag">${solid ? 'Perfect Copy' : pct + '% copy'} · not a real hero</div></div>`;
+  return `<div class="slot illus-ghost ${solid ? 'solid' : 'half'}${selOn ? ' sel' : ''}" data-slot="${i}" data-illus="1" style="--hc:${src.color}" aria-label="Illusion: ${pct}% copy of ${esc(src.codename)} (empty slot — drop a hero to replace)"><span class="illus-badge" aria-hidden="true">🪞</span><div class="e">${heroFaceHTML(src, 28, { cls: "e", offHTML: src.emoji })}</div><div class="n">${esc(src.codename)}</div><div class="illus-tag">${solid ? 'Perfect Copy' : pct + '% copy'} · not a real hero</div></div>`;
 }
 // v1.24.1: Spread Thin ghosts — same reveal rule as the Mirrorlark ghost (trained/non-base powers are known once owned; a base spread would need baseRevealed). Cosmetic only.
 function spreadGhostKnown(h) {
@@ -5879,7 +6014,7 @@ function spreadGhostSlotHTML(camp, assigned, i, selOn) {
   if (i < 0 || i >= assigned.length || assigned[i]) return '';
   const src = spreadGhostHero(camp, assigned); if (!src) return '';
   const pct = Math.round(((powerProp(src, 'spread') || 0.25) * 100));
-  return `<div class="slot illus-ghost half spread-ghost${selOn ? ' sel' : ''}" data-slot="${i}" data-spread="1" style="--hc:${src.color}" aria-label="Spread Thin: smaller ${esc(src.codename)} (empty slot — drop a hero to replace)"><span class="illus-badge" aria-hidden="true">${src.emoji}</span><div class="e">${src.emoji}</div><div class="n">${esc(src.codename)}</div><div class="illus-tag">Spread Thin · ${pct}%</div></div>`;
+  return `<div class="slot illus-ghost half spread-ghost${selOn ? ' sel' : ''}" data-slot="${i}" data-spread="1" style="--hc:${src.color}" aria-label="Spread Thin: smaller ${esc(src.codename)} (empty slot — drop a hero to replace)"><span class="illus-badge" aria-hidden="true">${heroFaceHTML(src, 18, { offHTML: src.emoji })}</span><div class="e">${heroFaceHTML(src, 28, { cls: "e", offHTML: src.emoji })}</div><div class="n">${esc(src.codename)}</div><div class="illus-tag">Spread Thin · ${pct}%</div></div>`;
 }
 function emptySlotGhostHTML(camp, assigned, i, selOn) {
   // Overlap: Mirrorlark's single right-side duplicate wins that one slot; remaining empties can still show Spread Thin.
@@ -5934,9 +6069,9 @@ function openBriefing(c) {
         links += `<div class="note warn inj-warn">⚠ ${esc(hh.codename)} is injured${v.penalty ? ' (−1 all)' : ' (no penalty)'}.${v.noDown ? '' : ' Another injury will down them.'}</div>`; }
       const slots = c.assigned.map((id, i) => { const excl = isExclusiveSqueezeSlot(camp, c, i); const sq148 = excl && v148('squeeze'); if (!id) { const ghost = sq148 ? '' : emptySlotGhostHTML(camp, c.assigned, i, sel === i); if (ghost) return ghost; return `<div class="slot ${sel === i ? 'sel' : ''} ${excl ? 'squeeze' : ''}${sq148 ? ' sq148' : ''}" data-slot="${i}"><div style="font-size:22px">＋</div>${excl ? 'Squeeze' : 'Slot ' + (i + 1)}</div>`; } const hh = camp.heroes[id]; const st = info.per[i];
         const volTag = id === c.volunteer ? `<div class="voltag">💧 Volunteered (${volunteerBoostText(hh, c)}) — tap to remove</div>` : '';
-        return `<div class="slot full ${id === c.autoHero ? 'lock' : ''} ${id === c.volunteer ? 'vol' : ''}${sq148 ? ' squeeze sq148' : ''}" data-slot="${i}" style="border-color:${hh.color}"><span class="x">✕</span><button class="hinfo inslot" data-info="${id}" aria-label="Hero info: ${esc(hh.codename)}" title="Hero info">i</button><div class="e">${hh.emoji}</div><div class="n">${esc(hh.codename)}</div><div style="font:10px ui-monospace,monospace">${st ? st.join('·') : (info.sabotage && info.sabotage.hero === id ? '🗡 will be pulled off' : '')}</div>${volTag}<div class="xpest">${info.forced ? '<span class="bad">FAIL · 0 XP</span>' : est[id] ? (est[id].maxed ? 'MAX · XP wasted' : '≈' + est[id].gain + (showOdds || xpFixed ? '' : '+') + ' XP' + (pm[id] > 0 ? ' 😊' : pm[id] < 0 ? ' 😠' : '')) : ''}</div></div>`; }).join('');
+        return `<div class="slot full ${id === c.autoHero ? 'lock' : ''} ${id === c.volunteer ? 'vol' : ''}${sq148 ? ' squeeze sq148' : ''}" data-slot="${i}" style="border-color:${hh.color}"><span class="x">✕</span><button class="hinfo inslot" data-info="${id}" aria-label="Hero info: ${esc(hh.codename)}" title="Hero info">i</button><div class="e">${heroFaceHTML(hh, 28, { cls: "e", offHTML: hh.emoji })}</div><div class="n">${esc(hh.codename)}</div><div style="font:10px ui-monospace,monospace">${st ? st.join('·') : (info.sabotage && info.sabotage.hero === id ? '🗡 will be pulled off' : '')}</div>${volTag}<div class="xpest">${info.forced ? '<span class="bad">FAIL · 0 XP</span>' : est[id] ? (est[id].maxed ? 'MAX · XP wasted' : '≈' + est[id].gain + (showOdds || xpFixed ? '' : '+') + ' XP' + (pm[id] > 0 ? ' 😊' : pm[id] < 0 ? ' 😠' : '')) : ''}</div></div>`; }).join('');
       const tray = camp.roster.map((id, i) => { const hh = camp.heroes[id]; const used = c.assigned.includes(id); const tb = trainingBlockText(camp, c, id); const lk = canDispatchHero(camp, id) ? heroLockCall(camp, S, id, c) : null; const ok = canDispatchHero(camp, id) && !lk && !(tpl.banned && tpl.banned[id]) && !tb; const tbIcon = tpl.training && tpl.training.kind === 'route' ? '🛣' : '🎓';
-        return `<span class="chipwrap"><button class="chip ${afList(tpl).some(x => x.heroId === id) ? 'afrisk' : ''} ${used ? 'used' : ''} ${c.requestHero === id ? 'req' : ''} ${hh.state === 'downed' ? 'ko' : hh.injuries ? 'inj' : ''} ${tb && canDispatchHero(camp, id) ? 'noreq' : ''}" data-hero="${id}" ${tb && canDispatchHero(camp, id) && !used ? `aria-disabled="true" aria-label="${esc(hh.codename)}: can't take this training call (${tb})." title="Can't take this training call (${tb})"` : ok && !used ? '' : 'disabled'} ${tb && canDispatchHero(camp, id) ? '' : lk ? `aria-label="${esc(hh.codename)}: locked onto ${esc(lk.tpl.title)}" title="Locked onto ${esc(lk.tpl.title)}: send them there"` : hh.state === 'downed' ? `aria-label="${esc(hh.codename)}: downed, can't be sent until revived or next shift" title="Downed: can't be sent until revived or next shift"` : hh.injuries ? `aria-label="${esc(hh.codename)}: injured, minus 1 all stats"` : ''} style="border-color:${ok ? hh.color + '88' : ''}"><span class="e">${hh.emoji}</span><span class="n">${hotkeyLabel(i)}·${esc(hh.codename)}</span>${tb && canDispatchHero(camp, id) ? `<small class="tbr">${tbIcon} ${tb}</small>` : `${lk ? `<small class="tbr">🔒 Locked</small>` : `<small style="color:${STATE_COL[hh.state]}">${hh.state === 'downed' ? '✚ DOWNED' : (hh.injuries ? '🩹 −1 · ' : '') + stateLabel(hh)}</small>`}`}</button><button class="hinfo" data-info="${id}" aria-label="Hero info: ${esc(hh.codename)}" title="Hero info">i</button></span>`; }).join('');
+        return `<span class="chipwrap"><button class="chip ${afList(tpl).some(x => x.heroId === id) ? 'afrisk' : ''} ${used ? 'used' : ''} ${c.requestHero === id ? 'req' : ''} ${hh.state === 'downed' ? 'ko' : hh.injuries ? 'inj' : ''} ${tb && canDispatchHero(camp, id) ? 'noreq' : ''}" data-hero="${id}" ${tb && canDispatchHero(camp, id) && !used ? `aria-disabled="true" aria-label="${esc(hh.codename)}: can't take this training call (${tb})." title="Can't take this training call (${tb})"` : ok && !used ? '' : 'disabled'} ${tb && canDispatchHero(camp, id) ? '' : lk ? `aria-label="${esc(hh.codename)}: locked onto ${esc(lk.tpl.title)}" title="Locked onto ${esc(lk.tpl.title)}: send them there"` : hh.state === 'downed' ? `aria-label="${esc(hh.codename)}: downed, can't be sent until revived or next shift" title="Downed: can't be sent until revived or next shift"` : hh.injuries ? `aria-label="${esc(hh.codename)}: injured, minus 1 all stats"` : ''} style="border-color:${ok ? hh.color + '88' : ''}"><span class="e">${heroFaceHTML(hh, 24, { cls: "e", offHTML: hh.emoji })}</span><span class="n">${hotkeyLabel(i)}·${esc(hh.codename)}</span>${tb && canDispatchHero(camp, id) ? `<small class="tbr">${tbIcon} ${tb}</small>` : `${lk ? `<small class="tbr">🔒 Locked</small>` : `<small style="color:${STATE_COL[hh.state]}">${hh.state === 'downed' ? '✚ DOWNED' : (hh.injuries ? '🩹 −1 · ' : '') + stateLabel(hh)}</small>`}`}</button><button class="hinfo" data-info="${id}" aria-label="Hero info: ${esc(hh.codename)}" title="Hero info">i</button></span>`; }).join('');
       const any = c.assigned.some(Boolean); const pv = any ? powerPreview(camp, S, c, info) : [];
       const chanceBox = !any ? '' : !showOdds && !(tpl.disruption && tpl.disruption.always && !info.forced) ? '' : tpl.disruption && tpl.disruption.always && !info.forced ? `<div class="chance mid decided"><div class="ch-head"><span>Outcome</span><b class="ch-pct">Radio check ✋</b></div><div class="ch-sub">Disruption likely: ${disruptionStatList(tpl)} · your team: ${disruptionStatList(tpl, info.team)}</div></div>` : chanceHTML(info, UI.showBreak);
       if (pv.length) links += `<div class="note pfx-prev"><b>⚡ Powers that will trigger</b>${pv.map(e => `<div class="pfx-li">${esc(e.msg)}</div>`).join('')}</div>`;
@@ -6024,7 +6159,7 @@ function attachDrag(btn, onDrop) {
   let sx, sy, ghost = null, id = null;
   btn.addEventListener('pointerdown', e => { if (btn.disabled) return; sx = e.clientX; sy = e.clientY; id = e.pointerId; btn.setPointerCapture(id);
     const ctx = UI.slotTintCtx; if (ctx && btn.dataset.hero) applySlotTints(ctx.mapFor(btn.dataset.hero)); });
-  btn.addEventListener('pointermove', e => { if (id !== e.pointerId) return; if (!ghost && Math.hypot(e.clientX - sx, e.clientY - sy) > 12) { ghost = h('div', 'ghostdrag', btn.querySelector('.e').textContent); document.body.appendChild(ghost); } if (ghost) { ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; document.querySelectorAll('.slot').forEach(s => s.classList.remove('drop')); const el = document.elementFromPoint(e.clientX, e.clientY); const s = el && el.closest('.slot'); if (s) s.classList.add('drop'); } });
+  btn.addEventListener('pointermove', e => { if (id !== e.pointerId) return; if (!ghost && Math.hypot(e.clientX - sx, e.clientY - sy) > 12) { ghost = (typeof heroDragGhost === 'function' ? heroDragGhost(btn) : h('div', 'ghostdrag', btn.querySelector('.e').textContent)); document.body.appendChild(ghost); } if (ghost) { ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; document.querySelectorAll('.slot').forEach(s => s.classList.remove('drop')); const el = document.elementFromPoint(e.clientX, e.clientY); const s = el && el.closest('.slot'); if (s) s.classList.add('drop'); } });
   const end = e => { if (id !== e.pointerId) return; id = null; clearSlotTints(); if (ghost) { ghost.remove(); ghost = null; const el = document.elementFromPoint(e.clientX, e.clientY); const s = el && el.closest('.slot'); if (s) onDrop(+s.dataset.slot); else document.querySelectorAll('.slot').forEach(s => s.classList.remove('drop')); } else if (e.type === 'pointerup') onDrop(null); };
   btn.addEventListener('pointerup', end); btn.addEventListener('pointercancel', end);
 }
@@ -6043,8 +6178,7 @@ function trayLift(g, on) {
 }
 function trayStartDrag(g, x, y) {
   if (g.mode === 'drag') return; g.mode = 'drag';
-  const emoji = (g.chip.querySelector('.e') || g.chip).textContent.trim().slice(0, 4);
-  g.ghost = h('div', 'ghostdrag', emoji); g.ghost.style.left = x + 'px'; g.ghost.style.top = y + 'px'; document.body.appendChild(g.ghost);
+  g.ghost = (typeof heroDragGhost === 'function' ? heroDragGhost(g.chip) : h('div', 'ghostdrag', (g.chip.querySelector('.e') || g.chip).textContent.trim().slice(0, 4))); g.ghost.style.left = x + 'px'; g.ghost.style.top = y + 'px'; document.body.appendChild(g.ghost);
   trayLift(g, true);
   try { if (navigator.vibrate) navigator.vibrate(15); } catch (_) {}
   try { (g.cap || g.tr).setPointerCapture(g.id); } catch (_) {}
@@ -6381,7 +6515,7 @@ const PART_LBL = { base: 'base', morale: 'morale', risk: 'risk', threshold: '★
 function xpRowHTML(h, e) {
   const parts = Object.entries(e.parts).filter(([k, v]) => v).map(([k, v]) => `${PART_LBL[k] || k} ${k === 'base' ? '' : v > 0 ? '+' : ''}${v}`);
   if (e.wasted) parts.push(`wasted ${e.wasted}${e.maxed ? ' (maxed)' : ' (cap)'}`);
-  return `<div class="xprow" data-xph="${h.id}"><span>${h.emoji} ${esc(h.codename)} <span class="pill">LV ${isMaxed(h) ? 'MAX' : heroLevel(h)}</span></span><div class="xpbar ${isMaxed(h) ? 'max' : ''}"><i></i></div><b>+${e.gain}</b><small>${parts.join(' · ')}</small></div>`;
+  return `<div class="xprow" data-xph="${h.id}"><span>${heroFaceHTML(h, 20, { offHTML: h.emoji })} ${esc(h.codename)} <span class="pill">LV ${isMaxed(h) ? 'MAX' : heroLevel(h)}</span></span><div class="xpbar ${isMaxed(h) ? 'max' : ''}"><i></i></div><b>+${e.gain}</b><small>${parts.join(' · ')}</small></div>`;
 }
 function animateXPBars(root, applied) { // fill from the old value to the new; a crossed threshold fills to 100% then resets
   for (const id in applied.before) { const row = root.querySelector(`[data-xph="${id}"] .xpbar i`); if (!row) continue; const h = UI.camp.heroes[id], b = applied.before[id];
@@ -6442,12 +6576,13 @@ function heroInfoBuild(m, id, opts) {
     const thr = hh.noXP ? '' : `<div class="thr">${Array.from({ length: CONFIG.xpMaxPoints }, (_, i) => `<span class="${hh.xpPointsEarned > i ? 'on' : ''}">LV${i + 2}:${xpTableNext(i, hh)}</span>`).join('')}</div>`;
     const canToggle = UI.S && hasPower(hh, 'manualToggle') && !hh.formToggled && ['available', 'resting', 'awaitingReview'].includes(hh.state);
     const log = (hh.xpLog || []).map(l => `<div style="font:11px ui-monospace,monospace;color:var(--dim)">S${l.shift} · +${l.amt} · ${esc(l.call)}${l.reason && l.reason !== 'base' ? ' (' + esc(l.reason) + ')' : ''}</div>`).join('') || '<small style="color:var(--dim)">No XP yet.</small>';
-    const P = sheetParts(m, `<span style="font-size:30px">${hh.emoji}</span><h2>${esc(hh.codename)} <small style="color:var(--dim);font-weight:400">${esc(hh.name)}</small></h2><span class="pill">${id === 'solstice' ? 'LV MAX · Guest · no XP' : `LV ${hh.noXP ? '—' : isMaxed(hh) ? 'MAX' : heroLevel(hh)}`}</span><span class="pill">Rank ${hh.rank}</span>`,
-      `<div class="bgrid"><div><p class="txt">${esc(hh.bio)}</p><div class="note">State: <b style="color:${STATE_COL[hh.state]}">${stateLabel(hh)}</b>${hh.morale ? ` · morale ${hh.morale > 0 ? '+1 😊 (2× base XP)' : '−1 😠 (½ base XP)'}` : ''}${hasPower(hh, 'swap') ? ` · ${hh.form === 'night' ? '🌙 Night form' : '☀ Day form'}` : ''}</div>
+    const radarBox = `<div class="radarbox"><canvas class="rad"></canvas><div class="statrow herostats">${st.map((v, i) => statChip(i, v, hh.stats[i], effReasons(camp, hh, i), UI.recentPick && UI.recentPick.id === id && UI.recentPick.stat === i && Date.now() - UI.recentPick.t < 2500)).join('')}</div>${st.some((v, i) => v !== hh.stats[i]) ? '<div class="note" style="font-size:11px">Big number = trained stat. (n now) = what it counts as right now.</div>' : ''}</div>`;
+    const P = sheetParts(m, `${heroFaceHTML(hh, 30, { offHTML: `<span style="font-size:30px">${hh.emoji}</span>` })}<h2>${esc(hh.codename)} <small style="color:var(--dim);font-weight:400">${esc(hh.name)}</small></h2><span class="pill">${id === 'solstice' ? 'LV MAX · Guest · no XP' : `LV ${hh.noXP ? '—' : isMaxed(hh) ? 'MAX' : heroLevel(hh)}`}</span><span class="pill">Rank ${hh.rank}</span>`,
+      `${heroArtOn() ? heroArtRowOpen(hh) + radarBox + heroArtRowClose(hh) : ''}<div class="bgrid"><div><p class="txt">${esc(hh.bio)}</p><div class="note">State: <b style="color:${STATE_COL[hh.state]}">${stateLabel(hh)}</b>${hh.morale ? ` · morale ${hh.morale > 0 ? '+1 😊 (2× base XP)' : '−1 😠 (½ base XP)'}` : ''}${hasPower(hh, 'swap') ? ` · ${hh.form === 'night' ? '🌙 Night form' : '☀ Day form'}` : ''}</div>
        ${overlay ? heroCallHTML(camp, hh, opts.call) : ''}${injStateCardHTML(camp, hh)}
        <div class="note"><div class="xpbar ${isMaxed(hh) ? 'max' : ''}" style="width:100%;height:8px"><i style="width:${100 * xpFrac(hh)}%"></i></div><div style="font:12px ui-monospace,monospace;margin-top:3px">${xpText(hh)} · ★${hh.unspentPoints} unspent</div>${thr}</div>
        ${synP.map(x => `<div class="note ${synIn(x) ? 'good' : ''}">🔗 Synergy partner: ${esc(heroDef(x).codename)}${synIn(x) ? '' : ' <small>(not in this campaign)</small>'}</div>`).join('')}${extraStateHTML(camp, hh)}<h4 style="margin:8px 0 2px">Powers</h4>${powerListHTML(hh)}${camp.inf && typeof infTrainHTML === 'function' ? infTrainHTML(camp, hh, true) : ''}</div>
-       <div><div class="radarbox"><canvas class="rad"></canvas><div class="statrow herostats">${st.map((v, i) => statChip(i, v, hh.stats[i], effReasons(camp, hh, i), UI.recentPick && UI.recentPick.id === id && UI.recentPick.stat === i && Date.now() - UI.recentPick.t < 2500)).join('')}</div>${st.some((v, i) => v !== hh.stats[i]) ? '<div class="note" style="font-size:11px">Big number = trained stat. (n now) = what it counts as right now.</div>' : ''}</div><h4 style="margin:8px 0 2px">Recent XP</h4>${log}</div></div>`,
+       <div>${heroArtOn() ? '' : radarBox}<h4 style="margin:8px 0 2px">Recent XP</h4>${log}</div></div>`,
       overlay ? `<button class="btn pri" data-a="close" aria-label="Close hero info">✕ BACK TO BRIEFING</button>` : `<button class="btn ghost" data-a="close">CLOSE</button>${injToolBtnHTML(camp, hh)}${canToggle ? '<button class="btn" data-a="form">🌗 TOGGLE FORM</button>' : ''}${canRespec(hh) ? '<button class="btn" data-a="respec">♻ FOUND HIMSELF</button>' : (hasPower(hh, 'respecOncePerShift') && hh.respecUsed ? '<button class="btn" disabled>♻ USED THIS SHIFT</button>' : '')}${hh.noXP ? '' : `<button class="btn pri" data-a="spend">SPEND ★${hh.unspentPoints}</button>`}`);
     { const v = injuryView(camp, hh); drawRadar(P.B.querySelector('.rad'), { team: st, base: v.penalty ? v.base : null }); } P.F.querySelector('[data-a=close]').onclick = () => closeIt(); if (overlay) { const hx = h('button', 'hc-x', '✕'); hx.setAttribute('aria-label', 'Close'); hx.dataset.a = 'x'; hx.onclick = () => closeIt(); P.H.appendChild(hx); }
     P.F.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => { if (useToolUI(id, b.dataset.tool)) { toast(b.dataset.tool === 'jump' ? `⚡ ${esc(hh.codename)} is back in action` : `🩹 ${esc(hh.codename)} patched up`); render(); } });
@@ -6465,7 +6600,7 @@ function openRespec(id, back) {
   openModal('respec', m => { const render = () => {
     const used = draft.reduce((a, b) => a + b, 0), left = total - used;
     const rows = STATS.map((s, i) => `<div class="al-row"><div><b style="color:${STAT_COLORS[s]}">${STAT_NAMES[s]}</b></div><button data-m="${i}" ${draft[i] > 1 ? '' : 'disabled'}>−</button><b>${draft[i]}</b><button data-p="${i}" ${left > 0 && draft[i] < CONFIG.statMax ? '' : 'disabled'}>＋</button></div>`).join('');
-    const P = sheetParts(m, `<span style="font-size:26px">${h.emoji}</span><h2>Found Himself: ${esc(h.codename)}</h2><span class="pill">★ ${left} to place</span>`,
+    const P = sheetParts(m, `${heroFaceHTML(h, 26, { offHTML: `<span style="font-size:26px">${h.emoji}</span>` })}<h2>Found Himself: ${esc(h.codename)}</h2><span class="pill">★ ${left} to place</span>`,
       `<p class="txt">Redistribute all ${total} points once this shift. Min 1 / max 10 per stat.</p><div>${rows}</div>`,
       `<button class="btn ghost" data-a="back">CANCEL</button><button class="btn pri" data-a="ok" ${left === 0 ? '' : 'disabled'}>CONFIRM RESPEC</button>`);
     P.B.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { draft[+b.dataset.p]++; Sfx.click(); render(); });
@@ -6480,7 +6615,7 @@ function openAllocate(id, back) {
   openModal('allocate', m => { const render = () => {
     const used = pending.reduce((a, b) => a + b, 0), avail = h.unspentPoints - used; const prev = h.stats.map((v, i) => v + pending[i]);
     const rows = STATS.map((s, i) => { const capped = h.stats[i] + pending[i] >= CONFIG.statMax; return `<div class="al-row ${h.stats[i] >= CONFIG.statMax ? 'capped' : ''}"><div><b style="color:${STAT_COLORS[s]};font-size:14px;text-align:left">${STAT_NAMES[s]}</b><small>${STAT_DESC[s]}${capped ? ' · MAX 10' : ''}</small></div><button data-m="${i}" ${pending[i] ? '' : 'disabled'} aria-label="minus ${s}">−</button><b>${prev[i]}${pending[i] ? `<small style="color:var(--cyan)">+${pending[i]}</small>` : ''}</b><button data-p="${i}" ${avail > 0 && !capped ? '' : 'disabled'} aria-label="plus ${s}" ${capped ? 'title="Already at the max of 10"' : ''}>＋</button></div>`; }).join('');
-    const P = sheetParts(m, `<span style="font-size:26px">${h.emoji}</span><h2>Spend points: ${esc(h.codename)}</h2><span class="pill" style="color:var(--yel-txt)">★ ${avail} left</span>`,
+    const P = sheetParts(m, `${heroFaceHTML(h, 26, { offHTML: `<span style="font-size:26px">${h.emoji}</span>` })}<h2>Spend points: ${esc(h.codename)}</h2><span class="pill" style="color:var(--yel-txt)">★ ${avail} left</span>`,
       `<div class="bgrid"><div class="radarbox"><canvas class="rad"></canvas><div class="statrow"><span style="color:#ff9f1c">⬢ current</span><span style="color:#3ef0ff">⬡ preview</span></div></div><div>${rows}<div style="font-size:12px;color:var(--dim);margin-top:6px">1 point = +1 stat (max 10). Points can be banked. ${CONFIG.allowAllocUndo ? 'UNDO reverts what you confirmed in this screen.' : 'CONFIRM is final; UNDO clears unconfirmed picks.'}</div></div></div>`,
       `<button class="btn ghost" data-a="back">${back ? 'BACK' : 'DONE'}</button><button class="btn" data-a="undo" ${(CONFIG.allowAllocUndo && session.length) || used ? '' : 'disabled'}>UNDO</button><button class="btn pri" data-a="ok" ${used ? '' : 'disabled'}>CONFIRM</button>`);
     drawRadar(P.B.querySelector('.rad'), { team: h.stats, preview: used ? prev : null });
@@ -6502,14 +6637,14 @@ function openDispatcherFile() {
     const P = sheetParts(m, `<h2>🗂 Dispatcher File</h2><span class="pill">Seed ${camp.seed}</span>`,
       `<div class="card"><h3>Rank ${camp.rank}: ${esc(CONFIG.rankNames[camp.rank - 1])}</h3><div class="bar" style="height:10px"><i style="width:${hi ? 100 * clamp((pts - lo) / (hi - lo), 0, 1) : 100}%"></i></div><div style="font:12px ui-monospace,monospace;margin-top:4px">${hi ? `${pts} / ${hi} rank points to ${esc(CONFIG.rankNames[camp.rank])}` : `${pts} rank points · top rank`}</div><small style="color:var(--dim)">Rank points = successful calls + shift grade bonus (S +5, A +3, B +1).</small><div class="thr">${ranks}</div></div>
        <div class="card" style="margin-top:8px"><h3>Rewards</h3>${rew}<div class="note"><b>🎲 Wildcard points:</b> ${camp.wildGiven || 0} given · ${wq} waiting · ${wildLeft} left of ${CONFIG.maxWildcards}${camp.wildDiscarded ? ` · ${camp.wildDiscarded} discarded` : ''}. The stat is rolled first; then you pick who gets it. None on the final shift.</div></div>
-       <div class="card" style="margin-top:8px"><h3>Roster</h3><p class="txt" style="font-size:13px"><b class="df-mode">${modeLabel(camp.mode)}</b> · <b class="df-callmode">${callModeIcon(camp.missionSet)} ${callModeLabel(camp.missionSet)}</b>${diffPill(campDiffKey(camp)) ? ' ' + diffPill(campDiffKey(camp)) : ''}${camp.mode === 'random' ? ` (seed ${camp.seed})` : ''}: ${(camp.pool || []).map(id => heroDef(id).emoji + ' ' + esc(heroDef(id).codename)).join(', ')}</p>${camp.mode === 'selection' ? `<div class="df-order">${camp.pool.map((id, i) => `<span class="pill">${i + 1}. ${heroDef(id).emoji} ${esc(heroDef(id).codename)} · ${SLOT_LABEL(i)}</span>`).join(' ')}</div>` : ''}</div><div class="card" style="margin-top:8px"><h3>Lifetime totals</h3><table class="sum"><tr><td>Shifts completed</td><td>${camp.grades.length}</td></tr><tr><td>Successes</td><td>${t.success}</td></tr><tr><td>Failures</td><td>${t.fail}</td></tr><tr><td>Missed</td><td>${t.missed}</td></tr><tr><td>Perfect Picks</td><td>${t.perfect}</td></tr><tr><td>Hacks</td><td>${t.hacks}</td></tr><tr><td>Injuries</td><td>${t.injuries}</td></tr><tr><td>Hero XP earned</td><td>${t.xp}</td></tr><tr><td>Score</td><td>${t.score}</td></tr><tr><td>Grades</td><td>${camp.grades.join(' ') || '—'}</td></tr></table></div>`,
+       <div class="card" style="margin-top:8px"><h3>Roster</h3><p class="txt" style="font-size:13px"><b class="df-mode">${modeLabel(camp.mode)}</b> · <b class="df-callmode">${callModeIcon(camp.missionSet)} ${callModeLabel(camp.missionSet)}</b>${diffPill(campDiffKey(camp)) ? ' ' + diffPill(campDiffKey(camp)) : ''}${camp.mode === 'random' ? ` (seed ${camp.seed})` : ''}: ${(camp.pool || []).map(id => (heroArtOn() ? heroFaceHTML(heroDef(id), 16) + ' ' : heroDef(id).emoji + ' ') + esc(heroDef(id).codename)).join(', ')}</p>${camp.mode === 'selection' ? `<div class="df-order">${camp.pool.map((id, i) => `<span class="pill">${i + 1}. ${heroFaceHTML(heroDef(id), 16, { offHTML: heroDef(id).emoji })} ${esc(heroDef(id).codename)} · ${SLOT_LABEL(i)}</span>`).join(' ')}</div>` : ''}</div><div class="card" style="margin-top:8px"><h3>Lifetime totals</h3><table class="sum"><tr><td>Shifts completed</td><td>${camp.grades.length}</td></tr><tr><td>Successes</td><td>${t.success}</td></tr><tr><td>Failures</td><td>${t.fail}</td></tr><tr><td>Missed</td><td>${t.missed}</td></tr><tr><td>Perfect Picks</td><td>${t.perfect}</td></tr><tr><td>Hacks</td><td>${t.hacks}</td></tr><tr><td>Injuries</td><td>${t.injuries}</td></tr><tr><td>Hero XP earned</td><td>${t.xp}</td></tr><tr><td>Score</td><td>${t.score}</td></tr><tr><td>Grades</td><td>${camp.grades.join(' ') || '—'}</td></tr></table></div>`,
       `<button class="btn pri">CLOSE</button>`); P.F.querySelector('button').onclick = () => closeModal(); });
 }
 function openTools() {
   const camp = UI.camp, S = UI.S; openModal('tools', m => { const render = () => {
     const mk = toolUnlocked(camp, 'medkit'), js = toolUnlocked(camp, 'jump');
     const inj = camp.roster.filter(id => camp.heroes[id].injuries > 0 && camp.heroes[id].state !== 'downed'), dn = camp.roster.filter(id => camp.heroes[id].state === 'downed');
-    const btns = (ids, t) => ids.map(id => `<button class="btn small" data-t="${t}" data-id="${id}">${camp.heroes[id].emoji} ${esc(camp.heroes[id].codename)}</button>`).join('') || '<small style="color:var(--dim)">No one needs it.</small>';
+    const btns = (ids, t) => ids.map(id => `<button class="btn small" data-t="${t}" data-id="${id}">${heroFaceHTML(camp.heroes[id], 20, { offHTML: camp.heroes[id].emoji })} ${esc(camp.heroes[id].codename)}</button>`).join('') || '<small style="color:var(--dim)">No one needs it.</small>';
     const P = sheetParts(m, `<h2>🧰 Desk Tools</h2>`, `<div class="card"><h3>🩹 Med Kit ${mk ? `(${1 - S.tools.medkit} left)` : `🔒 rank ${CONFIG.medKitRank}`}</h3><p class="txt">Heal one injury. 1 per shift.</p><div class="row">${mk && !S.tools.medkit ? btns(inj, 'medkit') : ''}</div></div>
       <div class="card" style="margin-top:8px"><h3>⚡ Jump Start ${js ? `(${1 - S.tools.jump} left)` : `🔒 rank ${CONFIG.jumpStartRank}`}</h3><p class="txt">Revive a downed hero. 1 per shift.</p><div class="row">${js && !S.tools.jump ? btns(dn, 'jump') : ''}</div></div>`, `<button class="btn ghost" data-a="close">CLOSE</button>`);
     P.B.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { if (useTool(camp, S, b.dataset.t, b.dataset.id)) { Sfx.chime(); radio(b.dataset.id, b.dataset.t === 'jump' ? 'GAAH! I am up. I am up.' : 'Ow. Thanks. Ow.'); } render(); });
@@ -6638,7 +6773,7 @@ function kickRevealQueue() {
   const item = RevealPop.q[0]; const camp = UI.camp; const h = camp && camp.heroes[item.heroId]; const Pw = POWERS[item.power];
   if (!h || !Pw) { RevealPop.q.shift(); kickRevealQueue(); return; }
   openModal('powerreveal', m => {
-    const P = sheetParts(m, `<span style="font-size:32px">${h.emoji}</span><h2>${esc(h.codename)}</h2><span class="pill">POWER REVEALED</span>`,
+    const P = sheetParts(m, `${heroFaceHTML(h, 32, { offHTML: `<span style="font-size:32px">${h.emoji}</span>` })}<h2>${esc(h.codename)}</h2><span class="pill">POWER REVEALED</span>`,
       `<p class="txt" style="margin:0 0 8px">Their starting power is no longer hidden.</p><div class="pw reveal-pw" style="border-left-color:${h.color}"><b>${esc(Pw.name)}</b> <span class="pill">BASE</span><small>${esc(Pw.desc)}${ezNote(item.power)}</small></div>`,
       `<button class="btn pri" data-a="ok">GOT IT</button>`);
     const close = () => { Sfx.click(); closeModal(); };
@@ -6665,7 +6800,7 @@ function openLevelUpChoice(onDone) {
       if (!camp.inf && !m.mk2Seen) m.mk2Seen = {}; const campMk2 = !camp.inf && typeof campMk2Notice === 'function' ? (m.mk2Seen[idx] || (m.mk2Seen[idx] = campMk2Notice(camp, e))) : null; if (campMk2 && campMk2.length) campMarkMk2Notice(camp, e, campMk2); // v1.38.0 campaign Mk II: top, first time available
       const mk2Html = campMk2 && campMk2.length && canUpgradeMk2(h) ? infPowerTopHTML(camp, h, campMk2) : infItems && (infItems.length || !(h.signature && e.level === CONFIG.signatureLevel)) ? infPowerTopHTML(camp, h, infItems) : !mk2Ready ? (h.signature && e.level === CONFIG.signatureLevel ? `<div class="note good">✦ Mk II already unlocked: ${esc(POWERS[SIGNATURES[d0.power]].name)}.</div>` : '') : `<details class="mk2-offer" open><summary>✦ Mk II upgrade available (optional)</summary><div class="mk2-body"><p class="txt" style="margin:6px 0">At LV ${CONFIG.signatureLevel}, ${esc(h.codename)} can replace <b>${esc(POWERS[d0.power].name)}</b> with <b>${esc(POWERS[sig0].name)}</b>. Optional and permanent. The stat pick below is a separate choice — upgrade now, pick a stat, both, or skip and upgrade later from the hero card.</p><div class="pw" style="border-left-color:${h.color}"><b>${esc(POWERS[sig0].name)}</b> <span class="pill">MK II</span><small>${esc(POWERS[sig0].desc)}${ezNote(sig0)}</small></div><div class="mk2-actions"><button class="btn pri small" data-a="mk2go">⬆ UPGRADE TO MK II</button><button class="btn ghost small" data-a="mk2later">NOT NOW</button></div><div class="mk2-confirm hidden" hidden><p class="txt">Replace <b>${esc(POWERS[d0.power].name)}</b> with <b>${esc(POWERS[sig0].name)}</b>? This cannot be undone.</p><button class="btn pri small" data-a="mk2yes">CONFIRM UPGRADE</button><button class="btn ghost small" data-a="mk2no">BACK</button></div></div></details>`;
       const tiles = STATS.map((s, i) => { const v = h.stats[i], mx = v >= CONFIG.statMax; return `<button class="lvtile ${sel === i ? 'sel' : ''} ${mx ? 'max' : ''}" data-s="${i}" ${mx ? 'disabled' : ''} style="--c:${STAT_COLORS[s]}"><span class="k">${i + 1}</span><b style="color:${STAT_COLORS[s]}">${STAT_NAMES[s]}</b><small>${STAT_DESC[s]}</small><span class="vv">${mx ? 'MAX' : `${v} → <em>${v + 1}</em>`}</span></button>`; }).join('');
-      const P = sheetParts(m, `<span style="font-size:28px">${h.emoji}</span><h2>${esc(h.codename)}</h2><span class="pill lvbadge" style="background:${h.color}">LEVEL UP! LV ${e.level}</span>${N > 1 ? `<span class="pill lvcount">${idx + 1} of ${N}</span>` : ''}`,
+      const P = sheetParts(m, `${heroFaceHTML(h, 28, { offHTML: `<span style="font-size:28px">${h.emoji}</span>` })}<h2>${esc(h.codename)}</h2><span class="pill lvbadge" style="background:${h.color}">LEVEL UP! LV ${e.level}</span>${N > 1 ? `<span class="pill lvcount">${idx + 1} of ${N}</span>` : ''}`,
         `${mk2Html}<div class="lvgrid"><div class="radarbox"><canvas class="rad"></canvas><div class="statrow"><span style="color:#ff9f1c">⬢ now</span><span style="color:#3ef0ff">⬡ with +1</span></div></div><div><p class="txt" style="margin:0 0 6px">Pick a stat for the new skill point. Confirming is final.</p><div class="lvtiles">${tiles}</div>
          ${f.training && !infItems ? `<div class="note good">🎓 Training unlocked: pick a power at the next training session.</div>` : ''}${f.max ? `<div class="note">🏁 Max level reached.</div>` : ''}
          ${more > 0 ? `<div class="note">+${more} more banked · <button class="lnk" data-a="all">SPEND ALL…</button></div>` : ''}${q.length >= 2 ? `<div style="text-align:center;margin-top:6px"><button class="lnk" data-a="skipall">SKIP ALL (bank ${q.length})</button></div>` : ''}</div></div>`,
@@ -6696,12 +6831,14 @@ function openLevelUpChoice(onDone) {
 
 /* v1.5: shared hero card + detail markup (Codex and Hero Selection). v1.39.0: o.extraBadge overrides the extra-hero pill, o.noCamp hides IN YOUR CAMPAIGN (Infinite Shift). */
 function heroBadgesHTML(d, o) { o = o || {}; return `${d.extra ? (o.extraBadge || '<span class="pill" style="color:var(--yel-txt)">ARRIVES ON THEIR OWN</span>') : LEGACY_POOL.includes(d.id) ? '<span class="pill">Original Crew</span>' : '<span class="pill" style="color:var(--cyan)">NEW</span>'}${!o.noCamp && inCampaign(d.id) ? '<span class="pill" style="color:var(--yel-txt)">IN YOUR CAMPAIGN</span>' : ''}`; }
-function heroCardHTML(d, o) { o = o || {}; const base = `<button class="cx-card" data-id="${d.id}" style="--hc:${d.color}"><div class="cx-top"><span class="cx-emo">${d.emoji}</span><b>${esc(d.codename)}</b></div><canvas class="cx-mini" data-r="${d.id}"></canvas><div class="cx-stats">${d.stats.map((v, i) => `<span style="color:${STAT_COLORS[STATS[i]]}">${STATS[i]}<b>${v}</b></span>`).join('')}</div><div class="cx-badges">${heroBadgesHTML(d, o)}</div></button>`;
+function heroCardHTML(d, o) { o = o || {}; const base = `<button class="cx-card" data-id="${d.id}" style="--hc:${d.color}"><div class="cx-top">${heroFaceHTML(d, 22, { cls: "cx-emo", offHTML: `<span class="cx-emo">${d.emoji}</span>` })}<b>${esc(d.codename)}</b></div><canvas class="cx-mini" data-r="${d.id}"></canvas><div class="cx-stats">${d.stats.map((v, i) => `<span style="color:${STAT_COLORS[STATS[i]]}">${STATS[i]}<b>${v}</b></span>`).join('')}</div><div class="cx-badges">${heroBadgesHTML(d, o)}</div></button>`;
   return o.extra || o.cls ? base.replace('<button class="cx-card"', `<button class="cx-card ${o.cls || ''}" ${o.attrs || ''}`).replace(/<\/button>$/, (o.extra || '') + '</button>') : base; }
 function heroDetailHTML(d, o) { o = o || {}; const syns = [].concat(d.synergy || []).map(heroDef).filter(Boolean); const cons = CONFLICT_PAIRS.filter(p => p.includes(d.id)).map(p => heroDef(p[0] === d.id ? p[1] : p[0]));
-  const link = o.link || (h => `<span class="pill">${h.emoji} ${esc(h.codename)}</span>${o.inCrew && o.inCrew(h.id) ? ' <span class="pill" style="color:var(--yel-txt)">' + esc(o.crewWord || 'in your 8') + '</span>' : ''}`);
-  return `<div class="bgrid"><div><div class="radarbox"><canvas class="rad"></canvas></div>
-           ${d.stats.map((v, k) => `<div class="cx-bar"><span style="color:${STAT_COLORS[STATS[k]]}">${STAT_NAMES[STATS[k]]}</span><i><b style="width:${v * 10}%;background:${STAT_COLORS[STATS[k]]}"></b></i><em>${v}</em><small>${esc(STAT_DESC[STATS[k]])}</small></div>`).join('')}</div>
+  const link = o.link || (h => `<span class="pill">${heroFaceHTML(h, 16, { offHTML: h.emoji })} ${esc(h.codename)}</span>${o.inCrew && o.inCrew(h.id) ? ' <span class="pill" style="color:var(--yel-txt)">' + esc(o.crewWord || 'in your 8') + '</span>' : ''}`);
+  const radar = `<div class="radarbox"><canvas class="rad"></canvas></div>`;
+  const bars = `${d.stats.map((v, k) => `<div class="cx-bar"><span style="color:${STAT_COLORS[STATS[k]]}">${STAT_NAMES[STATS[k]]}</span><i><b style="width:${v * 10}%;background:${STAT_COLORS[STATS[k]]}"></b></i><em>${v}</em><small>${esc(STAT_DESC[STATS[k]])}</small></div>`).join('')}`;
+  return `${heroArtOn() ? heroArtRowOpen(d) + radar + heroArtRowClose(d) : ''}<div class="bgrid"><div>${heroArtOn() ? '' : radar}
+           ${bars}</div>
          <div><p class="txt">${esc(d.bio)}</p><div class="quip">"${esc(d.quips[0])}"</div>
            <div class="cx-badges">${heroBadgesHTML(d, o)}</div>
            <h4 style="margin:8px 0 2px">Powers</h4>${codexPowerHTML(d)}
@@ -6736,8 +6873,8 @@ function openCodex(startId) {
     };
     const det = () => { const l = order(); const i = l.findIndex(d => d.id === detail), d = l[i]; const syn = d.synergy ? heroDef(d.synergy) : null;
       const cons = CONFLICT_PAIRS.filter(p => p.includes(d.id)).map(p => heroDef(p[0] === d.id ? p[1] : p[0]));
-      const link = h => `<button class="lnk" data-go="${h.id}">${h.emoji} ${esc(h.codename)}</button>`;
-      const P = sheetParts(m, `<span style="font-size:30px">${d.emoji}</span><h2 style="color:${d.color}">${esc(d.codename)} <small style="color:var(--dim);font-weight:400">${esc(d.name)}</small></h2><span class="pill">${i + 1} / ${l.length}</span>`,
+      const link = h => `<button class="lnk" data-go="${h.id}">${heroFaceHTML(h, 16, { offHTML: h.emoji })} ${esc(h.codename)}</button>`;
+      const P = sheetParts(m, `${heroFaceHTML(d, 30, { offHTML: `<span style="font-size:30px">${d.emoji}</span>` })}<h2 style="color:${d.color}">${esc(d.codename)} <small style="color:var(--dim);font-weight:400">${esc(d.name)}</small></h2><span class="pill">${i + 1} / ${l.length}</span>`,
         heroDetailHTML(d, { link }),
         `<button class="btn ghost" data-a="back">◀ GRID</button><button class="btn" data-a="prev" aria-label="previous hero">‹ PREV</button><button class="btn" data-a="next" aria-label="next hero">NEXT ›</button>`);
       drawRadar(P.B.querySelector('.rad'), { team: d.stats });
@@ -6787,7 +6924,7 @@ function openWildcardReveal(onDone) {
     };
     const choose = () => { m.stage = 'choose'; const s = camp.wildQueue[0].stat, ids = wildEligible(camp);
       const render = () => { const h = sel ? camp.heroes[sel] : null;
-        const cards = ids.map(id => { const hh = camp.heroes[id], v = hh.stats[s], mx = v >= CONFIG.statMax; return `<button class="wc-hero ${sel === id ? 'sel' : ''} ${mx ? 'max' : ''}" data-id="${id}" ${mx ? 'disabled' : ''} style="--hc:${hh.color}"><span class="e">${hh.emoji}</span><span class="nm"><b>${esc(hh.codename)}</b><small>LV ${heroLevel(hh)}</small></span><span class="vv">${mx ? 'MAX' : `${v} → <em>${v + 1}</em>`}</span></button>`; }).join('');
+        const cards = ids.map(id => { const hh = camp.heroes[id], v = hh.stats[s], mx = v >= CONFIG.statMax; return `<button class="wc-hero ${sel === id ? 'sel' : ''} ${mx ? 'max' : ''}" data-id="${id}" ${mx ? 'disabled' : ''} style="--hc:${hh.color}"><span class="e">${heroFaceHTML(hh, 24, { cls: "e", offHTML: hh.emoji })}</span><span class="nm"><b>${esc(hh.codename)}</b><small>LV ${heroLevel(hh)}</small></span><span class="vv">${mx ? 'MAX' : `${v} → <em>${v + 1}</em>`}</span></button>`; }).join('');
         const P = sheetParts(m, `<h2>+1 <span style="color:${STAT_COLORS[STATS[s]]}">${STAT_NAMES[STATS[s]].toUpperCase()}</span></h2><span class="pill">${num()} of ${total()} this campaign</span>`,
           `<div class="lvgrid"><div class="radarbox"><canvas class="rad"></canvas><div class="statrow">${h ? `<span style="color:#ff9f1c">⬢ ${esc(h.codename)}</span><span style="color:#3ef0ff">⬡ with +1</span>` : '<span>Tap a hero to preview</span>'}</div></div><div><p class="txt" style="margin:0 0 6px">Who gets the point? It has to be assigned now. Heroes already at 10 in ${STAT_NAMES[STATS[s]]} can't take it.</p><div class="wc-grid">${cards}</div></div></div>`,
           `<button class="btn pri" data-a="ok" ${sel ? '' : 'disabled'}>CONFIRM${h ? ' → ' + esc(h.codename) : ''}</button>`);
@@ -6833,7 +6970,7 @@ function openSabotage(sb) { const camp = UI.camp, S = UI.S, hh = camp.heroes[sb.
 /* v1.41.0 💀 Hard Shift 2: a hero refuses this call (only revealed when you try to slot them): buzz + vibration, chip shakes, short toast */
 function hardRefuseFx(m, c, id) { const hh = UI.camp.heroes[id]; if (!hh) return; Sfx.buzz(); haptic([70, 50, 110]);
   const el = m && m.sheet && m.sheet.querySelector(`.bdock .tray .chip[data-hero="${id}"]`); if (el) { el.classList.remove('refuse-shake'); void el.offsetWidth; el.classList.add('refuse-shake'); }
-  const msg = `🙅 ${hh.emoji} ${esc(hh.codename)} will not take this one. Pick someone else.`, host = $('modal');
+  const msg = `🙅 ${heroFaceHTML(hh, 20, { offHTML: hh.emoji })} ${esc(hh.codename)} will not take this one. Pick someone else.`, host = $('modal');
   if (host && !host.classList.contains('hidden') && UI.modals.length) { host.querySelectorAll('.hard-refuse-toast').forEach(x => x.remove()); const t = h('div', 'toast hard-refuse-toast', msg); t.setAttribute('role', 'status'); host.appendChild(t); setTimeout(() => t.remove(), 2600); } // shown over the open briefing (map toasts sit under pop-ups)
   else toast(msg, 2600); }
 
@@ -6899,7 +7036,7 @@ function showNewCampaign(seed, mode, hadSave) {
   } else { const classic = mode === 'classic'; const pool = classic ? LEGACY_POOL.slice() : pickRoster(seed); const chk = rosterCheck(pool);
     const best = [0, 1, 2, 3, 4].map(j => pool.map(heroDef).sort((a, b) => b.stats[j] - a.stats[j])[0]);
     showScreen(`<div class="logo" style="font-size:28px;margin-top:2vh">YOUR NIGHT CREW</div>${modes}<p class="tag">${classic ? 'The Original Crew, as in earlier versions.' : `8 of ${HERO_DEFS.length} heroes, drafted with seed ${seed}.`} Five start tonight, one joins on shift 2 and two on shift 4.</p>
-    <div class="cx-cover">${STATS.map((s, j) => `<div style="--c:${STAT_COLORS[s]}"><b>${STAT_NAMES[s]}</b><span>${chk.totals[j]}</span><small>${best[j].emoji} ${esc(best[j].codename)} ${best[j].stats[j]}</small></div>`).join('')}</div>
+    <div class="cx-cover">${STATS.map((s, j) => `<div style="--c:${STAT_COLORS[s]}"><b>${STAT_NAMES[s]}</b><span>${chk.totals[j]}</span><small>${heroFaceHTML(best[j], 16, { offHTML: best[j].emoji })} ${esc(best[j].codename)} ${best[j].stats[j]}</small></div>`).join('')}</div>
     ${classic ? '' : `<div class="row"><button class="btn" data-a="reroll">🎲 REROLL</button></div>`}${v150('settings') ? ncSeedHTML(seed) : ''}
     ${diffToggleHTML(pool)}${startModeButtons(false)}<button class="btn ghost" data-a="title">BACK</button>
     <div class="nc-grid">${pool.map(id => heroCardHTML(heroDef(id), { cls: 'nc' })).join('')}</div>
@@ -6948,7 +7085,7 @@ function showHeroSelect(seed, hadSave) {
 function showSelectWith(ctx) { UI.selCtx = ctx; showScreen(`<div id="selRoot"></div>`, () => renderHeroSelect()); }
 function selToggle(id) { const C = selCtx(), p = C.picks, i = p.indexOf(id); if (i >= 0) p.splice(i, 1); else if (p.length < C.size) p.push(id); else return false; C.st.swap = null; return true; }
 function selRemove(i) { const C = selCtx(), p = C.picks, id = p[i]; if (!id) return; p.splice(i, 1); C.st.swap = null; renderHeroSelect();
-  const t = h('div', 'toast', `Removed ${heroDef(id).emoji} ${esc(heroDef(id).codename)} `); const u = h('button', 'lnk', 'UNDO'); u.dataset.a = 'undo';
+  const t = h('div', 'toast', `Removed ${heroFaceHTML(heroDef(id), 18, { offHTML: heroDef(id).emoji })} ${esc(heroDef(id).codename)} `); const u = h('button', 'lnk', 'UNDO'); u.dataset.a = 'undo';
   u.onclick = () => { const P = C.picks; if (!P.includes(id) && P.length < C.size) { P.splice(Math.min(i, P.length), 0, id); if (selCtx() === C) renderHeroSelect(); } t.remove(); }; t.appendChild(u); $('toasts').appendChild(t); setTimeout(() => t.remove(), 3000); }
 function selMove(from, to) { const p = selCtx().picks; if (from < 0 || to < 0 || from >= p.length || to >= p.length) return false; [p[from], p[to]] = [p[to], p[from]]; return true; }
 function renderHeroSelect() {
@@ -6959,12 +7096,12 @@ function renderHeroSelect() {
   const defs = p.map(heroDef), tot = [0, 1, 2, 3, 4].map(j => defs.reduce((a, d) => a + d.stats[j], 0)), best = [0, 1, 2, 3, 4].map(j => defs.slice().sort((a, b) => b.stats[j] - a.stats[j])[0]);
   const syn = SYNERGY_PAIRS.filter(([a, b]) => p.includes(a) && p.includes(b)), con = CONFLICT_PAIRS.filter(([a, b]) => p.includes(a) && p.includes(b)), adv = C.advice(p);
   const slots = Array.from({ length: N }, (_, i) => i).map(i => { const d = p[i] ? heroDef(p[i]) : null, sw = st.swap === i;
-    return `<div class="sel-slot ${d ? 'full' : 'empty'} ${sw ? 'swap' : ''} ${C.gap(i) ? 'gap' : ''}" style="${d ? `--hc:${d.color}` : ''}"><small>${i + 1} · ${C.slotLabel(i)}</small>${d ? `<button class="sel-sb" data-slot="${i}" aria-label="move ${esc(d.codename)}"><span>${d.emoji}</span><b>${esc(d.codename)}</b></button><div class="sel-ctl">${sw ? `<button data-mv="-1" ${i ? '' : 'disabled'} aria-label="move earlier">◀</button><button data-mv="1" ${i < n - 1 ? '' : 'disabled'} aria-label="move later">▶</button>` : ''}<button data-rm="${i}" aria-label="remove ${esc(d.codename)}">✕</button></div>` : `<span class="sel-e">empty</span>`}</div>`; }).join('');
+    return `<div class="sel-slot ${d ? 'full' : 'empty'} ${sw ? 'swap' : ''} ${C.gap(i) ? 'gap' : ''}" style="${d ? `--hc:${d.color}` : ''}"><small>${i + 1} · ${C.slotLabel(i)}</small>${d ? `<button class="sel-sb" data-slot="${i}" aria-label="move ${esc(d.codename)}"><span>${heroFaceHTML(d, 18, { offHTML: d.emoji })}</span><b>${esc(d.codename)}</b></button><div class="sel-ctl">${sw ? `<button data-mv="-1" ${i ? '' : 'disabled'} aria-label="move earlier">◀</button><button data-mv="1" ${i < n - 1 ? '' : 'disabled'} aria-label="move later">▶</button>` : ''}<button data-rm="${i}" aria-label="remove ${esc(d.codename)}">✕</button></div>` : `<span class="sel-e">empty</span>`}</div>`; }).join('');
   root.innerHTML = `<div class="logo${C.logoCls ? ' ' + C.logoCls : ''}" style="font-size:24px;margin-top:1vh">${C.title}</div>
    <div class="sel-wrap"><div class="sel-side">
     <div class="sel-tray card"><div class="sel-th"><h3>Your crew</h3><span class="pill sel-count">${n} / ${N}</span></div><div class="sel-slots">${slots}</div>
      <p class="txt" style="font-size:12px;color:var(--dim);margin:4px 0 0">${C.trayNote}</p></div>
-    <div class="card sel-sum"><h3>Team summary</h3><div class="cx-cover">${STATS.map((s, j) => `<div style="--c:${STAT_COLORS[s]}"><b>${STAT_NAMES[s]}</b><span>${tot[j]}</span><small>${best[j] ? `${best[j].emoji} ${best[j].stats[j]}` : '–'}</small></div>`).join('')}</div>
+    <div class="card sel-sum"><h3>Team summary</h3><div class="cx-cover">${STATS.map((s, j) => `<div style="--c:${STAT_COLORS[s]}"><b>${STAT_NAMES[s]}</b><span>${tot[j]}</span><small>${best[j] ? `${heroFaceHTML(best[j], 14, { offHTML: best[j].emoji })} ${best[j].stats[j]}` : '–'}</small></div>`).join('')}</div>
      ${syn.length ? `<div class="note good">🔗 Synergy: ${syn.map(([a, b]) => heroDef(a).codename + ' + ' + heroDef(b).codename).join(' · ')}</div>` : ''}
      ${con.length ? `<div class="note warn">⚡ Friction: ${con.map(([a, b]) => heroDef(a).codename + ' vs ' + heroDef(b).codename).join(' · ')} (${C.conflictNote()})</div>` : ''}
      ${adv.map(w => `<div class="note warn sel-adv">⚠ ${esc(w)}</div>`).join('')}${adv.length ? '<small style="color:var(--dim)">Advice only: you can still start.</small>' : ''}</div>
@@ -6991,7 +7128,7 @@ function renderHeroSelect() {
 function openSelDetail(id) {
   const C = selCtx(), N = C.size;
   openModal('seldetail', m => { const render = () => { const d = heroDef(id), P0 = C.picks, k = P0.indexOf(id), full = P0.length >= N;
-    const P = sheetParts(m, `<span style="font-size:30px">${d.emoji}</span><h2 style="color:${d.color}">${esc(d.codename)} <small style="color:var(--dim);font-weight:400">${esc(d.name)}</small></h2><span class="pill">${P0.length} / ${N}</span>`,
+    const P = sheetParts(m, `${heroFaceHTML(d, 30, { offHTML: `<span style="font-size:30px">${d.emoji}</span>` })}<h2 style="color:${d.color}">${esc(d.codename)} <small style="color:var(--dim);font-weight:400">${esc(d.name)}</small></h2><span class="pill">${P0.length} / ${N}</span>`,
       heroDetailHTML(d, { ...C.detailOpts, inCrew: x => C.picks.includes(x) }),
       `<button class="btn ghost" data-a="close">CLOSE</button>${k >= 0 ? `<button class="btn" data-a="tog">REMOVE (slot ${k + 1})</button>` : `<button class="btn pri" data-a="tog" ${full ? 'disabled' : ''}>${full ? `Crew full (${N}/${N})` : 'ADD TO CREW'}</button>`}`);
     drawRadar(P.B.querySelector('.rad'), { team: d.stats });
@@ -7005,7 +7142,7 @@ function showArrival() { const camp = UI.camp; camp.phase = 'briefing'; ensureEx
   if (!step) { showBrief(); return; }
   const ids = EXTRA_HEROES.filter(d => d.joinShiftIdx !== undefined && camp.shiftIdx >= d.joinShiftIdx).map(d => d.id); const L = extraJoinLevel(camp);
   const card = id => { const hh = camp.heroes[id], d = heroDef(id); const tr = canTrain(hh);
-    return `<div class="card arrive" style="border-color:${hh.color}"><div class="mini" style="border:0;padding:0"><span class="e por" style="background:${hh.color}33;border:2px solid ${hh.color}">${hh.emoji}</span><div><b>${esc(hh.codename)}</b> <small>${esc(hh.name)}</small> ${hh.joinXPGiven ? `<span class="pill">arrived at LV ${heroLevel(hh)}</span>` : ''}<small>${hh.stats.map((v, i) => STATS[i] + v).join(' ')}</small></div></div>
+    return `<div class="card arrive" style="border-color:${hh.color}"><div class="mini" style="border:0;padding:0"><span class="e por" style="${heroArtOn() ? 'background:transparent;border:none' : `background:${hh.color}33;border:2px solid ${hh.color}`}">${heroFaceHTML(hh, 44, { cls: 'e por', extra: heroArtOn() ? 'por-face' : '', offHTML: hh.emoji })}</span><div><b>${esc(hh.codename)}</b> <small>${esc(hh.name)}</small> ${hh.joinXPGiven ? `<span class="pill">arrived at LV ${heroLevel(hh)}</span>` : ''}<small>${hh.stats.map((v, i) => STATS[i] + v).join(' ')}</small></div></div>
       <p class="txt" style="font-size:13px">${esc(d.bio)}</p><div class="pw"><b>${esc(POWERS[d.power].name)}</b> <span class="pill">BASE</span><small>${esc(POWERS[d.power].desc)}${ezNote(d.power)}</small></div>
       ${step !== 'intro' && hh.unspentPoints ? `<button class="btn pri small" data-sp="${id}">★${hh.unspentPoints} SPEND POINTS</button>` : ''}
       ${step !== 'intro' && !hh.unspentPoints && tr ? `<div class="cx-sub">LV ${CONFIG.trainLevel} power: pick 1 of 2 (permanent, does not use a training slot)</div><div class="tropts">${d.train.map(p => `<button class="tropt" data-h="${id}" data-p="${p}"><b>${esc(POWERS[p].name)}</b><p class="txt" style="font-size:13px;margin:4px 0 0">${esc(POWERS[p].desc)}${ezNote(p)}</p></button>`).join('')}</div>` : ''}
@@ -7031,8 +7168,8 @@ function showBrief() { if (UI.camp && UI.camp.revertNote) setTimeout(() => showR
    ${camp.missionSet === 'v1.8' && (missionBlurbs()[idx] || []).length ? `<div class="note good mblurb"><b>📘 New tonight</b>${missionBlurbs()[idx].map(b => `<div>${esc(b)}</div>`).join('')}</div>` : ''}${idx === CONFIG.campaignShifts - 1 && camp.missionSet === 'v1.8' ? '<div class="note warn">☠ FINALE: protect the City bar and take the Night Mayor\'s signal from 5 to 0.</div>' : ''}${idx === CONFIG.campaignShifts - 1 && camp.missionSet === 'legacy' ? rogueIntroHTML(camp) : ''}
    <div class="note callmode-note">${callModePill(camp.missionSet)}${diffPill(campDiffKey(camp))} <small style="color:var(--dim)">Locked for this campaign — start a new campaign to change it.</small></div>
    <div class="note">Agency rank ${camp.rank}: ${CONFIG.rankNames[camp.rank - 1]}${toolUnlocked(camp, 'medkit') ? ' · 🩹 Med Kit' : ''}${toolUnlocked(camp, 'jump') ? ' · ⚡ Jump Start' : ''}</div></div>
-   <div class="card"><h3>Tonight's roster</h3><div class="grid2">${ids.map(id => { const hh = camp.heroes[id]; return `<div class="mini" style="border-color:${hh.color}66"><span class="e">${hh.emoji}</span><div><b>${esc(hh.codename)}</b><small>${hh.stats.map((v, i) => STATS[i] + v).join(' ')}</small><small>${hh.powers.map(p => POWERS[p].name).join(', ')}${hh.nextMorale ? (hh.nextMorale > 0 ? ' · 😊' : ' · 😠') : ''}</small></div></div>`; }).join('')}</div></div>
-   ${idx === CONFIG.extraJoinShiftIdx && !camp.v113Finale && camp.heroes.zenith ? `<div class="card newhires"><h3>Two new hires: Zenith and Drizzle</h3><div class="grid2">${['zenith', 'drizzle'].map(id => { const hh = camp.heroes[id]; return `<div class="mini" style="border-color:${hh.color}66"><span class="e">${hh.emoji}</span><div><b>${esc(hh.codename)}</b> <span class="pill">arrived at LV ${hh.joinLevel || heroLevel(hh)}</span><small>${hh.stats.map((v, i) => STATS[i] + v).join(' ')}</small><small>${hh.powers.map(p => POWERS[p].name).join(', ')}</small></div></div>`; }).join('')}</div></div>` : ''}
+   <div class="card"><h3>Tonight's roster</h3><div class="grid2">${ids.map(id => { const hh = camp.heroes[id]; return `<div class="mini" style="border-color:${hh.color}66"><span class="e">${heroFaceHTML(hh, 24, { cls: "e", offHTML: hh.emoji })}</span><div><b>${esc(hh.codename)}</b><small>${hh.stats.map((v, i) => STATS[i] + v).join(' ')}</small><small>${hh.powers.map(p => POWERS[p].name).join(', ')}${hh.nextMorale ? (hh.nextMorale > 0 ? ' · 😊' : ' · 😠') : ''}</small></div></div>`; }).join('')}</div></div>
+   ${idx === CONFIG.extraJoinShiftIdx && !camp.v113Finale && camp.heroes.zenith ? `<div class="card newhires"><h3>Two new hires: Zenith and Drizzle</h3><div class="grid2">${['zenith', 'drizzle'].map(id => { const hh = camp.heroes[id]; return `<div class="mini" style="border-color:${hh.color}66"><span class="e">${heroFaceHTML(hh, 24, { cls: "e", offHTML: hh.emoji })}</span><div><b>${esc(hh.codename)}</b> <span class="pill">arrived at LV ${hh.joinLevel || heroLevel(hh)}</span><small>${hh.stats.map((v, i) => STATS[i] + v).join(' ')}</small><small>${hh.powers.map(p => POWERS[p].name).join(', ')}</small></div></div>`; }).join('')}</div></div>` : ''}
    ${camp.v113Finale ? `<div class="note warn">This save was in the middle of the Shift 8 finale from v1.13.0. Resume it with the old rules (no Zenith, Drizzle or Solstice), or restart Shift 8 with the new rules.</div><button class="btn pri" data-a="go">Resume Finale (v1.13.0 rules)</button><button class="btn" data-a="newrules">Restart Shift 8 (new rules)</button>` : '<button class="btn pri" data-a="go">START SHIFT</button>'}<button class="btn ghost" data-a="title">TITLE</button>`, s => {
     s.querySelector('[data-a=go]').onclick = () => { Sfx.init(); beginShift(); };
     setTimeout(() => rookEasyCheck(camp, idx), 80); // v1.40.0
@@ -7066,7 +7203,7 @@ function promoRewardsHTML(res) { let w = res.wild || 0;
   return (res.rewards || []).map(({ rank, reward }) => { if (!reward) return ''; const [n, d] = rewardText(reward); let extra = '';
     if (reward === 'wildcard') { if (w > 0) { w--; extra = ' <span class="pill" style="color:var(--yel-txt)">rolled: assign it next</span>'; } else extra = res.finalShift && !CONFIG.wildcardOnFinalShift ? ' <span class="pill">none on the final shift</span>' : ' <span class="pill">all 4 handed out</span>'; }
     return `<div class="pw"><b>${n}</b> <span class="pill">Rank ${rank}</span>${extra}<small>${d}</small></div>`; }).join(''); }
-function injuryReportHTML(camp, rep) { const nm = id => camp.heroes[id] ? `${camp.heroes[id].emoji} ${esc(camp.heroes[id].codename)}` : esc(id);
+function injuryReportHTML(camp, rep) { const nm = id => camp.heroes[id] ? `${heroFaceHTML(camp.heroes[id], 16, { offHTML: camp.heroes[id].emoji })} ${esc(camp.heroes[id].codename)}` : esc(id);
   if (!rep.length) return `<div class="card inj-report"><h3>🩹 Injury report</h3><p class="txt">No injuries tonight. ✔ Everyone is fit for the next shift.</p></div>`;
   const rows = rep.map(r => { const bits = []; if (r.injuries) bits.push(`${r.downed ? '<b class="ko">✚ DOWNED</b>' : `<b class="ij">🩹 injured ×${r.injuries}</b>`}${r.calls.length ? ' on ' + r.calls.map(esc).join(', ') : ''}`);
     r.healedBy.forEach(b => bits.push(`💚 healed by ${nm(b)}`)); r.toolUsed.forEach(t => bits.push(t === 'jump' ? '⚡ revived (Jump Start)' : '🩹 Med Kit'));
@@ -7099,7 +7236,7 @@ function showLevelUp() {
     if (camp.wildQueue.length) html += `<div class="note warn">🎲 ${camp.wildQueue.length} promotion stat point${camp.wildQueue.length > 1 ? 's' : ''} to assign first. <button class="lnk" data-a="wild">ASSIGN NOW</button></div>`;
     if (msg) html += `<div class="note good">${msg}</div>`;
     const lq = pruneLevelQueue(camp).length; if (lq && !camp.wildQueue.length) html += `<button class="btn pri" data-a="pick" style="margin:8px 0">★ PICK STATS FOR ${lq} NEW POINT${lq > 1 ? 'S' : ''}</button>`;
-    html += `<div class="card"><h3>Heroes</h3><p class="txt" style="font-size:13px;color:var(--dim)">Points come from XP (1000, 1300, 1600…; max 9 = LV 10). Spend now or bank them. Stats max at 10.</p><div class="alloc">${ids.map(id => { const hh = camp.heroes[id]; return `<div class="mini devcard"><span class="e">${hh.emoji}</span><div><b>${esc(hh.codename)}</b> <span class="pill">LV ${isMaxed(hh) ? 'MAX' : heroLevel(hh)}</span>${hh.trainedChoice ? ` <span class="pill">🎓 ${esc(POWERS[hh.trainedChoice].name)}</span>` : heroLevel(hh) >= CONFIG.trainLevel ? ' <span class="pill" style="color:var(--yel-txt)">training ready</span>' : ''}<div class="xpbar ${isMaxed(hh) ? 'max' : ''}" style="width:100%;height:6px;margin:4px 0"><i style="width:${100 * xpFrac(hh)}%"></i></div><small>${hh.stats.map((v, i) => STATS[i] + v).join(' ')} · ${xpText(hh)}</small></div><button class="btn small ${hh.unspentPoints ? 'pri' : ''}" data-sp="${id}">★${hh.unspentPoints} SPEND</button></div>`; }).join('')}</div></div>
+    html += `<div class="card"><h3>Heroes</h3><p class="txt" style="font-size:13px;color:var(--dim)">Points come from XP (1000, 1300, 1600…; max 9 = LV 10). Spend now or bank them. Stats max at 10.</p><div class="alloc">${ids.map(id => { const hh = camp.heroes[id]; return `<div class="mini devcard"><span class="e">${heroFaceHTML(hh, 24, { cls: "e", offHTML: hh.emoji })}</span><div><b>${esc(hh.codename)}</b> <span class="pill">LV ${isMaxed(hh) ? 'MAX' : heroLevel(hh)}</span>${hh.trainedChoice ? ` <span class="pill">🎓 ${esc(POWERS[hh.trainedChoice].name)}</span>` : heroLevel(hh) >= CONFIG.trainLevel ? ' <span class="pill" style="color:var(--yel-txt)">training ready</span>' : ''}<div class="xpbar ${isMaxed(hh) ? 'max' : ''}" style="width:100%;height:6px;margin:4px 0"><i style="width:${100 * xpFrac(hh)}%"></i></div><small>${hh.stats.map((v, i) => STATS[i] + v).join(' ')} · ${xpText(hh)}</small></div><button class="btn small ${hh.unspentPoints ? 'pri' : ''}" data-sp="${id}">★${hh.unspentPoints} SPEND</button></div>`; }).join('')}</div></div>
      <button class="btn pri" data-a="done" ${camp.wildQueue.length ? 'disabled' : ''}>${camp.wildQueue.length ? 'ASSIGN WILDCARD FIRST' : 'CONTINUE'}</button>`;
     showScreen(html, s => {
       const wb = s.querySelector('[data-a=wild]'); if (wb) wb.onclick = () => runWild();
@@ -7121,7 +7258,7 @@ function showTraining() {
   const finish = () => { camp.trainingDone.push(camp.shiftIdx); UI.trainedThisSession = 0; saveCamp(); showBrief(); };
   showScreen(`<div class="logo" style="font-size:28px;margin-top:2vh">TRAINING DAY</div><p class="tag">Heroes at LV ${CONFIG.trainLevel}+ whose power has been revealed can learn ONE of two powers. You can train ${slots} more hero${slots === 1 ? '' : 'es'} this session (max ${CONFIG.trainingSlotsPerSession}).</p>${(() => { const w = camp.roster.map(id => camp.heroes[id]).filter(x => x && !x.trainedChoice && heroLevel(x) >= CONFIG.trainLevel && !baseRevealed(x)); return w.length ? `<div class="note">❔ Not yet: ${w.map(x => esc(x.codename)).join(', ')} (power still ???, reveal it on a call first).</div>` : ''; })()}
    <div class="note warn">⚠ Exclusive: you can't change this later. The other option is locked out for good.</div>
-   ${offer.map(o => { const hh = camp.heroes[o.hero]; return `<div class="card" style="border-color:${hh.color}"><h3>${hh.emoji} ${esc(hh.codename)} <span class="pill">LV ${heroLevel(hh)}</span></h3><div class="cx-sub">Pick 1 of 2</div><div class="tropts">${o.options.map(p => `<button class="tropt" data-h="${o.hero}" data-p="${p}" ${slots > 0 ? '' : 'disabled'}><b>${esc(POWERS[p].name)}</b><p class="txt" style="font-size:13px;margin:4px 0 0">${esc(POWERS[p].desc)}${ezNote(p)}</p></button>`).join('')}</div></div>`; }).join('')}
+   ${offer.map(o => { const hh = camp.heroes[o.hero]; return `<div class="card" style="border-color:${hh.color}"><h3>${heroFaceHTML(hh, 22, { offHTML: hh.emoji })} ${esc(hh.codename)} <span class="pill">LV ${heroLevel(hh)}</span></h3><div class="cx-sub">Pick 1 of 2</div><div class="tropts">${o.options.map(p => `<button class="tropt" data-h="${o.hero}" data-p="${p}" ${slots > 0 ? '' : 'disabled'}><b>${esc(POWERS[p].name)}</b><p class="txt" style="font-size:13px;margin:4px 0 0">${esc(POWERS[p].desc)}${ezNote(p)}</p></button>`).join('')}</div></div>`; }).join('')}
    <button class="btn pri" data-a="fin">${slots > 0 ? 'FINISH TRAINING (skip the rest)' : 'CONTINUE'}</button>`, s => {
     s.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const id = b.dataset.h, p = b.dataset.p; const other = heroDef(id).train.find(x => x !== p);
       confirmBox('Confirm training', `Train <b>${esc(camp.heroes[id].codename)}</b> in <b>${esc(POWERS[p].name)}</b>?<br><br>This is permanent: <b>${esc(POWERS[other].name)}</b> will be locked out forever.`, 'TRAIN', () => { if (trainHero(camp, id, p)) { UI.trainedThisSession++; Sfx.fanfare(); FX.burst(); saveCamp(); } if (UI.trainedThisSession >= CONFIG.trainingSlotsPerSession || !trainingOffer(camp).length) finish(); else showTraining(); }); });
@@ -7377,7 +7514,7 @@ window.addEventListener('load', init);
 /* v1.13.0: Shift-8 rogue reveal (Classic random calls only; never shown before Shift 8) */
 function rogueIntroHTML(camp) { const r = ensureRogueBoss(camp); if (r.fallback || !heroDef(r.id)) return '<div class="note warn">☠ FINALE: no rogue hero was available tonight, so the Night Mayor stepped in. Protect the City bar and take his signal from 5 to 0.</div>';
   const d = heroDef(r.id), hp = rogueBossHP(d.stats[1]);
-  return `<div class="note warn rogue-intro" style="border-left:6px solid ${d.color}"><div class="rogue-h"><span class="e" aria-hidden="true">${d.emoji}</span> <b>☠ ROGUE HERO: ${esc(d.codename)}</b></div><div>${esc(r.motive)}</div><div><small>FINALE: protect the City bar (fails and misses cost ${CONFIG.finaleCityHit}). Win the ☠ ${esc(d.codename)} calls to take their resolve from ${hp} to 0 (resolve = ${ROGUE_BOSS_HP_BASE} + END ${d.stats[1]} × ${ROGUE_BOSS_HP_PER_END}, rounded).</small></div></div>`; }
+  return `<div class="note warn rogue-intro" style="border-left:6px solid ${d.color}"><div class="rogue-h"><span class="e" aria-hidden="true">${heroFaceHTML(d, 24, { cls: "e", offHTML: d.emoji })}</span> <b>☠ ROGUE HERO: ${esc(d.codename)}</b></div><div>${esc(r.motive)}</div><div><small>FINALE: protect the City bar (fails and misses cost ${CONFIG.finaleCityHit}). Win the ☠ ${esc(d.codename)} calls to take their resolve from ${hp} to 0 (resolve = ${ROGUE_BOSS_HP_BASE} + END ${d.stats[1]} × ${ROGUE_BOSS_HP_PER_END}, rounded).</small></div></div>`; }
 
 /* v1.54.0 power / briefing-panel / hero-switch UI: briefing buttons, map tray, reaction prompts, after-action choices. Hidden when CONFIG.v154.powers is off. */
 function v154UI() { return typeof v154on === 'function' && v154on(); }
@@ -7601,7 +7738,7 @@ function v154OpenBriefPanel(m, camp, S, c, render, kind, pick) {
       const mk = toolUnlocked(camp, 'medkit'), js = toolUnlocked(camp, 'jump');
       const inj = camp.roster.filter(id => camp.heroes[id].injuries > 0 && camp.heroes[id].state !== 'downed' && camp.heroes[id].state !== 'stranded');
       const dn = camp.roster.filter(id => camp.heroes[id].state === 'downed');
-      const btns = (ids, t) => ids.map(id => `<button class="btn small" data-t="${t}" data-id="${id}">${camp.heroes[id].emoji} ${esc(camp.heroes[id].codename)}</button>`).join('') || '<small style="color:var(--dim)">No one needs it.</small>';
+      const btns = (ids, t) => ids.map(id => `<button class="btn small" data-t="${t}" data-id="${id}">${heroFaceHTML(camp.heroes[id], 20, { offHTML: camp.heroes[id].emoji })} ${esc(camp.heroes[id].codename)}</button>`).join('') || '<small style="color:var(--dim)">No one needs it.</small>';
       sheet.innerHTML = `<h3>🧰 Desk Tools</h3>
         <div class="card v154-card"><h3>🩹 Med Kit ${mk ? '(' + (1 - S.tools.medkit) + ' left)' : '🔒 rank ' + CONFIG.medKitRank}</h3><p class="txt">Heal one injury. 1 per shift.</p><div class="row">${mk && !S.tools.medkit ? btns(inj, 'medkit') : (mk && S.tools.medkit ? '<small style="color:var(--dim)">Used this shift.</small>' : '')}</div></div>
         <div class="card v154-card"><h3>⚡ Jump Start ${js ? '(' + (1 - S.tools.jump) + ' left)' : '🔒 rank ' + CONFIG.jumpStartRank}</h3><p class="txt">Revive a downed hero. They come back injured. 1 per shift.</p><div class="row">${js && !S.tools.jump ? btns(dn, 'jump') : (js && S.tools.jump ? '<small style="color:var(--dim)">Used this shift.</small>' : '')}</div></div>
@@ -7999,7 +8136,7 @@ function v154BindHeroSwitch(m, id, opts, render) {
     nav.innerHTML = `<button type="button" class="btn" data-hs="prev" aria-label="Previous hero">‹ Prev</button>
       <div class="hs-strip" role="list">${ids.map(hid => {
         const h = camp.heroes[hid];
-        return `<button type="button" class="hs-chip${hid === id ? ' on' : ''}" data-hsid="${hid}" role="listitem" aria-current="${hid === id ? 'true' : 'false'}">${h.emoji} ${esc(h.codename)}</button>`;
+        return `<button type="button" class="hs-chip${hid === id ? ' on' : ''}" data-hsid="${hid}" role="listitem" aria-current="${hid === id ? 'true' : 'false'}">${heroFaceHTML(h, 18, { offHTML: h.emoji })} ${esc(h.codename)}</button>`;
       }).join('')}</div>
       <button type="button" class="btn" data-hs="next" aria-label="Next hero">Next ›</button>`;
     header.insertAdjacentElement('afterend', nav);
@@ -8242,7 +8379,7 @@ function showInfCrew(mode) { if (mode && INF_MODES[mode]) InfSel.mode = mode; if
   const best = [0, 1, 2, 3, 4].map(j => pool.map(heroDef).sort((a, b) => b.stats[j] - a.stats[j])[0]);
   const syn = SYNERGY_PAIRS.filter(([a, b]) => pool.includes(a) && pool.includes(b));
   showScreen(`${head}<p class="tag">${classic ? 'The Original Crew plus Zenith and Drizzle, the only way to get those two.' : `${N} of ${HERO_DEFS.length} heroes, drafted at random.`} All ${N} start tonight at LV1. One endless shift: survive as long as you can.</p>
-    <div class="cx-cover">${STATS.map((st, j) => `<div style="--c:${STAT_COLORS[st]}"><b>${STAT_NAMES[st]}</b><span>${chk.totals[j]}</span><small>${best[j].emoji} ${esc(best[j].codename)} ${best[j].stats[j]}</small></div>`).join('')}</div>
+    <div class="cx-cover">${STATS.map((st, j) => `<div style="--c:${STAT_COLORS[st]}"><b>${STAT_NAMES[st]}</b><span>${chk.totals[j]}</span><small>${heroFaceHTML(best[j], 16, { offHTML: best[j].emoji })} ${esc(best[j].codename)} ${best[j].stats[j]}</small></div>`).join('')}</div>
     ${classic ? '' : `<div class="row"><button class="btn" data-a="reroll">🎲 REROLL</button></div>`}
     ${INF_INFO}${infStartButton()}<button class="btn ghost" data-a="back">${v151on() ? 'BACK' : 'TITLE'}</button>
     <div class="nc-grid inf-crew">${pool.map(id => heroCardHTML(heroDef(id), { ...INF_CARD_OPTS, cls: 'nc' + (heroDef(id).extra ? ' inf-extra' : '') })).join('')}</div>
@@ -8329,7 +8466,7 @@ function showInfOver() { const camp = UI.camp, S = UI.S, r = (camp && camp.inf &
    <table class="sum"><tr><td>⏱ In-game time survived</td><td>${infDur(r.t)}</td></tr><tr><td>🕒 Real time played</td><td>${infRealDur(r.realMs != null ? r.realMs : 0)}</td></tr><tr><td>♾ Stage reached</td><td>${r.stage + 1} (${esc(infSettingsLabel(r.stage))} settings)</td></tr><tr><td>Score</td><td>${r.score}</td></tr>
    <tr><td>✅ Wins</td><td>${r.success}</td></tr><tr><td>❌ Fails</td><td>${r.fail}</td></tr><tr><td>⌛ Missed</td><td>${r.missed}</td></tr><tr><td>⌘ Hacks won / lost</td><td>${r.hacks} / ${r.hackLost}</td></tr>
    <tr><td>🏙 City losses</td><td>${r.cityHits} of ${losses}</td></tr><tr><td>⭐ Perfect picks</td><td>${r.perfect}</td></tr><tr><td>🩹 Injuries</td><td>${r.injuries}</td></tr>
-   <tr><td>🦸 Top hero</td><td>${top ? `${top.emoji} ${esc(top.codename)} (${r.top.n} wins)` : '—'}</td></tr><tr><td>🎖 Final rank</td><td>${r.rank} · ${esc(CONFIG.rankNames[r.rank - 1])}</td></tr></table>
+   <tr><td>🦸 Top hero</td><td>${top ? `${heroFaceHTML(top, 16, { offHTML: top.emoji })} ${esc(top.codename)} (${r.top.n} wins)` : '—'}</td></tr><tr><td>🎖 Final rank</td><td>${r.rank} · ${esc(CONFIG.rankNames[r.rank - 1])}</td></tr></table>
    ${b ? `<p class="tag">♾ Best run: ${infBestDur(b)} · Stage ${b.stage + 1} · score ${b.score}</p>` : ''}</div>
    <button class="btn pri inf-btn" data-a="again">♾ NEW ${infModeName().toUpperCase()}</button><button class="btn ghost" data-a="title">TITLE</button>`, s => {
     s.querySelector('[data-a=again]').onclick = () => { UI.S = null; UI.camp = null; showInfCrew(); };
