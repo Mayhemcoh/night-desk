@@ -839,8 +839,6 @@ html.hard-grey #game,html.hard-grey #modal,html.hard-grey #lvlBanner,html.hard-g
 .face-tok .face-fb{display:none}
 .face-atlas-miss .face-tok .face-img,.face-tok.face-miss .face-img{display:none}
 .face-atlas-miss .face-tok .face-fb,.face-tok.face-miss .face-fb{display:inline;font-size:calc(var(--face-s,24px) * .72);line-height:var(--face-s,24px)}
-.face-pip{position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border-radius:50%;background:#0b1020;color:#fde047;font-size:8px;line-height:12px;text-align:center;pointer-events:none;box-shadow:0 0 0 1px #0008;overflow:hidden}
-.face-pip[data-form="night"]{color:#93c5fd}
 .hc .por.por-face{background:transparent;border:none;padding:0;overflow:visible}
 .hc .por .face-tok{width:100%;height:100%;--face-s:50px}
 @media (max-height:700px) and (orientation:portrait){.hc .por .face-tok{--face-s:40px}}
@@ -850,18 +848,30 @@ html.hard-grey #game,html.hard-grey #modal,html.hard-grey #lvlBanner,html.hard-g
 @media (max-height:600px) and (orientation:portrait){.sheet.bfix .bdock .slot .face-tok{--face-s:18px}.sheet.bfix .bdock .chip .face-tok{--face-s:18px}}
 .cx-emo.face-tok,.cx-top .face-tok{--face-s:22px}
 .hs-chip .face-tok{--face-s:18px;margin-right:4px}
-.hero-art-row{display:grid;grid-template-columns:minmax(132px,160px) 1fr;gap:8px;align-items:stretch;margin:0 0 10px}
-.hero-art-stage{position:relative;border-radius:12px;overflow:hidden;background:#080c1c;border:1px solid color-mix(in srgb,var(--hc,#6a80c0) 45%,transparent);min-height:200px;max-height:236px}
-.hero-art-img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
+.hero-art-row{display:grid;grid-template-columns:minmax(150px,176px) 1fr;gap:8px;align-items:center;margin:0 0 10px}
+/* v1.57.0 (Craig t271u/t272u): frameless transparent cutout standing on the sheet. No box, border or clipping; soft ground glow in the hero colour. */
+.hero-art-stage{position:relative;display:flex;flex-direction:column;align-items:center;background:none;border:0;border-radius:0;overflow:visible;padding:0}
+.hero-art-fig{position:relative;width:100%;height:232px}
+.hero-art-fig::before{content:"";position:absolute;left:4%;right:4%;bottom:-4px;height:26px;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--hc,#6a80c0) 55%,transparent),transparent 72%);filter:blur(3px);pointer-events:none}
+.hero-art-row.has-toggle .hero-art-fig{height:196px}
+.hero-art-toggle{display:flex;gap:4px;margin-top:10px;width:100%}
+.hero-art-toggle button{flex:1;position:relative;min-height:32px;padding:0 4px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:700 11px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.5px}
+.hero-art-toggle button.on{background:var(--hc,#60a5fa);border-color:var(--hc,#60a5fa);color:#071022}
+.hero-art-toggle .cur{position:absolute;top:3px;right:4px;width:6px;height:6px;border-radius:50%;background:#ffd23f;box-shadow:0 0 0 1px #0006}
+.hero-art-toggle button.on .cur{background:#071022;box-shadow:none}
+.hero-art-img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
 .hero-art-radar{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hero-art-radar>*{max-width:100%;min-width:0}
+.hero-art-radar .statrow{flex-wrap:wrap;justify-content:center}
+.hero-art-radar .note{font-size:11px}
 .hero-art-row.art-miss{grid-template-columns:1fr}
 .hero-art-row.art-miss .hero-art-stage{display:none}
 @keyframes hero-idle-bob{0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 0 transparent)}50%{transform:translateY(4px) scale(1.02);filter:drop-shadow(0 0 8px var(--hc,#ffd23f))}}
 .hero-idle{animation:hero-idle-bob 3s ease-in-out infinite;transform-origin:center bottom;will-change:transform}
 html.reduce-fx .hero-idle{animation:none !important;filter:none !important}
 @media (prefers-reduced-motion:reduce){.hero-idle{animation:none !important;filter:none !important}}
-@media (orientation:portrait) and (max-height:700px){.hero-art-stage{min-height:168px;max-height:188px}.hero-art-row{grid-template-columns:minmax(116px,140px) 1fr}}
-@media (orientation:landscape) and (max-height:520px){.hero-art-stage{min-height:130px;max-height:150px}.hero-art-row{grid-template-columns:minmax(100px,120px) 1fr}}
+@media (orientation:portrait) and (max-height:700px){.hero-art-fig{height:176px}.hero-art-row.has-toggle .hero-art-fig{height:142px}.hero-art-row{grid-template-columns:minmax(130px,152px) 1fr}}
+@media (orientation:landscape) and (max-height:520px){.hero-art-fig{height:136px}.hero-art-row.has-toggle .hero-art-fig{height:104px}.hero-art-row{grid-template-columns:minmax(110px,132px) 1fr}}
 
 .sel-sb .face-tok{--face-s:18px;flex-shrink:0}
 .e.por .face-tok,span.e.por.face-tok{--face-s:44px;width:44px;height:44px}
@@ -936,9 +946,6 @@ html.hero-art .sheet.bfix .bdock .hinfo {
   z-index: 4;
   background: #0b1126;
   box-shadow: 0 0 0 1px #000, 0 1px 3px #0008;
-}
-html.hero-art .sheet.bfix .bdock .chip .face-pip {
-  top: 2px; left: 2px; right: auto; bottom: auto;
 }
 html.hero-art .sheet.bfix .bdock .chip .tbr {
   position: absolute;
@@ -1034,9 +1041,6 @@ html.hero-art .sheet.bfix .bdock .slot.full .x {
   display: flex; align-items: center; justify-content: center;
   box-shadow: 0 0 0 1px #000, 0 1px 3px #0008;
   top: 2px; right: 4px;
-}
-html.hero-art .sheet.bfix .bdock .slot.full .face-pip {
-  top: 2px; left: 2px; right: auto; bottom: auto;
 }
 
 @media (max-height: 600px) and (orientation: portrait) {
@@ -1513,7 +1517,7 @@ html[data-look] .note.instafail-note.if-notice{background:#d0102a!important;colo
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.56.1';
+<script>window.ND_VERSION='nd-v1.57.0';
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -5534,12 +5538,16 @@ v154Install();
 
 if (typeof module !== 'undefined') module.exports = { V154_CATALOG, v154on, v154Install };
 
-/* v1.56.0 (Craig t261u): face tokens + info-screen portraits. CONFIG.heroArt default on; off restores emoji / glyphs and the v1.55.0 info layout. */
+/* v1.57.0 (Craig t272u): Craig's new art, frameless cutout portraits, Echo Day/Night toggle + form-following token (display only). Echo Night is atlas cell 29; sun/moon pip retired.
+   v1.56.0 (Craig t261u): face tokens + info-screen portraits. CONFIG.heroArt default on; off restores emoji / glyphs and the v1.55.0 info layout. */
 'use strict';
 const HERO_ART_IDS = ['brightwire', 'mirrorlark', 'slab', 'hush', 'velvethex', 'echo', 'knuckles', 'pasdechat', 'tidewall', 'quickstep', 'ledger', 'marquee', 'ironmonger', 'copperhead', 'hotwire', 'gravemoss', 'halogen', 'brasstack', 'murmur', 'rook', 'kitefall', 'matron', 'sundial', 'snare', 'foghorn', 'zenith', 'drizzle', 'solstice', 'comptroller'];
 const HERO_ART_COLS = 8, HERO_ART_CELL = 128;
 const HERO_ART_IX = {};
 HERO_ART_IDS.forEach((id, i) => { HERO_ART_IX[id] = i; });
+const HERO_ART_NIGHT_IX = HERO_ART_IDS.length; /* Echo's Night token: cell 29 */
+function heroArtCell(id, form) { return (id === 'echo' && form === 'night') ? HERO_ART_NIGHT_IX : HERO_ART_IX[id]; }
+function heroArtPortrait(id, form) { return 'art/portraits/' + (id === 'echo' ? (form === 'night' ? 'echo-night' : 'echo-day') : id) + '.webp'; }
 const HeroArt = { img: null, ready: false, failed: false };
 
 function heroArtOn() { return typeof CONFIG !== 'undefined' && CONFIG.heroArt !== false; }
@@ -5572,54 +5580,54 @@ function heroFaceHTML(h, size, opts) {
   opts = opts || {};
   const emoji = (h && h.emoji) || '';
   if (!heroArtOn() || !h || !hasHeroArt(h.id) || HeroArt.failed) return opts.offHTML != null ? opts.offHTML : emoji;
-  function heroDragGhost(fromEl) {
-  const tok = fromEl && fromEl.querySelector && fromEl.querySelector('.face-tok');
-  if (heroArtOn() && tok) {
-    const g = tok.cloneNode(true);
-    g.classList.add('ghostdrag');
-    return g;
-  }
-  const eEl = (fromEl && fromEl.querySelector) ? (fromEl.querySelector('.e') || fromEl) : fromEl;
-  const text = (eEl && eEl.textContent || '').trim().slice(0, 8);
-  return (typeof h === 'function') ? h('div', 'ghostdrag', text) : null;
-}
-
-heroArtSyncClass();
-heroArtEnsure();
-  const i = HERO_ART_IX[h.id], col = i % HERO_ART_COLS, row = (i / HERO_ART_COLS) | 0;
+  heroArtSyncClass();
+  heroArtEnsure();
+  const form = opts.form !== undefined ? opts.form : heroArtForm(h);
+  const i = heroArtCell(h.id, form), col = i % HERO_ART_COLS, row = (i / HERO_ART_COLS) | 0;
   const s = size || 24;
   const cls = [opts.cls || '', 'face-tok', opts.extra || ''].filter(Boolean).join(' ');
-  const form = opts.form !== undefined ? opts.form : heroArtForm(h);
-  const pip = (h.id === 'echo' && form) ? `<span class="face-pip" data-form="${form}" aria-hidden="true">${form === 'night' ? '☾' : '☀'}</span>` : '';
+  const fa = (h.id === 'echo' && form) ? ` data-form="${form}"` : '';
   const color = h.color || '#888';
-  return `<span class="${cls}" data-hid="${h.id}" style="--face-s:${s}px;--hc:${color};--face-x:${col};--face-y:${row}" aria-hidden="true"><span class="face-img"></span>${pip}<span class="face-fb">${emoji}</span></span>`;
+  return `<span class="${cls}" data-hid="${h.id}"${fa} style="--face-s:${s}px;--hc:${color};--face-x:${col};--face-y:${row}" aria-hidden="true"><span class="face-img"></span><span class="face-fb">${emoji}</span></span>`;
+}
+
+/* v1.57.0: keep already-rendered Echo tokens in step with his current form (display only; reads h.form, never writes). Tokens only follow when rendered with a form. */
+function heroArtSyncForms(root) {
+  if (!heroArtOn() || typeof document === 'undefined' || typeof UI === 'undefined' || !UI.camp || !UI.camp.heroes) return;
+  const e = UI.camp.heroes.echo; if (!e) return;
+  const form = heroArtForm(e); if (!form) return;
+  const i = heroArtCell('echo', form), col = i % HERO_ART_COLS, row = (i / HERO_ART_COLS) | 0;
+  (root || document).querySelectorAll('.face-tok[data-hid="echo"][data-form]').forEach(t => {
+    if (t.dataset.form === form) return;
+    t.dataset.form = form; t.style.setProperty('--face-x', col); t.style.setProperty('--face-y', row);
+  });
 }
 
 function drawHeroFace(g, x, y, hh, r) {
   if (!heroArtOn() || !hh || !hasHeroArt(hh.id) || !HeroArt.ready || HeroArt.failed) return false;
-  const i = HERO_ART_IX[hh.id], col = i % HERO_ART_COLS, row = (i / HERO_ART_COLS) | 0, S = HERO_ART_CELL;
+  const i = heroArtCell(hh.id, heroArtForm(hh)), col = i % HERO_ART_COLS, row = (i / HERO_ART_COLS) | 0, S = HERO_ART_CELL;
   g.save();
   g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.closePath(); g.clip();
   try { g.drawImage(HeroArt.img, col * S, row * S, S, S, x - r, y - r, r * 2, r * 2); }
   catch (e) { g.restore(); return false; }
   g.restore();
-  if (hh.id === 'echo') {
-    const form = heroArtForm(hh);
-    if (form) {
-      const px = x + r * 0.7, py = y + r * 0.7, pr = Math.max(5, r * 0.42);
-      g.fillStyle = '#0b1020'; g.beginPath(); g.arc(px, py, pr, 0, 7); g.fill();
-      g.font = Math.max(8, Math.round(r * 0.7)) + 'px sans-serif';
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillStyle = form === 'night' ? '#93c5fd' : '#fde047';
-      g.fillText(form === 'night' ? '☾' : '☀', px, py + 0.5);
-    }
-  }
   return true;
 }
 
 function heroArtRowOpen(h) {
   if (!heroArtOn() || !h || !hasHeroArt(h.id)) return '';
-  return `<div class="hero-art-row" style="--hc:${h.color}"><div class="hero-art-stage"><img class="hero-art-img hero-idle" src="art/portraits/${h.id}.webp" alt="" width="300" height="400" onerror="var r=this.closest('.hero-art-row');if(r)r.classList.add('art-miss')"></div><div class="hero-art-radar">`;
+  const echo = h.id === 'echo', form = echo ? (heroArtForm(h) || 'day') : '';
+  /* v1.57.0: frameless cutout. Echo gets a Day/Night view toggle (defaults to his current form; view only). */
+  const tog = echo ? `<div class="hero-art-toggle" role="group" aria-label="Echo form"><button type="button" class="${form === 'day' ? 'on' : ''}" data-f="day" aria-pressed="${form === 'day'}" onclick="heroArtToggleView(this)">☀ DAY${form === 'day' ? '<i class="cur" aria-label="current form"></i>' : ''}</button><button type="button" class="${form === 'night' ? 'on' : ''}" data-f="night" aria-pressed="${form === 'night'}" onclick="heroArtToggleView(this)">☾ NIGHT${form === 'night' ? '<i class="cur" aria-label="current form"></i>' : ''}</button></div>` : '';
+  return `<div class="hero-art-row${echo ? ' has-toggle' : ''}" style="--hc:${h.color}" data-hid="${h.id}" data-cur="${form}"><div class="hero-art-stage"><div class="hero-art-fig"><img class="hero-art-img hero-idle" src="${heroArtPortrait(h.id, form)}" alt="${echo ? (form === 'night' ? 'Echo, Night form' : 'Echo, Day form') : ''}" onerror="var r=this.closest('.hero-art-row');if(r)r.classList.add('art-miss')"></div>${tog}</div><div class="hero-art-radar">`;
+}
+/* Echo's sheet toggle: swaps only the portrait being viewed. Never touches h.form or any game state. */
+function heroArtToggleView(btn) {
+  const row = btn && btn.closest && btn.closest('.hero-art-row'); if (!row) return;
+  const f = btn.dataset.f === 'night' ? 'night' : 'day';
+  const img = row.querySelector('.hero-art-img'); if (img) { img.src = heroArtPortrait('echo', f); img.alt = f === 'night' ? 'Echo, Night form' : 'Echo, Day form'; }
+  row.querySelectorAll('.hero-art-toggle button').forEach(b => { const on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  row.dataset.view = f;
 }
 function heroArtRowClose(h) {
   if (!heroArtOn() || !h || !hasHeroArt(h.id)) return '';
@@ -5999,6 +6007,7 @@ function buildRoster() {
     c.onclick = e => { const tb = e.target.closest && e.target.closest('.toolbtn'); if (tb && !tb.classList.contains('hidden')) { e.stopPropagation(); confirmTool(id, tb.dataset.tool); return; } Sfx.click(); openHeroInfo(id); }; r.appendChild(c); });
 }
 function updateRoster() {
+  if (typeof heroArtSyncForms === 'function') heroArtSyncForms($('roster')); // v1.57.0: Echo's token follows his form (display only)
   { const n = Object.values(UI.camp.heroes).reduce((a, hh) => a + (hh.noXP || hh.joined === false ? 0 : hh.unspentPoints), 0); const bb = $('btnBank'); if (bb) { bb.classList.toggle('hidden', !n); bb.innerHTML = `★<b>!</b><small>${n}</small>`; } }
   for (const c of $('roster').children) { const hh = UI.camp.heroes[c.dataset.id]; if (!hh) continue;
     const st = c.querySelector('.stt'); st.textContent = stateLabel(hh) + (hh.morale > 0 ? ' 😊' : hh.morale < 0 ? ' 😠' : ''); st.style.color = STATE_COL[hh.state];
@@ -6006,7 +6015,7 @@ function updateRoster() {
     c.classList.toggle('injured', hh.injuries > 0 && hh.state !== 'downed'); c.classList.toggle('downed', hh.state === 'downed'); c.classList.toggle('await', hh.state === 'awaitingReview');
     c.classList.toggle('nd-resting', heroArtOn() && (hh.state === 'resting' || hh.state === 'downed'));
     c.classList.toggle('nd-busy', heroArtOn() && (hh.state === 'working' || hh.state === 'traveling' || hh.state === 'returning'));
-    c.querySelector('.badge').textContent = hh.state === 'downed' ? '✚' : hh.state === 'awaitingReview' ? '❗' : hh.injuries ? '🩹' : (hh.form === 'night' && hasPower(hh, 'swap') ? '🌙' : '');
+    c.querySelector('.badge').textContent = hh.state === 'downed' ? '✚' : hh.state === 'awaitingReview' ? '❗' : hh.injuries ? '🩹' : (hh.form === 'night' && hasPower(hh, 'swap') && !(heroArtOn() && hh.id === 'echo') ? '🌙' : '');
     c.querySelector('.badge').style.color = hh.state === 'downed' ? '#ff4d5e' : '';
     { const v = injuryView(UI.camp, hh), key = (v.downed ? 'D' : '') + hh.injuries, prev = (UI.injSeen = UI.injSeen || {})[hh.id];
       if (prev !== undefined && prev !== key) { const worse = key.length > prev.length || +key.slice(-1) > +prev.slice(-1); const cls = worse ? 'inj-pop' : 'heal-pop'; if (!reducedMotion()) { c.classList.remove('inj-pop', 'heal-pop'); void c.offsetWidth; c.classList.add(cls); setTimeout(() => c.classList.remove(cls), 900); } }
@@ -6892,7 +6901,7 @@ function heroInfoBuild(m, id, opts) {
     P.F.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => { if (useToolUI(id, b.dataset.tool)) { toast(b.dataset.tool === 'jump' ? `⚡ ${esc(hh.codename)} is back in action` : `🩹 ${esc(hh.codename)} patched up`); render(); } });
     if (camp.inf && typeof infTrainBind === 'function') infTrainBind(P.B, id, render);
     const sp = P.F.querySelector('[data-a=spend]'); if (sp) sp.onclick = () => openAllocate(id, () => openHeroInfo(id));
-    const fm = P.F.querySelector('[data-a=form]'); if (fm) fm.onclick = () => { hh.form = hh.form === 'day' ? 'night' : 'day'; hh.formToggled = true; powerEv(UI.camp, UI.S, { hero: id, power: hh.powers.find(p => POWERS[p].manualToggle), kind: 'toggle', text: 'toggled to ' + (hh.form === 'night' ? 'Night' : 'Day') + ' form' }); Sfx.chime(); radio(id, hh.form === 'night' ? 'Night mode. Knuckles out.' : 'Day mode. Glasses on.'); render(); };
+    const fm = P.F.querySelector('[data-a=form]'); if (fm) fm.onclick = () => { hh.form = hh.form === 'day' ? 'night' : 'day'; hh.formToggled = true; powerEv(UI.camp, UI.S, { hero: id, power: hh.powers.find(p => POWERS[p].manualToggle), kind: 'toggle', text: 'toggled to ' + (hh.form === 'night' ? 'Night' : 'Day') + ' form' }); Sfx.chime(); radio(id, hh.form === 'night' ? 'Night mode. Knuckles out.' : 'Day mode. Glasses on.'); if (typeof heroArtSyncForms === 'function') heroArtSyncForms(); render(); };
     const rs = P.F.querySelector('[data-a=respec]'); if (rs) rs.onclick = () => openRespec(id, () => openHeroInfo(id));
     if (typeof v154BindHeroCard === 'function') v154BindHeroCard(hh, P.F);
     if (typeof v154BindHeroSwitch === 'function') v154BindHeroSwitch(m, id, opts, render);
