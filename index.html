@@ -866,6 +866,300 @@ html.reduce-fx .hero-idle{animation:none !important;filter:none !important}
 .sel-sb .face-tok{--face-s:18px;flex-shrink:0}
 .e.por .face-tok,span.e.por.face-tok{--face-s:44px;width:44px;height:44px}
 .ghostdrag.face-tok{position:fixed;pointer-events:none;z-index:80;margin:0}
+/* v1.56.1 (Craig t264u): edge-to-edge briefing + HUD face tokens, name only, no-text status cues. Gated on html.hero-art (off = v1.56.0 emoji layout). */
+html.hero-art {
+  --nd-name-shadow:
+    -1px -1px 0 #000, 1px -1px 0 #000,
+    -1px 1px 0 #000, 1px 1px 0 #000,
+    -2px 0 0 #000, 2px 0 0 #000,
+    0 -2px 0 #000, 0 2px 0 #000,
+    0 0 3px #000;
+}
+
+/* Briefing roster cards */
+html.hero-art .sheet.bfix .bdock .chipwrap { flex: 0 0 90px; width: 90px; }
+html.hero-art .sheet.bfix .bdock .chip {
+  height: 90px;
+  min-height: 0;
+  padding: 0;
+  justify-content: flex-end;
+  overflow: hidden;
+  position: relative;
+  box-sizing: border-box;
+}
+html.hero-art .sheet.bfix .bdock .chip .e {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  font-size: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+html.hero-art .sheet.bfix .bdock .chip .e,
+html.hero-art .sheet.bfix .bdock .chip .face-tok {
+  --face-s: 88px !important;
+  width: 88px !important;
+  height: 88px !important;
+}
+html.hero-art .sheet.bfix .bdock .chip .face-tok { position: relative; margin: 0; }
+html.hero-art .sheet.bfix .bdock .chip::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 36px;
+  background: linear-gradient(to top, rgba(0,0,0,.86) 0%, rgba(0,0,0,.4) 60%, transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+}
+html.hero-art .sheet.bfix .bdock .chip small:not(.tbr) { display: none !important; }
+html.hero-art .sheet.bfix .bdock .chip .n {
+  position: absolute;
+  left: 3px; right: 3px; bottom: 5px;
+  z-index: 2;
+  color: #fff !important;
+  font-weight: 800;
+  font-size: 11px;
+  max-width: none;
+  text-align: center;
+  line-height: 1.08;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: var(--nd-name-shadow);
+}
+html.hero-art .sheet.bfix .bdock .hinfo {
+  z-index: 4;
+  background: #0b1126;
+  box-shadow: 0 0 0 1px #000, 0 1px 3px #0008;
+}
+html.hero-art .sheet.bfix .bdock .chip .face-pip {
+  top: 2px; left: 2px; right: auto; bottom: auto;
+}
+html.hero-art .sheet.bfix .bdock .chip .tbr {
+  position: absolute;
+  left: 4px; bottom: 26px;
+  z-index: 3;
+  font-size: 14px;
+  line-height: 1;
+  color: #fff;
+  text-shadow: var(--nd-name-shadow);
+  pointer-events: none;
+  text-transform: none;
+  letter-spacing: 0;
+}
+html.hero-art .sheet.bfix .bdock .chip .sickmk {
+  position: absolute;
+  left: 4px; top: 28px;
+  z-index: 3;
+  font-size: 14px;
+  line-height: 1;
+  filter: drop-shadow(0 1px 1px #000);
+  pointer-events: none;
+}
+
+/* No-text status cues on briefing cards */
+html.hero-art .sheet.bfix .bdock .chip.nd-resting { border: 2px dashed #9aa3b5 !important; opacity: 0.72; }
+html.hero-art .sheet.bfix .bdock .chip.nd-resting .e,
+html.hero-art .sheet.bfix .bdock .chip.nd-resting .face-tok { filter: grayscale(1) brightness(.8); }
+html.hero-art .sheet.bfix .bdock .chip.nd-busy {
+  border: 3px solid #4fb3ff !important;
+  box-shadow: inset 0 0 0 2px #4fb3ff, 0 0 10px #4fb3ffaa;
+  opacity: 1;
+}
+html.hero-art .sheet.bfix .bdock .chip.nd-busy:disabled,
+html.hero-art .sheet.bfix .bdock .chip.used.nd-busy { opacity: 1; }
+
+/* Selected-hero slot: token touches top and bottom */
+html.hero-art .sheet.bfix .bdock .slot.full {
+  padding: 0 !important;
+  justify-content: center !important;
+  align-items: center !important;
+  overflow: hidden;
+  position: relative;
+}
+html.hero-art .sheet.bfix .bdock .slot.full .e {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  font-size: 0;
+  z-index: 0;
+  pointer-events: none;
+  width: 80px;
+  height: 80px;
+}
+html.hero-art .sheet.bfix .bdock .slot.full .e,
+html.hero-art .sheet.bfix .bdock .slot.full .face-tok {
+  --face-s: 80px !important;
+  width: 80px !important;
+  height: 80px !important;
+}
+html.hero-art .sheet.bfix .bdock .slot.full .xpest,
+html.hero-art .sheet.bfix .bdock .slot.full .voltag,
+html.hero-art .sheet.bfix .bdock .slot.full > div[style*="monospace"] { display: none !important; }
+html.hero-art .sheet.bfix .bdock .slot.full .n {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  z-index: 2;
+  margin: 0;
+  color: #fff !important;
+  font-weight: 800;
+  font-size: 13px;
+  max-width: 78px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: var(--nd-name-shadow);
+  pointer-events: none;
+}
+html.hero-art .sheet.bfix .bdock .slot.full .hinfo.inslot,
+html.hero-art .sheet.bfix .bdock .slot.full .x { z-index: 4; }
+html.hero-art .sheet.bfix .bdock .slot.full .x {
+  background: #0b1126;
+  border-radius: 50%;
+  width: 22px; height: 22px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 0 1px #000, 0 1px 3px #0008;
+  top: 2px; right: 4px;
+}
+html.hero-art .sheet.bfix .bdock .slot.full .face-pip {
+  top: 2px; left: 2px; right: auto; bottom: auto;
+}
+
+@media (max-height: 600px) and (orientation: portrait) {
+  html.hero-art .sheet.bfix .bdock .chip { height: 80px; }
+  html.hero-art .sheet.bfix .bdock .chipwrap { flex-basis: 80px; width: 80px; }
+  html.hero-art .sheet.bfix .bdock .chip .e,
+  html.hero-art .sheet.bfix .bdock .chip .face-tok {
+    --face-s: 78px !important;
+    width: 78px !important;
+    height: 78px !important;
+  }
+  html.hero-art .sheet.bfix .bdock .slot { height: 74px; }
+  html.hero-art .sheet.bfix .bdock .slot.full .e,
+  html.hero-art .sheet.bfix .bdock .slot.full .face-tok {
+    --face-s: 70px !important;
+    width: 70px !important;
+    height: 70px !important;
+  }
+  html.hero-art .sheet.bfix .bdock .slot.full .e { width: 70px; height: 70px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  html.hero-art .sheet.bfix .bdock .chip { height: 64px; }
+  html.hero-art .sheet.bfix .bdock .chipwrap { flex-basis: 64px; width: 64px; }
+  html.hero-art .sheet.bfix .bdock .chip .e,
+  html.hero-art .sheet.bfix .bdock .chip .face-tok {
+    --face-s: 62px !important;
+    width: 62px !important;
+    height: 62px !important;
+  }
+  html.hero-art .sheet.bfix .bdock .slot.full .e { display: flex !important; }
+  html.hero-art .sheet.bfix .bdock .slot.full .e,
+  html.hero-art .sheet.bfix .bdock .slot.full .face-tok {
+    --face-s: 54px !important;
+    width: 54px !important;
+    height: 54px !important;
+  }
+  html.hero-art .sheet.bfix .bdock .slot.full .e { width: 54px; height: 54px; }
+}
+
+/* HUD general roster */
+html.hero-art #roster .hc .stt,
+html.hero-art #roster .hc .xpb,
+html.hero-art #roster .hc .pb,
+html.hero-art #roster .hc .pips,
+html.hero-art #roster .hc .lv { display: none !important; }
+html.hero-art #roster .hc {
+  padding: 0;
+  overflow: hidden;
+  justify-content: flex-end;
+  box-sizing: border-box;
+}
+html.hero-art #roster .hc .por {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 106px;
+  height: 106px;
+  margin: 0;
+  background: transparent !important;
+  border: none !important;
+  z-index: 0;
+  pointer-events: none;
+}
+html.hero-art #roster .hc .por .face-tok,
+html.hero-art #roster .hc .por.por-face .face-tok {
+  --face-s: 106px !important;
+  width: 106px !important;
+  height: 106px !important;
+}
+html.hero-art #roster .hc .nm {
+  position: absolute;
+  left: 2px; right: 2px; bottom: 5px;
+  z-index: 2;
+  margin: 0;
+  max-width: none;
+  color: #fff !important;
+  font-weight: 800;
+  font-size: 11px;
+  text-align: center;
+  text-shadow: var(--nd-name-shadow);
+}
+html.hero-art #roster .hc::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 36px;
+  background: linear-gradient(to top, rgba(0,0,0,.86) 0%, rgba(0,0,0,.4) 60%, transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+}
+html.hero-art #roster .hc.nd-resting { border: 2px dashed #9aa3b5 !important; opacity: 0.8; }
+html.hero-art #roster .hc.nd-resting .por,
+html.hero-art #roster .hc.nd-resting .face-tok { filter: grayscale(1) brightness(.8); }
+html.hero-art #roster .hc.nd-busy {
+  border: 3px solid #4fb3ff !important;
+  box-shadow: inset 0 0 0 3px #4fb3ff;
+}
+html.hero-art #roster .hc .badge,
+html.hero-art #roster .hc .sickmk,
+html.hero-art #roster .hc .toolbtn,
+html.hero-art #roster .hc .injtag { z-index: 4; }
+html.hero-art #roster .hc .sickmk { bottom: 22px; right: 3px; }
+html.hero-art #roster .hc.downed .nm { opacity: 1; }
+
+/* Outlines win over look-specific border !important (Comic Book ink, etc.) */
+html.hero-art .sheet.bfix .bdock .chip.nd-busy,
+html.hero-art #roster .hc.nd-busy {
+  outline: 3px solid #4fb3ff;
+  outline-offset: -3px;
+}
+html[data-look="comic"].hero-art .sheet.bfix .bdock .chip.nd-busy,
+html[data-look="comic"].hero-art #roster .hc.nd-busy {
+  outline: 4px solid #1ea7ff;
+  outline-offset: -4px;
+}
+html.hero-art .sheet.bfix .bdock .chip.nd-resting,
+html.hero-art #roster .hc.nd-resting {
+  outline: 2px dashed #c5c9d4;
+  outline-offset: -3px;
+}
 
 /* ================= v1.9.0 LOOKS (visual only) ================= */
 @font-face{font-family:"ND Bangers";src:url(fonts/bangers.woff2) format("woff2");font-display:swap}
@@ -1219,7 +1513,7 @@ html[data-look] .note.instafail-note.if-notice{background:#d0102a!important;colo
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.56.0';
+<script>window.ND_VERSION='nd-v1.56.1';
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -5251,7 +5545,13 @@ const HeroArt = { img: null, ready: false, failed: false };
 function heroArtOn() { return typeof CONFIG !== 'undefined' && CONFIG.heroArt !== false; }
 function hasHeroArt(id) { return id != null && HERO_ART_IX[id] != null; }
 
+function heroArtSyncClass() {
+  if (typeof document === 'undefined' || !document.documentElement) return;
+  document.documentElement.classList.toggle('hero-art', heroArtOn());
+}
+
 function heroArtEnsure() {
+  heroArtSyncClass();
   if (!heroArtOn() || HeroArt.img) return;
   const im = new Image();
   im.onload = () => { HeroArt.ready = true; };
@@ -5284,6 +5584,7 @@ function heroFaceHTML(h, size, opts) {
   return (typeof h === 'function') ? h('div', 'ghostdrag', text) : null;
 }
 
+heroArtSyncClass();
 heroArtEnsure();
   const i = HERO_ART_IX[h.id], col = i % HERO_ART_COLS, row = (i / HERO_ART_COLS) | 0;
   const s = size || 24;
@@ -5336,6 +5637,7 @@ function heroDragGhost(fromEl) {
   return (typeof h === 'function') ? h('div', 'ghostdrag', text) : null;
 }
 
+heroArtSyncClass();
 heroArtEnsure();
 
 /* ================= AUDIO (WebAudio synth SFX; music in music.js) ================= */
@@ -5702,6 +6004,8 @@ function updateRoster() {
     const st = c.querySelector('.stt'); st.textContent = stateLabel(hh) + (hh.morale > 0 ? ' 😊' : hh.morale < 0 ? ' 😠' : ''); st.style.color = STATE_COL[hh.state];
     { let sk = c.querySelector('.sickmk'); if (hh.sick && !sk) { sk = h('span', 'sickmk', '🤢'); sk.setAttribute('aria-label', 'sick'); c.appendChild(sk); } if (sk) { sk.classList.toggle('hidden', !hh.sick); c.classList.toggle('sick', !!hh.sick); } } // v1.42.0 Hard Shift 4 (created only once someone is sick)
     c.classList.toggle('injured', hh.injuries > 0 && hh.state !== 'downed'); c.classList.toggle('downed', hh.state === 'downed'); c.classList.toggle('await', hh.state === 'awaitingReview');
+    c.classList.toggle('nd-resting', heroArtOn() && (hh.state === 'resting' || hh.state === 'downed'));
+    c.classList.toggle('nd-busy', heroArtOn() && (hh.state === 'working' || hh.state === 'traveling' || hh.state === 'returning'));
     c.querySelector('.badge').textContent = hh.state === 'downed' ? '✚' : hh.state === 'awaitingReview' ? '❗' : hh.injuries ? '🩹' : (hh.form === 'night' && hasPower(hh, 'swap') ? '🌙' : '');
     c.querySelector('.badge').style.color = hh.state === 'downed' ? '#ff4d5e' : '';
     { const v = injuryView(UI.camp, hh), key = (v.downed ? 'D' : '') + hh.injuries, prev = (UI.injSeen = UI.injSeen || {})[hh.id];
@@ -6069,9 +6373,9 @@ function openBriefing(c) {
         links += `<div class="note warn inj-warn">⚠ ${esc(hh.codename)} is injured${v.penalty ? ' (−1 all)' : ' (no penalty)'}.${v.noDown ? '' : ' Another injury will down them.'}</div>`; }
       const slots = c.assigned.map((id, i) => { const excl = isExclusiveSqueezeSlot(camp, c, i); const sq148 = excl && v148('squeeze'); if (!id) { const ghost = sq148 ? '' : emptySlotGhostHTML(camp, c.assigned, i, sel === i); if (ghost) return ghost; return `<div class="slot ${sel === i ? 'sel' : ''} ${excl ? 'squeeze' : ''}${sq148 ? ' sq148' : ''}" data-slot="${i}"><div style="font-size:22px">＋</div>${excl ? 'Squeeze' : 'Slot ' + (i + 1)}</div>`; } const hh = camp.heroes[id]; const st = info.per[i];
         const volTag = id === c.volunteer ? `<div class="voltag">💧 Volunteered (${volunteerBoostText(hh, c)}) — tap to remove</div>` : '';
-        return `<div class="slot full ${id === c.autoHero ? 'lock' : ''} ${id === c.volunteer ? 'vol' : ''}${sq148 ? ' squeeze sq148' : ''}" data-slot="${i}" style="border-color:${hh.color}"><span class="x">✕</span><button class="hinfo inslot" data-info="${id}" aria-label="Hero info: ${esc(hh.codename)}" title="Hero info">i</button><div class="e">${heroFaceHTML(hh, 28, { cls: "e", offHTML: hh.emoji })}</div><div class="n">${esc(hh.codename)}</div><div style="font:10px ui-monospace,monospace">${st ? st.join('·') : (info.sabotage && info.sabotage.hero === id ? '🗡 will be pulled off' : '')}</div>${volTag}<div class="xpest">${info.forced ? '<span class="bad">FAIL · 0 XP</span>' : est[id] ? (est[id].maxed ? 'MAX · XP wasted' : '≈' + est[id].gain + (showOdds || xpFixed ? '' : '+') + ' XP' + (pm[id] > 0 ? ' 😊' : pm[id] < 0 ? ' 😠' : '')) : ''}</div></div>`; }).join('');
+        return `<div class="slot full ${id === c.autoHero ? 'lock' : ''} ${id === c.volunteer ? 'vol' : ''}${sq148 ? ' squeeze sq148' : ''}" data-slot="${i}" style="border-color:${hh.color}"><span class="x">✕</span><button class="hinfo inslot" data-info="${id}" aria-label="Hero info: ${esc(hh.codename)}" title="Hero info">i</button><div class="e">${heroFaceHTML(hh, 28, { cls: "e", offHTML: hh.emoji })}</div><div class="n">${esc(hh.codename)}</div>${heroArtOn() ? '' : `<div style="font:10px ui-monospace,monospace">${st ? st.join('·') : (info.sabotage && info.sabotage.hero === id ? '🗡 will be pulled off' : '')}</div>${volTag}<div class="xpest">${info.forced ? '<span class="bad">FAIL · 0 XP</span>' : est[id] ? (est[id].maxed ? 'MAX · XP wasted' : '≈' + est[id].gain + (showOdds || xpFixed ? '' : '+') + ' XP' + (pm[id] > 0 ? ' 😊' : pm[id] < 0 ? ' 😠' : '')) : ''}</div>`}</div>`; }).join('');
       const tray = camp.roster.map((id, i) => { const hh = camp.heroes[id]; const used = c.assigned.includes(id); const tb = trainingBlockText(camp, c, id); const lk = canDispatchHero(camp, id) ? heroLockCall(camp, S, id, c) : null; const ok = canDispatchHero(camp, id) && !lk && !(tpl.banned && tpl.banned[id]) && !tb; const tbIcon = tpl.training && tpl.training.kind === 'route' ? '🛣' : '🎓';
-        return `<span class="chipwrap"><button class="chip ${afList(tpl).some(x => x.heroId === id) ? 'afrisk' : ''} ${used ? 'used' : ''} ${c.requestHero === id ? 'req' : ''} ${hh.state === 'downed' ? 'ko' : hh.injuries ? 'inj' : ''} ${tb && canDispatchHero(camp, id) ? 'noreq' : ''}" data-hero="${id}" ${tb && canDispatchHero(camp, id) && !used ? `aria-disabled="true" aria-label="${esc(hh.codename)}: can't take this training call (${tb})." title="Can't take this training call (${tb})"` : ok && !used ? '' : 'disabled'} ${tb && canDispatchHero(camp, id) ? '' : lk ? `aria-label="${esc(hh.codename)}: locked onto ${esc(lk.tpl.title)}" title="Locked onto ${esc(lk.tpl.title)}: send them there"` : hh.state === 'downed' ? `aria-label="${esc(hh.codename)}: downed, can't be sent until revived or next shift" title="Downed: can't be sent until revived or next shift"` : hh.injuries ? `aria-label="${esc(hh.codename)}: injured, minus 1 all stats"` : ''} style="border-color:${ok ? hh.color + '88' : ''}"><span class="e">${heroFaceHTML(hh, 24, { cls: "e", offHTML: hh.emoji })}</span><span class="n">${hotkeyLabel(i)}·${esc(hh.codename)}</span>${tb && canDispatchHero(camp, id) ? `<small class="tbr">${tbIcon} ${tb}</small>` : `${lk ? `<small class="tbr">🔒 Locked</small>` : `<small style="color:${STATE_COL[hh.state]}">${hh.state === 'downed' ? '✚ DOWNED' : (hh.injuries ? '🩹 −1 · ' : '') + stateLabel(hh)}</small>`}`}</button><button class="hinfo" data-info="${id}" aria-label="Hero info: ${esc(hh.codename)}" title="Hero info">i</button></span>`; }).join('');
+        return `<span class="chipwrap"><button class="chip ${afList(tpl).some(x => x.heroId === id) ? 'afrisk' : ''} ${used ? 'used' : ''} ${c.requestHero === id ? 'req' : ''} ${hh.state === 'downed' ? 'ko' : hh.injuries ? 'inj' : ''} ${tb && canDispatchHero(camp, id) ? 'noreq' : ''}${heroArtOn() && (hh.state === 'resting' || hh.state === 'downed') ? ' nd-resting' : ''}${heroArtOn() && (hh.state === 'working' || hh.state === 'traveling' || hh.state === 'returning') ? ' nd-busy' : ''}" data-hero="${id}" ${tb && canDispatchHero(camp, id) && !used ? `aria-disabled="true" aria-label="${esc(hh.codename)}: can't take this training call (${tb})." title="Can't take this training call (${tb})"` : ok && !used ? '' : 'disabled'} ${tb && canDispatchHero(camp, id) ? '' : lk ? `aria-label="${esc(hh.codename)}: locked onto ${esc(lk.tpl.title)}" title="Locked onto ${esc(lk.tpl.title)}: send them there"` : hh.state === 'downed' ? `aria-label="${esc(hh.codename)}: downed, can't be sent until revived or next shift" title="Downed: can't be sent until revived or next shift"` : hh.injuries ? `aria-label="${esc(hh.codename)}: injured, minus 1 all stats"` : ''} style="border-color:${ok ? hh.color + '88' : ''}"><span class="e">${heroFaceHTML(hh, 24, { cls: "e", offHTML: hh.emoji })}</span><span class="n">${heroArtOn() ? esc(hh.codename) : hotkeyLabel(i) + '·' + esc(hh.codename)}</span>${heroArtOn() ? ((tb && canDispatchHero(camp, id) ? `<small class="tbr">${tbIcon}</small>` : (lk ? `<small class="tbr">🔒</small>` : '')) + (hh.sick ? '<span class="sickmk" aria-label="sick">🤢</span>' : '')) : (tb && canDispatchHero(camp, id) ? `<small class="tbr">${tbIcon} ${tb}</small>` : `${lk ? `<small class="tbr">🔒 Locked</small>` : `<small style="color:${STATE_COL[hh.state]}">${hh.state === 'downed' ? '✚ DOWNED' : (hh.injuries ? '🩹 −1 · ' : '') + stateLabel(hh)}</small>`}`)}</button><button class="hinfo" data-info="${id}" aria-label="Hero info: ${esc(hh.codename)}" title="Hero info">i</button></span>`; }).join('');
       const any = c.assigned.some(Boolean); const pv = any ? powerPreview(camp, S, c, info) : [];
       const chanceBox = !any ? '' : !showOdds && !(tpl.disruption && tpl.disruption.always && !info.forced) ? '' : tpl.disruption && tpl.disruption.always && !info.forced ? `<div class="chance mid decided"><div class="ch-head"><span>Outcome</span><b class="ch-pct">Radio check ✋</b></div><div class="ch-sub">Disruption likely: ${disruptionStatList(tpl)} · your team: ${disruptionStatList(tpl, info.team)}</div></div>` : chanceHTML(info, UI.showBreak);
       if (pv.length) links += `<div class="note pfx-prev"><b>⚡ Powers that will trigger</b>${pv.map(e => `<div class="pfx-li">${esc(e.msg)}</div>`).join('')}</div>`;
