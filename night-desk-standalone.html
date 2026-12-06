@@ -1695,7 +1695,70 @@ html.reduce-fx #ta-scene .ta-rain{display:none}
 .ta-crew .ta-hw{aspect-ratio:.42/1}
 @media (min-width:600px){.ta-crew{height:min(42vh,380px)}}
 @media (min-width:900px){.ta-crew{height:min(50vh,430px)}}
-.ta-route .ta-map{opacity:.08}</style></head><body>
+.ta-route .ta-map{opacity:.08}
+/* v1.59.0 Dispatcher name screen + prologue scene (CONFIG.prologue). Same artwork in every look; only the dialogue frame changes by look. */
+#screen.pro-on{padding:0;overflow:hidden;background:#05070f}
+.pro{position:fixed;inset:0;overflow:hidden;background:#070a14;color:var(--lk-title,#d8e1ff);transition:opacity .5s ease}
+.pro.pro-out{opacity:0}
+.pro-art{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 20%,#3a2a0a,#0a0d1c 70%)}
+.pro-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 14%}
+@media (min-aspect-ratio:1/1){.pro-art img{object-fit:contain;object-position:50% 50%}}
+.pro-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,4,12,.45) 0,rgba(2,4,12,0) 16%,rgba(2,4,12,0) 36%,rgba(4,6,16,.8) 72%,rgba(4,6,16,.95) 100%)}
+.pro-top{position:absolute;top:calc(var(--sat) + 10px);left:calc(var(--sal) + 10px);right:calc(var(--sar) + 10px);display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:2}
+.pro-pill{font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:1.5px;padding:7px 11px;border-radius:999px;background:rgba(5,8,20,.72);border:1px solid rgba(255,255,255,.25);color:#fde7a6}
+.pro-skip{min-height:34px;padding:0 14px;background:rgba(5,8,20,.72)!important;color:#fff!important}
+.pro-card{position:absolute;left:calc(var(--sal) + 10px);right:calc(var(--sar) + 10px);bottom:calc(var(--sab) + 10px);max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:12px;max-height:64vh;z-index:2;
+  background:var(--lk-panel,#0e1428);border:var(--lk-border,1px solid #24305a);border-radius:var(--lk-radius,12px);box-shadow:var(--lk-shadow,none);font-family:var(--lk-font,inherit)}
+.pro-card.pro-pop{animation:pro-pop .24s ease-out}
+@keyframes pro-pop{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:none}}
+.reduce-fx .pro-card.pro-pop{animation:none}.reduce-fx .pro{transition:none}
+.pro-who{display:flex;align-items:center;gap:10px}
+.pro-tok{display:inline-flex;border-radius:50%;box-shadow:0 0 0 2px #fbbf24,0 0 14px #fbbf2488;flex:none}
+.pro-wn b{display:block;color:#fbbf24;letter-spacing:2px;font-size:14px;line-height:1.1}
+.pro-wn small{display:block;color:var(--dim);font-size:11px;line-height:1.2}
+.pro-ct{margin-left:auto;font:700 12px ui-monospace,Menlo,Consolas,monospace;color:var(--dim)}
+.pro-body{overflow-y:auto;min-height:0;font-size:16px;line-height:1.42;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+.pro-line{margin:0 0 8px}.pro-line:last-child{margin-bottom:0}
+.pro-crew{display:flex;gap:6px;justify-content:space-between;margin:4px 0 8px}
+.pro-cm{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;min-width:0}
+.pro-cm small{font-size:10px;line-height:1.1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;color:var(--dim)}
+.pro-spot{display:flex;gap:8px;align-items:flex-start;margin:0 0 6px;font-size:14px;line-height:1.35}
+.pro-spot .face-tok,.pro-spot .e{flex:none;margin-top:1px}
+.pro-btns{display:flex;gap:8px;align-items:center}.pro-next{flex:1}.pro-back{min-width:52px}
+.pro-noart .pro-shade{background:linear-gradient(180deg,rgba(2,4,12,.2),rgba(4,6,16,.9))}
+/* name screen */
+.pro-name{display:flex;flex-direction:column;gap:12px;padding-top:3vh}
+.pro-nwho{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.pro-nwho b{display:block;color:#fbbf24;letter-spacing:2px;font-size:14px}.pro-nwho small{display:block;color:var(--dim);font-size:11px}
+.pro-nq{margin:4px 0 6px;font-size:20px;line-height:1.2}
+.pro-nsub{font-size:14px;color:var(--dim)}
+.pro-in{width:100%;font-size:18px!important;min-height:50px!important;margin-top:4px}
+.pro-in.bad{border-color:var(--red)!important}
+.pro-err{min-height:20px;margin:4px 0 0;color:var(--red);font-size:13px;font-weight:700}
+.pro-hint{display:block;color:var(--dim);font-size:11px;margin-bottom:10px}
+.pro-logrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+/* per-look dialogue frame */
+html[data-look="comic"] .pro-card{background:#fff8e7 radial-gradient(circle,rgba(17,17,17,.07) 1px,transparent 1.5px) 0 0/6px 6px;color:#111}
+html[data-look="comic"] .pro-wn b{color:#e62429;letter-spacing:2px;font-size:17px}html[data-look="comic"] .pro-wn small,html[data-look="comic"] .pro-ct,html[data-look="comic"] .pro-cm small{color:#333}
+html[data-look="comic"] .pro-body{font-size:19px;line-height:1.3;letter-spacing:.4px}
+html[data-look="comic"] .pro-spot{font-size:17px}
+html[data-look="comic"] .pro-tok{box-shadow:0 0 0 3px #111}
+html[data-look="comic"] .pro-pill{background:#ffd400;color:#111;border:2px solid #111}
+html[data-look="comic"] .pro-nsub,html[data-look="comic"] .pro-nwho small,html[data-look="comic"] .pro-hint{color:#333}
+html[data-look="neon"] .pro-card{border:1px solid #ff2bd6;box-shadow:0 0 18px #ff2bd699,inset 0 0 18px #ff2bd622}
+html[data-look="neon"] .pro-wn b{color:#00f0ff;text-shadow:0 0 8px #00f0ff88}
+html[data-look="neon"] .pro-pill{border-color:#ff2bd6;color:#ff8ff0;box-shadow:0 0 10px #ff2bd666}
+html[data-look="crt"] .pro-card{border:2px solid #ffb000;box-shadow:0 0 14px rgba(255,176,0,.35);color:#ffe08a}
+html[data-look="crt"] .pro-card::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+html[data-look="crt"] .pro-body{font-size:21px;line-height:1.12}
+html[data-look="crt"] .pro-wn b{color:#ffb000}
+html[data-look="crt"] .pro-pill{border-color:#ffb000;color:#ffb000;background:rgba(11,7,0,.85);border-radius:0}
+html[data-look="crt"] .pro-spot{font-size:18px}
+html[data-look="clean"] .pro-card{box-shadow:0 10px 24px rgba(0,0,0,.55);border-radius:18px}
+html[data-look="clean"] .pro-pill{border-color:transparent;color:#eef2ff}
+html #screen .pro-card p,html[data-look] #screen .pro-card p{color:var(--lk-title,#d8e1ff)}
+html[data-look="comic"] #screen .pro-card p{color:#111}
+</style></head><body>
 <div id="app">
   <div id="game" class="hidden">
     <header id="top">
@@ -1735,7 +1798,7 @@ html.reduce-fx #ta-scene .ta-rain{display:none}
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.58.0';window.ND_STANDALONE=true;
+<script>window.ND_VERSION='nd-v1.59.0';window.ND_STANDALONE=true;
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -1832,6 +1895,7 @@ const CONFIG = {
   v150: { settings: true }, // v1.50.0 (Craig t227u/t228u): slim title with one SETTINGS button (full-screen Settings, 5 sections), Seed box on the New Campaign screen. Off = v1.49.0 title.
   v151: { modes: true }, // v1.51.0 (Craig t229u/t230u): Campaign Mode + Infinite Dispatch Mode screens; Infinite Shift renamed to Infinite Dispatch. Off = v1.50.0 title and wording.
   v154: { powers: true, briefingTools: true, heroSwitch: true }, // v1.54.0 (Craig t245u): one active per path, briefing Powers + Desk Tools panels, hero-info roster switch. Off = v1.51.0 gameplay.
+  prologue: { enabled: true, live: [1] }, // v1.59.0 (Craig t284u-t292u): Story only. Dispatcher name screen + the per-shift prologue framework; only Prologue 1 is live (live lists which prologue numbers play). Off = v1.58.0 flow (no name screen, no prologue).
   titleArt: true, // v1.58.0 (Craig t273u-t281u): animated title art, one concept per look (City on Call, Splash panels, Billboard, Radar boot, Night Route), random heroes each visit (no Comptroller), button dock. Off = v1.57.0 title.
   heroArt: true, // v1.56.0 (Craig t261u): approved portraits on the hero info screen + face tokens in place of emoji / map glyphs. Off = v1.55.0 icons and info layout.
   v149: { hudColor: true }, // v1.49.0 (Craig t222u-t226u): one hacking counter everywhere in the Kill Switch style: colour emoji ⚡ ⛏️ 🗝️, 📁x/y instead of FILES, red ❤️ hearts (lost = same heart dimmed grey), ❤️∞ unlimited, REBOOT −1❤️; off = v1.48.0
@@ -7191,12 +7255,14 @@ function openPause() {
        <div class="tglrow"><span id="verLbl">Night Desk ${esc(ndVersionLabel())}</span></div>
        <div class="row" style="margin-top:10px"><button class="btn" data-a="help">HOW TO PLAY</button><button class="btn" data-a="restart">RESTART SHIFT</button></div>
        <div class="row" style="margin-top:8px"><button class="btn" data-a="look">🎨 LOOK</button><button class="btn" data-a="map">🗺 MAP</button><button class="btn" data-a="music">🎵 MUSIC</button></div>
+       ${typeof proPauseRowHTML === 'function' ? proPauseRowHTML() : ''}
        <div class="row" style="margin-top:8px"><button class="btn ghost" data-a="quit">SAVE &amp; QUIT TO TITLE</button></div>`, `<button class="btn pri" data-a="resume">RESUME</button>`);
     P.B.querySelectorAll('[data-tg]').forEach(b => b.onclick = () => { const k = b.dataset.tg; if (k === 'debug') { if (devMode()) UI.debug = !UI.debug; } else if (k === 'auto') { if (devMode()) UI.auto = !UI.auto; } else if (k === 'hardGreyHack') { UI.settings.hardGreyHack = UI.settings.hardGreyHack === false; saveSettings(); hardGreyApply(); } else { UI.settings[k] = !UI.settings[k]; if (k === 'sound') Sfx.on = UI.settings.sound; saveSettings(); } render(); });
     P.B.querySelector('[data-a=help]').onclick = () => openHelp();
     P.B.querySelector('[data-a=look]').onclick = () => openLooks(true);
     P.B.querySelector('[data-a=map]').onclick = () => openMapStyle(true);
     P.B.querySelector('[data-a=music]').onclick = () => openMusic(true);
+    if (typeof proPauseBind === 'function') proPauseBind(P.B); // v1.59.0
     P.B.querySelector('[data-a=restart]').onclick = () => { if (confirm('Restart this shift from the beginning? Same calls, fresh dice.')) { closeModal(); restartShift(); } };
     P.B.querySelector('[data-a=quit]').onclick = () => { if (!confirm("Quit to title and lose this shift's progress? (Stat points you spent from points banked before the shift are kept.)")) return; closeModal(); UI.camp = JSON.parse(UI.snapshot); UI.S = null; showRevertNote(UI.camp); saveCamp(); showTitle(); };
     P.F.querySelector('[data-a=resume]').onclick = () => { closeModal(); UI.userPaused = false; }; }; render(); m.onClose = () => { UI.userPaused = false; }; });
@@ -7690,7 +7756,7 @@ function showArrival() { const camp = UI.camp; camp.phase = 'briefing'; ensureEx
       confirmBox('Confirm power', `Give <b>${esc(camp.heroes[id].codename)}</b> <b>${esc(POWERS[p].name)}</b>?<br><br>This is permanent: <b>${esc(POWERS[other].name)}</b> will be locked out forever.`, 'CONFIRM', () => { if (trainHero(camp, id, p)) { Sfx.fanfare(); saveCamp(); } showArrival(); }); });
     s.querySelector('[data-a=title]').onclick = showTitle; });
   UI.devRender = () => { pruneLevelQueue(camp); saveCamp(); showArrival(); }; }
-function showBrief() { if (UI.camp && UI.camp.revertNote) setTimeout(() => showRevertNote(UI.camp), 50);
+function showBrief() { if (typeof proGate === 'function' && proGate()) return; /* v1.59.0: Dispatcher name + prologue before the briefing (Story only) */ if (UI.camp && UI.camp.revertNote) setTimeout(() => showRevertNote(UI.camp), 50);
   if (UI.camp && extraOnboardPending(UI.camp)) { showArrival(); return; }
   const camp = UI.camp, idx = camp.shiftIdx, plan = CONFIG.shifts[idx]; camp.phase = 'briefing'; saveCamp();
   const ids = rosterForShift(camp, idx); const avg = camp.grades.length ? camp.grades.reduce((a, g) => a + CONFIG.gradePoints[g], 0) / camp.grades.length : 4;
@@ -7797,7 +7863,7 @@ function showTraining() {
     s.querySelector('[data-a=fin]').onclick = finish; });
 }
 function showEnd() {
-  const camp = UI.camp; camp.phase = 'end'; saveCamp(); const t = camp.totals; const gp = camp.grades.reduce((a, g) => a + CONFIG.gradePoints[g], 0) / Math.max(1, camp.grades.length); const fg = gp >= 3.5 ? 'S' : gp >= 2.5 ? 'A' : gp >= 1.5 ? 'B' : gp >= 0.5 ? 'C' : 'D';
+  const camp = UI.camp; camp.phase = 'end'; if (typeof proCountEnd === 'function') proCountEnd(camp); /* v1.59.0: a Story campaign reached its ending: unlocks SKIP on prologues */ saveCamp(); const t = camp.totals; const gp = camp.grades.reduce((a, g) => a + CONFIG.gradePoints[g], 0) / Math.max(1, camp.grades.length); const fg = gp >= 3.5 ? 'S' : gp >= 2.5 ? 'A' : gp >= 1.5 ? 'B' : gp >= 0.5 ? 'C' : 'D';
   if (fg === 'S') FX.confetti();
   showScreen(`<div class="logo" style="font-size:32px;margin-top:2vh">CAMPAIGN COMPLETE</div><div class="card"><div class="grade ${fg}">${fg}</div><p class="tag">Final agency rank ${camp.rank}: ${CONFIG.rankNames[camp.rank - 1]}</p>${diffPill(campDiffKey(camp)) ? `<p class="tag end-diff">${diffPill(campDiffKey(camp))}</p>` : ''}
    <table class="sum"><tr><td>Total score</td><td>${t.score}</td></tr><tr><td>Successes</td><td>${t.success}</td></tr><tr><td>Failures</td><td>${t.fail}</td></tr><tr><td>Missed</td><td>${t.missed}</td></tr><tr><td>Perfect Picks</td><td>${t.perfect}</td></tr><tr><td>Hacks</td><td>${t.hacks}</td></tr><tr><td>Injuries</td><td>${t.injuries || 0}</td></tr><tr><td>XP</td><td>${t.xp}</td></tr><tr><td>Shift grades</td><td>${camp.grades.join(' ')}</td></tr></table>${camp.finale && camp.finale.rogue && camp.finale.bossId && heroDef(camp.finale.bossId) ? `<p class="txt rogue-end">☠ Shift 8 rogue: <b>${esc(heroDef(camp.finale.bossId).codename)}</b> ${camp.finale.won ? 'stood down.' : 'got away.'} ${esc((camp.rogue && camp.rogue.motive) || '')}</p>` : ''}</div>
@@ -9264,6 +9330,7 @@ function showSettings(keepScroll) {
     ${settingsPick('🎵 Music tracks', 'music', 'Choose', 'Choose music tracks')}</div>
    <div class="card set-sec" data-sec="look"><h3>🎨 Look &amp; map</h3>${settingsPick('🎨 Look', 'look', lookName, 'Change look, now ' + lookName)}${settingsPick('🗺 City map', 'map', mapName, 'Change city map, now ' + mapName)}${togRow('reduceFx', '🧘 Reduce effects (no animation, rain or scanlines)', LookState.reduceEffects)}</div>
    <div class="card set-sec" data-sec="play"><h3>🎮 Gameplay &amp; accessibility</h3>${togRow('unlimitedHack', '♾ Unlimited hacking attempts', UI.settings.unlimitedHack)}${togRow('hardGreyHack', '💀 Hard: greyscale on hacking consoles', UI.settings.hardGreyHack !== false)}${togRow('haptics', '📳 Vibration', UI.settings.haptics !== false)}</div>
+   ${typeof proSettingsHTML === 'function' ? proSettingsHTML() : ''}
    <div class="card set-sec" data-sec="help"><h3>❓ Help</h3><div class="row"><button class="btn" data-a="help">HOW TO PLAY</button></div></div>
    <div class="card set-sec" data-sec="about"><h3>ℹ️ About</h3><div class="tglrow"><span id="setVerLbl">Night Desk ${esc(ndVersionLabel())} · works offline</span></div>
     <div class="row set-about"><button class="btn small ghost" data-a="credits">CREDITS</button><button class="btn small ghost hidden" data-a="install">📲 INSTALL APP</button></div>
@@ -9272,6 +9339,7 @@ function showSettings(keepScroll) {
     s.firstElementChild.classList.add('settings150');
     const reopen = () => { if (UI.settingsOpen && UI.screen === 'menu' && $('screen').querySelector('.settings150')) showSettings(true); };
     const sub = open => { Sfx.init(); Sfx.click(); open(); const m = UI.modals[0]; if (m) { const prev = m.onClose; m.onClose = () => { if (prev) prev(); setTimeout(reopen, 0); }; } };
+    if (typeof proSettingsBind === 'function') proSettingsBind(s, sub); // v1.59.0 Dispatcher name + Story log
     s.querySelector('[data-a=music]').onclick = () => sub(() => openMusic());
     s.querySelector('[data-a=look]').onclick = () => sub(() => openLooks());
     s.querySelector('[data-a=map]').onclick = () => sub(() => openMapStyle());
@@ -9481,5 +9549,182 @@ function titleArtMount(scr) {
 }
 function titleArtUnmount() { const o = document.getElementById('ta-scene'); if (o) o.remove(); taTimers.forEach(clearInterval); taTimers = []; }
 document.addEventListener('visibilitychange', () => { const o = document.getElementById('ta-scene'); if (o) o.classList.toggle('paused', document.hidden); });
+
+/* v1.59.0 (Craig t284u-t292u): Story Mode only (never Random Calls or Infinite). Display + save-side text only: nothing here touches the engine,
+   the seeded RNG streams or the shift decks, so shifts, saves and fingerprints are unchanged. Behind CONFIG.prologue.enabled.
+   1. Dispatcher name: asked after the crew is chosen and before Prologue 1 (and once for older Story saves, at their next briefing). Stored on the
+      campaign as camp.dispatcher.name; the device setting lastDispatcherName only prefills the field. Lines are built from {name} when shown.
+   2. Prologue framework: PRO[n] is the prologue played before Shift n's briefing. CONFIG.prologue.live lists the ones that play (only 1 in v1.59.0).
+      Progress is saved per beat (camp.pro.beat) and "seen" per prologue (camp.pro.seen), so CONTINUE never replays one.
+   3. Skip: hidden until a Story campaign has reached its ending once (UI.settings.storyEnds, counted in showEnd). Settings > Story has a Story log to replay
+      the prologues already seen in the saved campaign. */
+function proOn() { return !!(CONFIG.prologue && CONFIG.prologue.enabled) && !(typeof window !== 'undefined' && window.__NDT_NOPRO); }
+function proStory(c) { return !!c && !c.inf && c.missionSet === 'v1.8'; }
+function dispName(c) { const n = c && c.dispatcher && c.dispatcher.name; return n ? String(n) : 'Dispatcher'; }
+const PRO_NAME_RE = /^[\p{L}\p{N} '.\-]{1,14}$/u;
+function proCleanName(raw) { const s = String(raw == null ? '' : raw).replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim(); return PRO_NAME_RE.test(s) ? s : ''; }
+function proNameProblem(raw) { const s = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim(); if (!s) return 'Type a name first.'; if (Array.from(s).length > 14) return 'Keep it to 14 characters or fewer.'; return proCleanName(s) ? '' : "Letters, numbers, spaces, - ' and . only."; }
+function proSkipOK() { return (UI.settings.storyEnds | 0) >= 1; }
+function proReduced() { return document.documentElement.classList.contains('reduce-fx'); }
+
+/* ---- hero line bank (Prologue 1 uses crew positions 1 and 2; later prologues reuse it) ---- */
+const PRO_HERO_LINES = {
+  brightwire: 'Brightwire once blacked out six blocks to steal a toaster. We keep the toasters locked now.',
+  mirrorlark: 'Mirrorlark has sold the Harbor Bridge four times. Keep her away from bridges.',
+  slab: 'Slab used to be a getaway wall. Heavy lifting is his love language.',
+  hush: 'Hush has probably been in your apartment. It was tidier when Hush left.',
+  velvethex: 'Velvet Hex runs wellness sessions now. The candles are not optional.',
+  echo: 'Echo is an analyst by day and a bruiser by night. He hates both.',
+  knuckles: "Knuckles collects debts, but now they're library fines.",
+  pasdechat: 'Pas de Chat is a retired ballet assassin who still does pliés on hostage takers.',
+  tidewall: 'Tidewall holds back floods. Calm as a lake, stubborn as a levee.',
+  quickstep: 'Quickstep talks fast, eats fast and apologises fast.',
+  ledger: 'Ledger can find a missing penny in a city budget, and a missing person in a phone bill.',
+  marquee: 'Marquee cannot enter a room without an entrance. We stopped fighting it.',
+  ironmonger: "Ironmonger forged doomsday gauntlets once. Now it's park benches. The hugs are too hard.",
+  copperhead: 'Copperhead is polite, coiled, and never blinks first.',
+  hotwire: 'Hotwire can start anything with a paperclip, arguments included.',
+  gravemoss: 'Gravemoss used to grow crimes. Slow, wise, smells like rain.',
+  halogen: "Halogen once blinded a stadium. Now it's lighting for kids' plays.",
+  brasstack: 'Brass Tack has a tool in every pocket and a snack in the rest.',
+  murmur: 'Murmur used to talk guards into opening vaults. Now Murmur talks jumpers down.',
+  rook: "Rook thinks twelve moves ahead and forgets where he parked.",
+  kitefall: 'Kitefall glides in off the rooftops and waves at everyone on the way down.',
+  matron: "Matron ran a villain's day-care. Nobody misbehaves near her.",
+  sundial: 'Sundial can nudge time by a second or two. Always early, always smug about it.',
+  snare: "Snare used to guard a villain's lair. Now it's runaway pets.",
+  foghorn: 'Foghorn is an ex-harbour pirate with a voice that cracks windows. Gentle giant, loud everything.',
+};
+const PRO_CREW_LINE = {
+  selection: 'You picked this crew yourself. Bold. I approve. Corporate will want a written rationale.',
+  random: 'Corporate drew this crew out of a hat. Their words, not mine. I\'d call it fate.',
+  classic: 'This is the original crew. They were here before I took the director\'s chair, and they know where the good coffee is.',
+};
+
+/* ---- Prologue 1 script (confirmed in the t284u plan, 10 beats). Beat = { t: text with {name}, crew?: true } ---- */
+function proBeats1(c) {
+  const torr = String(dispName(c)).trim().toLowerCase() === 'torrance';
+  const mode = c.rosterMode === 'classic' ? 'classic' : (c.rosterMode === 'random' ? 'random' : 'selection');
+  const first5 = rosterForShift(c, 0).slice(0, 5);
+  return [
+    { t: torr
+      ? "Welcome to the Night Desk, {name}! I'm Celeste Arden. On the floor, it's Solstice. I run this branch. Say hi to the chair, it's been lonely. Wait. Your name is actually Torrance? I made that name up this morning. I owe the universe an apology." 
+      : "Welcome to the Night Desk, {name}! I'm Celeste Arden. On the floor, it's Solstice. I run this branch. Say hi to the chair, it's been lonely. I almost called you Torrance. I don't know any Torrance. I think I'm just a Torrance person." },
+    { t: "Here's the job, {name}. The city never sleeps, so neither do we. Calls come in as pins on the map. You read them, pick the right heroes, press DISPATCH. Nobody asks you to fight. You send the people who do." },
+    { t: "Night Desk started as one radio, one booth and a lamp with a bad bulb. After dark the day heroes go home and the night workers are left holding the bag, so somebody had to answer the phone. We did. Years later Corporate arrived with money, branding and a very ambitious reform program." },
+    { t: "That's where your team comes in. Every hero on this floor used to be on the wrong side of the law. Second chances are the whole brand. I helped write the pamphlet. Yes, there's a pamphlet." },
+    { t: PRO_CREW_LINE[mode], crew: first5, spot: first5.slice(0, 2).map(id => ({ id, line: PRO_HERO_LINES[id] || '' })).filter(x => x.line), tail: 'Three more join over the next few nights.' },
+    { t: "Now, the chair you're about to sit in. Before you, the night line had one voice: Victor Crane. He sat in a booth under the Broadcast Tower and talked every night worker in this city through their worst hours. Cab drivers, nurses, bakers. They'd call just to hear him say 'I've got you.'" },
+    { t: "Then the budget meetings started. Regional Supervisor Halvorsen shut the booth, put reformed crews in the field, and wrote Victor a form letter. 'Dear valued employee.' Eleven years of service, and that's how he heard. Corporate wanted it delivered warmly, by someone he trusted. So I carried it down to his booth myself and put it on his console. He read it standing up. He said 'Thank you, Celeste.' I think about that every night." },
+    { t: "He went quiet after that, and then the radios started whispering. If you ever hear a voice say 'good evening, night workers', tell me. And {name}, if he ever asks for me by name, don't pass along a message. He's not angry at the Desk. He's angry at the person who smiled while she handed him that letter." },
+    { t: "Corporate is reviewing us over the next eight shifts. Do well and the lights stay on. You have a good crew, and you have me, and I'll check in before every shift. When the night really goes wrong, I suit up myself. Excellent lighting." },
+    { t: "Come on, {name}, I'll walk you to your desk. Headset's by the keyboard. Mind the mug, it's mine. Sit, breathe, and when the first pin lights up, tap it. Night Desk, Shift One starts now.", last: 'TAKE MY SEAT ▶' },
+  ];
+}
+/* PRO[n]: the prologue before Shift n's briefing. Prologues 2 to 8 arrive in v1.60.0 / v1.61.0 (not live: CONFIG.prologue.live = [1]). */
+const PRO = { 1: { title: 'Welcome', art: 'art/prologue-1.webp', beats: proBeats1 } };
+function proLive(id) { return !!(CONFIG.prologue && Array.isArray(CONFIG.prologue.live) && CONFIG.prologue.live.includes(id) && PRO[id]); }
+function proDue(c) { const id = (c.shiftIdx | 0) + 1; if (!proLive(id)) return 0; return c.pro && c.pro.seen && c.pro.seen[id] ? 0 : id; }
+function proText(c, s) { return esc(String(s).replace(/\{name\}/g, dispName(c))); }
+
+/* ---- gate: called first thing by showBrief(); true = a name screen or prologue took over (it calls showBrief again when done) ---- */
+function proGate() {
+  const c = UI.camp; if (!proOn() || !proStory(c) || (c.shiftIdx | 0) >= CONFIG.campaignShifts) return false;
+  if (!(c.dispatcher && c.dispatcher.name)) { proNameScreen(c, () => showBrief(), { later: (c.shiftIdx | 0) > 0 || (c.grades || []).length > 0 }); return true; }
+  const id = proDue(c); if (id) { proPlay(c, id, {}); return true; }
+  return false;
+}
+
+/* ---- Dispatcher name screen ---- */
+function proSolsticeTok(size) { try { const d = heroDef('solstice'); return heroFaceHTML(d, size, { offHTML: d.emoji }); } catch (e) { return '☀️'; } }
+function proNameScreen(c, done, o) {
+  o = o || {};
+  showScreen(`<div class="pro-name">
+    <div class="logo pro-nl" style="font-size:30px">${o.later ? 'WHO ARE YOU?' : 'NEW DISPATCHER'}</div>
+    <div class="card pro-ncard">
+      <div class="pro-nwho"><span class="pro-tok">${proSolsticeTok(54)}</span><div><b>SOLSTICE</b><small>Celeste Arden · Branch director</small></div></div>
+      <h3 class="pro-nq">What should we call our new Dispatcher?</h3>
+      <p class="txt pro-nsub">${o.later ? "I realised I have been calling you 'hey, you'. From now on Solstice will use your name." : "That's you. I'll use it all season, so pick one you can live with."}</p>
+      <input class="seed pro-in" id="proIn" type="text" maxlength="14" inputmode="text" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" aria-label="Dispatcher name" placeholder="Your name">
+      <div class="pro-err" id="proErr" role="alert"></div>
+      <small class="pro-hint">1 to 14 characters. Letters, numbers, spaces, - ' and . only.</small>
+      <button class="btn pri pro-ok" data-a="ok">THAT'S ME</button>
+    </div>
+    <button class="btn ghost" data-a="title">TITLE</button></div>`, s => {
+    const inp = s.querySelector('#proIn'), err = s.querySelector('#proErr'); inp.value = proCleanName(o.value || UI.settings.lastDispatcherName || '') || '';
+    const go = () => { const prob = proNameProblem(inp.value); if (prob) { err.textContent = prob; inp.classList.add('bad'); try { Sfx.thud(); } catch (e) { } inp.focus(); return; }
+      const nm = proCleanName(inp.value); c.dispatcher = Object.assign(c.dispatcher || {}, { name: nm }); UI.settings.lastDispatcherName = nm; saveSettings(); saveCamp(); try { Sfx.init(); Sfx.chime(); } catch (e) { } done(); };
+    s.querySelector('[data-a=ok]').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }; inp.oninput = () => { err.textContent = ''; inp.classList.remove('bad'); };
+    s.querySelector('[data-a=title]').onclick = showTitle;
+    try { if (!(window.matchMedia && matchMedia('(pointer: coarse)').matches)) inp.focus(); } catch (e) { } });
+}
+
+/* ---- Prologue player: the scene (art + shade + card) is built once, then only the card changes per beat ---- */
+function proPlay(c, id, o) {
+  o = o || {}; const def = PRO[id]; if (!def) { if (o.onDone) o.onDone(); else showBrief(); return; }
+  const beats = def.beats(c), n = beats.length, replay = !!o.replay; c.pro = c.pro || { seen: {}, beat: {} }; c.pro.seen = c.pro.seen || {}; c.pro.beat = c.pro.beat || {};
+  let i = replay ? 0 : Math.min(Math.max(c.pro.beat[id] | 0, 0), n - 1), busy = false;
+  const canSkip = replay || proSkipOK();
+  showScreen(`<div class="pro" data-pro="${id}"><div class="pro-art"><img alt="" decoding="async" src="${def.art}"></div><div class="pro-shade"></div>
+    <div class="pro-top"><span class="pro-pill">PROLOGUE ${id} · ${esc(def.title).toUpperCase()}</span>${canSkip ? `<button class="btn small ghost pro-skip" data-a="skip">${replay ? 'CLOSE' : 'SKIP'}</button>` : ''}</div>
+    <div class="pro-card" role="dialog" aria-label="Solstice"><div class="pro-who"><span class="pro-tok">${proSolsticeTok(46)}</span><div class="pro-wn"><b>SOLSTICE</b><small>Celeste Arden · Branch director</small></div><span class="pro-ct" data-ct></span></div>
+      <div class="pro-body" data-body></div>
+      <div class="pro-btns"><button class="btn small ghost pro-back" data-a="back" aria-label="Previous line">◀</button><button class="btn pri pro-next" data-a="next">NEXT ▶</button></div></div></div>`, s => {
+    s.classList.add('pro-on'); const root = s.querySelector('.pro'), body = s.querySelector('[data-body]'), ct = s.querySelector('[data-ct]'), nx = s.querySelector('[data-a=next]'), bk = s.querySelector('[data-a=back]');
+    const img = root.querySelector('.pro-art img'); img.onerror = () => { img.style.display = 'none'; root.classList.add('pro-noart'); };
+    const paint = () => { const b = beats[i];
+      let html = `<p class="pro-line">${proText(c, b.t)}</p>`;
+      if (b.crew) html += `<div class="pro-crew">${b.crew.map(h => { const hh = c.heroes[h]; return hh ? `<div class="pro-cm">${heroFaceHTML(hh, 40, { cls: 'e', offHTML: hh.emoji })}<small>${esc(hh.codename)}</small></div>` : ''; }).join('')}</div>`;
+      if (b.spot && b.spot.length) html += b.spot.map(x => `<p class="pro-spot">${c.heroes[x.id] ? heroFaceHTML(c.heroes[x.id], 22, { cls: 'e', offHTML: c.heroes[x.id].emoji }) : ''}<span>${proText(c, x.line)}</span></p>`).join('');
+      if (b.tail) html += `<p class="pro-line">${proText(c, b.tail)}</p>`;
+      body.innerHTML = html; body.scrollTop = 0; ct.textContent = (i + 1) + '/' + n; nx.textContent = i === n - 1 ? (b.last || 'DONE ▶') : 'NEXT ▶'; bk.style.visibility = i === 0 ? 'hidden' : 'visible';
+      root.dataset.beat = String(i + 1); const card = root.querySelector('.pro-card'); card.classList.remove('pro-pop'); void card.offsetWidth; card.classList.add('pro-pop');
+      if (!replay) { c.pro.beat[id] = i; saveCamp(); } };
+    const finish = () => { if (busy) return; busy = true; if (!replay) { c.pro.seen[id] = true; delete c.pro.beat[id]; saveCamp(); }
+      const go = () => { s.classList.remove('pro-on'); if (o.onDone) o.onDone(); else showBrief(); };
+      if (proReduced()) go(); else { root.classList.add('pro-out'); setTimeout(go, 520); } };
+    nx.onclick = () => { try { Sfx.init(); Sfx.click(); } catch (e) { } if (i >= n - 1) finish(); else { i++; paint(); } };
+    bk.onclick = () => { try { Sfx.click(); } catch (e) { } if (i > 0) { i--; paint(); } };
+    const sk = s.querySelector('[data-a=skip]'); if (sk) sk.onclick = () => { try { Sfx.click(); } catch (e) { } finish(); };
+    paint(); });
+}
+
+/* ---- rename (Settings > Story, pause menu) ---- */
+function proPatchStored(name) { /* write the name into the saved campaign (title screen, nothing in play) */
+  try { const raw = Store.get(SAVE_KEY); if (!raw) return false; const sv = JSON.parse(raw); if (!proStory(sv)) return false; sv.dispatcher = Object.assign(sv.dispatcher || {}, { name }); Store.set(SAVE_KEY, JSON.stringify(sv));
+    if (UI.camp && UI.camp.seed === sv.seed && proStory(UI.camp)) UI.camp.dispatcher = Object.assign(UI.camp.dispatcher || {}, { name }); return true; } catch (e) { return false; } }
+function proRename(name) {
+  const nm = proCleanName(name); if (!nm) return false; UI.settings.lastDispatcherName = nm; saveSettings();
+  if (UI.S && UI.camp && proStory(UI.camp)) { UI.camp.dispatcher = Object.assign(UI.camp.dispatcher || {}, { name: nm });
+    if (UI.snapshot) { try { const sn = JSON.parse(UI.snapshot); sn.dispatcher = Object.assign(sn.dispatcher || {}, { name: nm }); UI.snapshot = JSON.stringify(sn); } catch (e) { } } saveCamp(); return true; }
+  return proPatchStored(nm); }
+function proSavedStory() { /* the saved Story campaign (or the one in play), read-only */
+  if (UI.S && UI.camp && proStory(UI.camp)) return UI.camp;
+  try { const raw = Store.get(SAVE_KEY); if (!raw) return null; const sv = JSON.parse(raw); return proStory(sv) ? sv : null; } catch (e) { return null; } }
+function proRenameModal(fromPause) {
+  const c = proSavedStory(); if (!c) return;
+  openModal('rename', m => { const P = sheetParts(m, '<h2>🧑‍💼 Dispatcher name</h2>', `<p class="txt">What Solstice calls you. It changes everywhere right away.</p><input class="seed pro-in" id="proRn" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Dispatcher name"><div class="pro-err" id="proRnErr" role="alert"></div><small class="pro-hint">1 to 14 characters. Letters, numbers, spaces, - ' and . only.</small>`, '<button class="btn ghost" data-a="no">CANCEL</button><button class="btn pri" data-a="ok">SAVE</button>');
+    const inp = P.B.querySelector('#proRn'), err = P.B.querySelector('#proRnErr'); inp.value = dispName(c) === 'Dispatcher' && !(c.dispatcher && c.dispatcher.name) ? '' : dispName(c);
+    const back = () => { closeModal(); if (fromPause && UI.S) openPause(); };
+    const go = () => { const prob = proNameProblem(inp.value); if (prob) { err.textContent = prob; inp.classList.add('bad'); return; } proRename(inp.value); try { Sfx.chime(); } catch (e) { } back(); };
+    P.F.querySelector('[data-a=ok]').onclick = go; P.F.querySelector('[data-a=no]').onclick = back; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }; inp.oninput = () => { err.textContent = ''; inp.classList.remove('bad'); }; });
+}
+function proPauseRowHTML() { const c = proOn() && UI.camp && proStory(UI.camp) ? UI.camp : null; return c && c.dispatcher && c.dispatcher.name ? `<div class="row" style="margin-top:8px"><button class="btn" data-a="dname">🧑‍💼 DISPATCHER: ${esc(c.dispatcher.name)}</button></div>` : ''; }
+function proPauseBind(B) { const b = B.querySelector('[data-a=dname]'); if (b) b.onclick = () => proRenameModal(true); }
+
+/* ---- Settings > Story: rename + Story log (replay prologues already seen in the saved campaign) ---- */
+function proSettingsHTML() { const c = proOn() ? proSavedStory() : null; if (!c || !(c.dispatcher && c.dispatcher.name)) return '';
+  const seen = Object.keys((c.pro && c.pro.seen) || {}).filter(k => c.pro.seen[k] && PRO[k]);
+  return `<div class="card set-sec" data-sec="story"><h3>📘 Story</h3>${settingsPick('🧑‍💼 Dispatcher name', 'dname', c.dispatcher.name, 'Rename the Dispatcher, now ' + c.dispatcher.name)}${seen.length ? settingsPick('📖 Story log', 'storylog', seen.length + ' seen', 'Replay prologues you have seen') : ''}</div>`; }
+function proSettingsBind(s, sub) { const a = s.querySelector('[data-a=dname]'), b = s.querySelector('[data-a=storylog]'); if (a) a.onclick = () => sub(() => proRenameModal(false)); if (b) b.onclick = () => sub(() => proLogModal()); }
+function proLogModal() {
+  const c = proSavedStory(); if (!c) return; const ids = Object.keys((c.pro && c.pro.seen) || {}).filter(k => c.pro.seen[k] && PRO[k]).map(Number).sort((a, b) => a - b);
+  openModal('storylog', m => { const P = sheetParts(m, '<h2>📖 Story log</h2>', `<p class="txt">Prologues you have already seen in this campaign. Nothing past your current shift is listed.</p>${ids.map(id => `<div class="pro-logrow"><span><b>Prologue ${id}</b> · ${esc(PRO[id].title)}</span><button class="btn small" data-id="${id}">REPLAY</button></div>`).join('') || '<p class="txt"><small>Nothing yet.</small></p>'}`, '<button class="btn pri" data-a="done">DONE</button>');
+    P.F.querySelector('[data-a=done]').onclick = () => closeModal();
+    P.B.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { const id = +b.dataset.id; m.onClose = null; closeModal(); proPlay(c, id, { replay: true, onDone: () => showSettings() }); }); });
+}
+
+/* ---- skip unlock: counted once per Story campaign when it reaches its ending (win or loss) ---- */
+function proCountEnd(camp) { if (!proStory(camp) || camp.endCounted) return; camp.endCounted = true; UI.settings.storyEnds = (UI.settings.storyEnds | 0) + 1; saveSettings(); }
 
 </script></body></html>
