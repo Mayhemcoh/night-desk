@@ -1477,7 +1477,225 @@ html[data-look="comic"] .hints li{color:#111!important}
 /* v1.36.0: instant-fail notices stay red in every Look */
 html[data-look] .note.if-notice{background:#ffd6d9!important;border:2px solid #d0102a!important;border-left-width:6px!important;color:#5a0010!important}
 html[data-look] .note.instafail-note.if-notice{background:#d0102a!important;color:#fff!important}
-</style></head><body>
+
+/* v1.58.0 title screen art (CONFIG.titleArt). Scoped to #ta-scene and .scr.title151.ta-on so turning it off restores the v1.57.0 title. */
+#ta-scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
+:where(#ta-scene) *{position:absolute}
+:is(.ta-file) *{position:relative}
+.scr.title151.ta-on{position:relative;z-index:1;min-height:calc(100% - 4px);gap:8px}
+.scr.title151.ta-on>.tag:not(.ver){margin:0 0 auto;font-weight:700;text-shadow:0 2px 6px #000,0 0 2px #000}
+.scr.title151.ta-on>.btn[data-a=camp]{margin-top:auto}
+.scr.title151.ta-on .logo{margin-top:6px;font-size:clamp(44px,13vw,76px)}
+.scr.title151.ta-on .verrow{justify-content:center}
+.ta-scrim{left:0;right:0;bottom:0;height:46%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.72) 38%,rgba(0,0,0,.86))}
+.ta-topscrim{left:0;right:0;top:0;height:26%;background:linear-gradient(180deg,rgba(0,0,0,.65),transparent)}
+@keyframes ta-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.012)}}
+.ta-current{background:#05070f}
+.ta-current .ta-map{left:-30%;top:34%;width:160%;height:62%;background:url(map/nightcity.webp) center/cover;transform:perspective(600px) rotateX(48deg);transform-origin:50% 0;opacity:.9;-webkit-mask:linear-gradient(180deg,transparent,#000 22%);mask:linear-gradient(180deg,transparent,#000 22%)}
+.ta-current .ta-city{left:0;right:0;bottom:62%;height:20%;opacity:.9}
+.ta-current .ta-city svg{width:100%;height:100%}
+.ta-current .ta-mappan{inset:0;animation:ta-pan 40s ease-in-out infinite alternate}
+@keyframes ta-pan{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+.ta-current .ta-sky{inset:0 0 50% 0;background:radial-gradient(120% 70% at 50% 100%,#2a1a5e 0%,#0d1030 45%,#05070f 80%)}
+.ta-current .ta-beam{bottom:52%;width:60px;height:70vh;left:50%;background:linear-gradient(0deg,rgba(125,211,252,.35),transparent);transform-origin:50% 100%;filter:blur(6px);animation:ta-sweep 9s ease-in-out infinite alternate}
+.ta-current .ta-beam.b2{left:22%;animation-duration:12s;animation-delay:-4s;background:linear-gradient(0deg,rgba(255,79,216,.28),transparent)}
+@keyframes ta-sweep{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+.ta-pin{width:14px;height:14px;margin:-7px;border-radius:50%;background:#ff4fd8;box-shadow:0 0 10px #ff4fd8}
+.ta-pin::after{content:"";position:absolute;inset:-2px;border:2px solid #ff4fd8;border-radius:50%;animation:ta-ping 2.4s ease-out infinite}
+.ta-pin.c{background:#22d3ee;box-shadow:0 0 10px #22d3ee}
+.ta-pin.c::after{border-color:#22d3ee;animation-delay:-1.2s}
+.ta-pin.y{background:#ffd23f;box-shadow:0 0 10px #ffd23f}
+.ta-pin.y::after{border-color:#ffd23f;animation-delay:-.6s}
+@keyframes ta-ping{from{transform:scale(1);opacity:1}to{transform:scale(3.4);opacity:0}}
+@keyframes ta-spin{to{transform:rotate(360deg)}}
+.ta-rain{inset:-20% 0 0 0;background:repeating-linear-gradient(103deg,transparent 0 22px,rgba(160,200,255,.18) 22px 23px,transparent 23px 57px),repeating-linear-gradient(100deg,transparent 0 41px,rgba(255,120,230,.12) 41px 42px,transparent 42px 90px);animation:ta-rain .7s linear infinite;will-change:transform}
+.ta-rain.r2{animation-duration:1.1s;opacity:.6;background-size:auto;filter:blur(.5px)}
+@keyframes ta-rain{from{transform:translate3d(0,-60px,0)}to{transform:translate3d(-12px,0,0)}}
+.ta-crt{background:#0a0700}
+.ta-crt .ta-radar{left:50%;top:36%;width:min(82vw,420px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;border:2px solid rgba(255,176,0,.6);box-shadow:0 0 24px rgba(255,176,0,.25),inset 0 0 40px rgba(0,0,0,.9)}
+.ta-crt .ta-radar .m{inset:0;background:url(map/blueprint.webp) center/cover;filter:grayscale(1) sepia(1) saturate(4) hue-rotate(-12deg) brightness(.7) contrast(1.3)}
+.ta-crt .ta-radar .rings{inset:0;background:repeating-radial-gradient(circle,transparent 0 18%,rgba(255,176,0,.35) 18% calc(18% + 1px)),linear-gradient(90deg,transparent 50%,rgba(255,176,0,.3) 50% calc(50% + 1px),transparent 0),linear-gradient(0deg,transparent 50%,rgba(255,176,0,.3) 50% calc(50% + 1px),transparent 0)}
+.ta-crt .ta-radar .sw{inset:0;background:conic-gradient(from 0deg,rgba(255,176,0,.55),rgba(255,176,0,0) 70deg,transparent);border-radius:50%;animation:ta-spin 4s linear infinite}
+.ta-crt .ta-radar .ta-pin{background:#ffb000;box-shadow:0 0 8px #ffb000}
+.ta-crt .ta-pin::after{border-color:#ffb000}
+.ta-crt .ta-log{left:50%;width:min(340px,88vw);transform:translateX(-50%);top:calc(36% + min(41vw,210px) + 12px);font:14px/1.4 "VT323","ND VT323",ui-monospace,Menlo,monospace;color:#ffb000;text-shadow:0 0 6px rgba(255,176,0,.7)}
+.ta-crt .ta-log div{position:relative;white-space:nowrap;overflow:hidden;width:0;animation:ta-type 1.2s steps(30) forwards}
+.ta-crt .ta-log div:nth-child(2){animation-delay:1.2s}
+.ta-crt .ta-log div:nth-child(3){animation-delay:2.4s}
+.ta-crt .ta-log div:nth-child(4){animation-delay:3.6s}
+@keyframes ta-type{to{width:100%}}
+.ta-crt .ta-file{left:50%;top:36%;transform:translate(-50%,-50%);width:150px;padding:8px;border:2px solid #ffb000;background:rgba(10,7,0,.82);box-shadow:0 0 16px rgba(255,176,0,.35);font:13px/1.2 "VT323",ui-monospace,monospace;color:#ffb000;text-align:center}
+.ta-crt .ta-file *{position:relative}
+.ta-crt .ta-file .tok{display:block;margin:2px auto 6px;width:96px;height:96px;background-image:url(art/atlas-128.webp);background-size:800% 400%;filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-10deg) contrast(1.4);border-radius:4px;image-rendering:pixelated}
+.ta-crt .ta-file b{display:block;font-size:18px;letter-spacing:2px}
+.ta-crt .ta-scan{inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px)}
+.ta-crt .ta-roll{left:0;right:0;height:18%;background:linear-gradient(180deg,transparent,rgba(255,176,0,.07),transparent);animation:ta-roll 6s linear infinite}
+@keyframes ta-roll{from{transform:translateY(-20vh)}to{transform:translateY(120vh)}}
+.ta-crt .ta-vig{inset:0;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.85))}
+@media (prefers-reduced-motion:reduce){#ta-scene,#ta-scene *,#ta-scene *::after{animation:none!important}#ta-scene .ta-log div{width:100%}}
+html.reduce-fx #ta-scene,html.reduce-fx #ta-scene *,html.reduce-fx #ta-scene *::after{animation:none!important}
+html.reduce-fx #ta-scene .ta-log div{width:100%}
+html.reduce-fx #ta-scene .ta-rain{display:none}
+#ta-scene.paused,#ta-scene.paused *,#ta-scene.paused *::after{animation-play-state:paused!important}
+.ta-comic2{background:#fef3c7}
+.ta-comic2 .ta-dots{inset:0;background:radial-gradient(rgba(220,38,38,.25) 1.6px,transparent 1.8px) 0 0/10px 10px}
+.ta-comic2 .ta-scrim{background:linear-gradient(180deg,transparent,rgba(17,17,17,.25))}
+.ta-bill{background:#07051a}
+.ta-bill .ta-city{left:0;right:0;bottom:30%;height:22%}
+.ta-bill .ta-city svg{width:100%;height:100%}
+.ta-bill .ta-roof{left:0;right:0;bottom:29%;height:3%;background:#05030f;border-top:1px solid #ff4fd8;box-shadow:0 -2px 10px rgba(255,79,216,.5)}
+.ta-bill .ta-sil{bottom:31.5%;height:21%;filter:brightness(0) drop-shadow(1px 0 0 #22d3ee) drop-shadow(-1px 0 0 #ff4fd8);animation:ta-breathe 4.2s ease-in-out infinite;transform-origin:50% 100%}
+.ta-bill .ta-sil.l{left:8%}
+.ta-bill .ta-sil.r{right:8%;animation-delay:-2s}
+#ta-scene.ta-comic2~.scr .tag:not(.ver){color:#111;text-shadow:0 0 0 transparent,0 0 6px #fef3c7}
+:is(.ad,.ta-status,.ta-node,.ta-strap) *{position:relative}
+.ta-hw{aspect-ratio:.66/1;height:100%}
+.ta-hw .tok{left:50%;top:22%;width:44%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background-image:url(art/atlas-128.webp);background-size:800% 400%;box-shadow:0 0 0 3px rgba(255,255,255,.25);transition:opacity .4s}
+.ta-hw img{left:0;right:0;bottom:0;margin:0 auto;height:100%;max-width:none;opacity:0;transition:opacity .5s}
+.ta-hw.ok img{opacity:1}
+.ta-hw.ok .tok{opacity:0}
+.ta-current .ta-city{left:0;right:0;overflow:hidden}
+.ta-current .ta-city.far{bottom:60%;height:24%;opacity:.75}
+.ta-current .ta-city.near{bottom:60%;height:15%}
+.ta-strip{left:0;top:0;height:100%;width:200%;display:flex;animation:ta-scrollR 120s linear infinite;will-change:transform}
+.ta-strip svg{position:relative;width:50%;height:100%;flex:none}
+.ta-current .ta-city.near .ta-strip{animation-duration:70s}
+@keyframes ta-scrollR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.ta-crew{left:50%;bottom:30%;transform:translateX(-50%);height:min(42vh,370px);width:max-content;display:flex;align-items:flex-end;justify-content:center}
+.ta-crew .ta-hw{position:relative;height:84%;margin:0 -22px;animation:ta-breathe 4.2s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 12px rgba(34,211,238,.5))}
+.ta-crew .ta-hw:nth-child(2n){animation-delay:-1.4s;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 12px rgba(255,79,216,.5))}
+.ta-crew .h0{order:3;height:100%;z-index:3}
+.ta-crew .h1{order:2;z-index:2}
+.ta-crew .h2{order:4;z-index:2}
+.ta-crew .h3{order:1;height:74%}
+.ta-crew .h4{order:5;height:74%}
+.ta-crew .h5{order:0;height:66%}
+.ta-crew .h6{order:6;height:66%}
+.ta-crew .h3,.ta-crew .h4,.ta-crew .h5,.ta-crew .h6{display:none}
+@media (max-width:359px){.ta-crew .h2{display:none}}
+@media (min-width:600px){.ta-crew .h3,.ta-crew .h4{display:block}}
+@media (min-width:900px){.ta-crew .h5,.ta-crew .h6{display:block}.ta-crew{height:min(48vh,420px)}}
+.ta-pgrid{left:4%;right:4%;top:15.5%;bottom:36%;display:grid;grid-template-columns:1fr;grid-auto-rows:1fr;gap:14px}
+.ta-pn2{position:relative;border:4px solid #111;box-shadow:6px 6px 0 #111;overflow:hidden;background:var(--bg);transform:rotate(-1.5deg)}
+.ta-pn2.r{transform:rotate(1.5deg)}
+.ta-pn2::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(0,0,0,.2) 1.5px,transparent 1.7px) 0 0/8px 8px;pointer-events:none}
+.ta-pn2 .ta-hw{position:absolute;height:260%;top:-8%;right:2%;filter:drop-shadow(3px 0 0 #111) drop-shadow(-3px 0 0 #111)}
+.ta-pn2.r .ta-hw{right:auto;left:2%}
+.ta-pn2 .ta-hw .tok{top:12%;width:40%}
+.ta-pn2 i{z-index:2;font:900 15px/1.1 "Bangers","ND Bangers",Impact,sans-serif;letter-spacing:1px;background:#fff;color:#111;border:3px solid #111;padding:4px 8px;font-style:normal;max-width:52%;left:8px;top:10px}
+.ta-pn2.r i{left:auto;right:8px;top:auto;bottom:10px;text-align:right}
+.ta-pn2.out{animation:ta-pout .35s ease-in forwards}
+.ta-pn2.in{animation:ta-pin .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes ta-pout{to{clip-path:inset(0 0 0 100%);filter:brightness(2)}}
+@keyframes ta-pin{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.ta-strap{left:6%;right:6%;bottom:31%;height:4%;display:flex;align-items:center;justify-content:center;background:#111;transform:rotate(-1deg);box-shadow:4px 4px 0 rgba(0,0,0,.3)}
+.ta-strap i{font:900 15px/1 "Bangers","ND Bangers",Impact,sans-serif;letter-spacing:1px;color:#facc15;font-style:normal}
+.ta-pn2:nth-child(n+4){display:none}
+@media (max-height:719px){.ta-pn2:nth-child(3){display:none}}
+@media (min-width:600px){.ta-pgrid{grid-template-columns:1fr 1fr}.ta-pn2:nth-child(3),.ta-pn2:nth-child(4){display:block}.ta-pn2 .ta-hw{height:200%}}
+@media (min-width:900px){.ta-pgrid{grid-template-columns:1fr 1fr 1fr;left:max(4%,calc(50% - 560px));right:max(4%,calc(50% - 560px))}.ta-pn2:nth-child(n){display:block}}
+.ta-board2{left:6%;right:6%;top:16.5%;height:43%;border:3px solid #22d3ee;border-radius:10px;box-shadow:0 0 18px #22d3ee,inset 0 0 30px rgba(34,211,238,.3);background:#0c0620;overflow:hidden}
+.ta-board2 .ads{inset:0}
+.ad{inset:0;padding:14px 14px 28px;opacity:0;font:800 12px/1.3 ui-monospace,Menlo,monospace;color:#fff}
+.ad.on{opacity:1}
+.ad small{display:block;font-size:11px;letter-spacing:3px;color:#22d3ee;text-shadow:0 0 8px #22d3ee}
+.ad h4{margin:8px 0 6px;font:900 26px/1.05 ui-monospace,Menlo,monospace;letter-spacing:1px;color:#fff;text-shadow:0 0 10px #ff4fd8,0 0 2px #fff;max-width:62%}
+.ad h4 em{font-style:normal;color:#ffd23f;font-size:18px}
+.ad p{margin:0;color:#e9d5ff;font-weight:600;max-width:58%}
+.ad b{display:inline-block;margin-top:10px;padding:5px 9px;border:2px solid #ffd23f;color:#ffd23f;border-radius:6px;text-shadow:0 0 6px #ffd23f;box-shadow:0 0 10px rgba(255,210,63,.5)}
+.ad .adh{position:absolute;right:-4%;bottom:-6%;height:96%;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px #ff4fd8)}
+.ad1{background:radial-gradient(80% 80% at 85% 70%,#5a1248,#16061c 62%);padding:16px 14px}
+.ad1 small{position:relative;z-index:2;max-width:58%;color:#ff8ac8;text-shadow:0 0 8px #ff4fd8}
+.ad1 h4{font:900 34px/.9 ui-monospace,Menlo,monospace;letter-spacing:0;color:#fff;text-shadow:0 0 16px #ff4fd8,0 0 2px #fff;max-width:58%}
+.ad1 p{color:#ffd6ee;max-width:52%}
+.ad1 b{border-color:#ff4fd8;color:#fff;background:rgba(255,79,216,.2);text-shadow:0 0 6px #ff4fd8;box-shadow:0 0 12px rgba(255,79,216,.45)}
+.ad1 .adh{right:-6%;bottom:-8%;height:108%;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 16px #ff4fd8)}
+.ad2{background:#02040c;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 12px 18px}
+.ad2::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(34,211,238,.05) 3px 4px);pointer-events:none}
+.ad2 small{color:#22d3ee;text-shadow:0 0 8px #22d3ee;letter-spacing:4px}
+.ad2 h4{margin:6px 0 2px;max-width:100%;font:800 28px/1 ui-monospace,Menlo,monospace;letter-spacing:4px;color:#fff;text-shadow:0 0 12px #22d3ee}
+.ad2 p{max-width:100%;color:#9aedff;font-size:14px;letter-spacing:1px}
+.ad2 b{margin-top:8px;border-color:#22d3ee;color:#22d3ee;text-shadow:0 0 6px #22d3ee;box-shadow:0 0 10px rgba(34,211,238,.45)}
+.ad2 .phone{position:relative;width:86px;height:86px;margin:4px auto 0}
+.ad2 .phone svg{position:absolute;left:50%;top:50%;width:36px;height:64px;margin:-32px -18px;filter:drop-shadow(0 0 8px #22d3ee)}
+.ad2 .ring{left:50%;top:50%;width:86px;height:86px;margin:-43px;border:2px solid #22d3ee;border-radius:50%;opacity:0;animation:ta-pring 1.8s ease-out infinite}
+.ad2 .r2{animation-delay:.6s}
+@keyframes ta-pring{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+.ad3{background:linear-gradient(180deg,#0a1228,#1a2744 70%);padding:0}
+.ad3 .adh{left:0;right:0;top:8px;bottom:90px;height:auto;width:auto;margin:0;aspect-ratio:auto;transform:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6)) drop-shadow(0 0 14px rgba(90,209,255,.45))}
+.ad3 .adh img{left:50%;right:auto;top:50%;bottom:auto;height:auto;width:auto;max-width:96%;max-height:100%;object-fit:contain;object-position:center center;transform:translate(-50%,-50%);margin:0}
+.ad3 .adh .tok{left:50%;top:28%;width:42%;transform:translateX(-50%)}
+.ad3 .bar{position:absolute;left:0;right:0;bottom:16px;z-index:2;height:80px;width:100%;padding:8px 12px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:linear-gradient(180deg,transparent,rgba(8,14,32,.96) 36%);text-align:center}
+.ad3 .bar *{position:static;inset:auto;display:block;width:100%;max-width:100%;text-align:center;margin-left:auto;margin-right:auto}
+.ad3 .bar small{letter-spacing:4px;color:#9aedff;text-shadow:0 0 8px rgba(90,209,255,.7);background:none;padding:0}
+.ad3 .bar h4{margin:2px 0 0;font:700 20px/1.1 "ND Inter",system-ui,sans-serif;letter-spacing:2px;color:#fff;text-shadow:0 0 8px rgba(90,209,255,.6)}
+.ad3 .bar p{margin:4px 0 0;color:#c3ccef;font:600 12px/1.3 "ND Inter",system-ui,sans-serif}
+.ad4{background:#050814;padding:0}
+.ad4 .cmap{inset:0;background:center/100% 100% no-repeat;filter:saturate(1.15) contrast(1.08)}
+.ad4 .cmap::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(61,255,168,.04) 3px 4px);pointer-events:none}
+.ad4 .routes{inset:0;width:100%;height:100%;stroke:#3dffa8;stroke-width:.7;stroke-dasharray:2 1.6;fill:none;opacity:.85;filter:drop-shadow(0 0 2px #3dffa8)}
+.ad4 .pin{width:9px;height:9px;margin:-4px 0 0 -4px;border-radius:50%;background:#3dffa8;box-shadow:0 0 8px #3dffa8,0 0 0 2px rgba(5,8,20,.7);animation:ta-pinpulse 1.8s ease-out infinite;z-index:2}
+.ad4 .pin.p2{animation-delay:.6s;background:#fff;box-shadow:0 0 8px #3dffa8,0 0 0 2px rgba(5,8,20,.7)}
+@keyframes ta-pinpulse{0%,100%{box-shadow:0 0 8px #3dffa8,0 0 0 2px rgba(5,8,20,.7)}50%{box-shadow:0 0 10px #3dffa8,0 0 0 7px rgba(61,255,168,0)}}
+.ad4 .bar{position:absolute;left:0;right:0;bottom:16px;z-index:2;height:78px;padding:10px 12px 8px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(180deg,transparent,rgba(5,8,20,.94) 38%);text-align:left}
+.ad4 .bar *{position:static;inset:auto;display:block;width:auto;max-width:100%}
+.ad4 .bar small{color:#3dffa8;text-shadow:0 0 8px #3dffa8;letter-spacing:3px}
+.ad4 .bar h4{margin:2px 0 0;max-width:100%;font:800 22px/1 "ND Inter",system-ui,sans-serif;letter-spacing:1px;color:#fff;text-shadow:0 0 10px rgba(61,255,168,.55)}
+.ad4 .bar p{margin:3px 0 0;max-width:100%;color:#c8ffe6;font:600 12px/1.3 "ND Inter",system-ui,sans-serif}
+.ad5{background:#050814;padding:0}
+.ad5 .sky{inset:0}
+.ad5 .sky img{inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%}
+.ad5 .sky::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,20,.2) 0 36%,transparent 52%,rgba(5,8,20,.88) 86%);pointer-events:none}
+.ad5 .badge{position:absolute;left:50%;top:8px;width:38%;height:auto;max-height:calc(100% - 112px);aspect-ratio:1;transform:translateX(-50%);filter:drop-shadow(0 0 10px rgba(61,255,168,.55)) drop-shadow(0 8px 16px rgba(0,0,0,.55));z-index:2;overflow:visible}
+.ad5 .badge *{position:static;inset:auto;transform:none}
+@media (min-width:700px){.ad5 .badge{width:auto;height:calc(100% - 112px);max-height:calc(100% - 112px);top:8px}}
+.ad5 .bar{position:absolute;left:0;right:0;bottom:16px;z-index:2;height:78px;padding:10px 12px 8px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;background:linear-gradient(180deg,transparent,rgba(5,8,20,.92) 40%)}
+.ad5 .bar *{position:static;inset:auto;display:block;width:auto;max-width:100%}
+.ad5 .bar small{color:#3dffa8;text-shadow:0 0 8px #3dffa8;letter-spacing:3px}
+.ad5 .bar h4{margin:2px 0 0;max-width:100%;font:800 22px/1 "ND Inter",system-ui,sans-serif;letter-spacing:2px;color:#fff;text-shadow:0 0 12px rgba(61,255,168,.55)}
+.ad5 .bar p{margin:3px 0 0;max-width:100%;color:#c8ffe6;font:600 12px/1.3 "ND Inter",system-ui,sans-serif}
+.ta-board2 .px{inset:0;opacity:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 2px,transparent 2px 4px),repeating-linear-gradient(0deg,rgba(0,0,0,.5) 0 2px,transparent 2px 4px)}
+.ta-board2 .wipe{left:0;right:0;top:-20%;height:20%;opacity:0;background:linear-gradient(180deg,transparent,rgba(34,211,238,.9) 45%,#fff 50%,rgba(255,79,216,.9) 55%,transparent)}
+.ta-board2.sw .wipe{animation:ta-wipe .6s linear}
+.ta-board2.sw .px{animation:ta-px .6s steps(6)}
+@keyframes ta-wipe{0%{opacity:1;transform:translateY(0)}100%{opacity:1;transform:translateY(600%)}}
+@keyframes ta-px{0%,100%{opacity:0}20%,60%{opacity:1}40%,80%{opacity:.3}}
+.ta-board2 .dots{left:0;right:0;bottom:7px;z-index:3;text-align:center}
+.ta-board2 .dots i{position:relative;display:inline-block;width:6px;height:6px;margin:0 3px;border-radius:50%;background:rgba(255,255,255,.3)}
+.ta-board2 .dots i.on{background:#22d3ee;box-shadow:0 0 6px #22d3ee}
+.ta-bill .ta-sil{bottom:31.5%;height:12%;width:auto;aspect-ratio:.66/1;filter:brightness(0) drop-shadow(1px 0 0 #22d3ee) drop-shadow(-1px 0 0 #ff4fd8)}
+.ta-bill .ta-sil .tok{display:none}
+.ta-route{background:radial-gradient(120% 80% at 50% 40%,#141b33,#0b1020 70%)}
+.ta-route .ta-grid{inset:0;background:linear-gradient(rgba(148,160,198,.07) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(148,160,198,.07) 1px,transparent 1px) 0 0/28px 28px}
+.ta-route .ta-lines,.ta-route .ta-nodes{left:6%;right:6%;top:17%;height:44%}
+.ta-route .ta-lines{width:88%;height:44%}
+.ta-route .ta-lines line{stroke:rgba(90,209,255,.35);stroke-width:.4;stroke-dasharray:1.5 1.5;vector-effect:non-scaling-stroke}
+.ta-node{width:70px;margin-left:-35px;text-align:center;font:600 11px/1.3 "ND Inter",system-ui,sans-serif;color:#c3ccef;transition:transform .4s}
+.ta-node .tok{position:relative;display:block;margin:0 auto 4px;width:52px;height:52px;border-radius:50%;background-image:url(art/atlas-128.webp);background-size:800% 400%;box-shadow:0 0 0 2px #0b1020,0 0 0 3px var(--hc),0 6px 14px rgba(0,0,0,.5)}
+.ta-node.hot{transform:scale(1.18)}
+.ta-node.hot .tok{box-shadow:0 0 0 2px #0b1020,0 0 0 3px var(--hc),0 0 22px var(--hc)}
+.ta-node.hot span{color:#fff}
+.ta-call{left:0;top:0;width:12px;height:12px;margin:-6px;border-radius:50%;background:#ff5c93;box-shadow:0 0 14px #ff5c93}
+.ta-call::after{content:"";position:absolute;inset:-3px;border:2px solid #ff5c93;border-radius:50%;animation:ta-ping 1.4s ease-out infinite}
+.ta-status{left:50%;top:63%;transform:translateX(-50%);white-space:nowrap;padding:7px 14px;border-radius:99px;background:rgba(29,37,64,.7);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(6px);font:500 12px/1 "ND Inter",system-ui,sans-serif;color:#c3ccef}
+.ta-status b{color:#ff5c93;font-weight:700;letter-spacing:1px}
+.ta-status span{color:#3ddc84}
+.ta-node:nth-child(n+7),.ta-lines line:nth-child(n+6){display:none}
+@media (min-width:600px){.ta-node:nth-child(7),.ta-node:nth-child(8),.ta-lines line:nth-child(6),.ta-lines line:nth-child(7){display:block}}
+@media (min-width:900px){.ta-node:nth-child(9),.ta-lines line:nth-child(8){display:block}.ta-route .ta-lines,.ta-route .ta-nodes{left:max(6%,calc(50% - 520px));right:max(6%,calc(50% - 520px));width:auto}}
+@media (prefers-reduced-motion:reduce){#ta-scene .ta-strip{animation:none!important}}
+.ta-crew{height:min(34vh,300px)}
+.ta-crew .ta-hw{aspect-ratio:.46/1;margin:0}
+@media (min-width:600px){.ta-crew{height:min(40vh,360px)}}
+@media (min-width:900px){.ta-crew{height:min(48vh,420px)}}
+#ta-scene.ta-comic2~.scr .ver{color:#111;border-color:#111;background:#fef3c7}
+.ta-route .ta-lines line{stroke-width:1.5}
+.ta-route .ta-map{inset:0;background:url(map/blueprint.webp) center/cover;opacity:.18;filter:grayscale(1) brightness(1.4)}
+.ta-crew{height:min(38vh,330px)}
+.ta-crew .ta-hw{aspect-ratio:.42/1}
+@media (min-width:600px){.ta-crew{height:min(42vh,380px)}}
+@media (min-width:900px){.ta-crew{height:min(50vh,430px)}}
+.ta-route .ta-map{opacity:.08}</style></head><body>
 <div id="app">
   <div id="game" class="hidden">
     <header id="top">
@@ -1517,7 +1735,7 @@ html[data-look] .note.instafail-note.if-notice{background:#d0102a!important;colo
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.57.0';window.ND_STANDALONE=true;
+<script>window.ND_VERSION='nd-v1.58.0';window.ND_STANDALONE=true;
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -1614,6 +1832,7 @@ const CONFIG = {
   v150: { settings: true }, // v1.50.0 (Craig t227u/t228u): slim title with one SETTINGS button (full-screen Settings, 5 sections), Seed box on the New Campaign screen. Off = v1.49.0 title.
   v151: { modes: true }, // v1.51.0 (Craig t229u/t230u): Campaign Mode + Infinite Dispatch Mode screens; Infinite Shift renamed to Infinite Dispatch. Off = v1.50.0 title and wording.
   v154: { powers: true, briefingTools: true, heroSwitch: true }, // v1.54.0 (Craig t245u): one active per path, briefing Powers + Desk Tools panels, hero-info roster switch. Off = v1.51.0 gameplay.
+  titleArt: true, // v1.58.0 (Craig t273u-t281u): animated title art, one concept per look (City on Call, Splash panels, Billboard, Radar boot, Night Route), random heroes each visit (no Comptroller), button dock. Off = v1.57.0 title.
   heroArt: true, // v1.56.0 (Craig t261u): approved portraits on the hero info screen + face tokens in place of emoji / map glyphs. Off = v1.55.0 icons and info layout.
   v149: { hudColor: true }, // v1.49.0 (Craig t222u-t226u): one hacking counter everywhere in the Kill Switch style: colour emoji ⚡ ⛏️ 🗝️, 📁x/y instead of FILES, red ❤️ hearts (lost = same heart dimmed grey), ❤️∞ unlimited, REBOOT −1❤️; off = v1.48.0
   v148: { squeeze: true }, // v1.48.0 (Craig t220u/t221u): Knuckles' Squeeze In slot is his alone: never an empty slot for other powers, no ghosts, no slot bonus, only he can fill it by any route, drawn 70% size
@@ -7288,7 +7507,7 @@ function hardRefuseFx(m, c, id) { const hh = UI.camp.heroes[id]; if (!hh) return
   else toast(msg, 2600); }
 
 /* ---------- screens ---------- */
-function showScreen(html, after) { UI.screen = 'menu'; if (typeof hardGreyApply === 'function') hardGreyApply(); { const hc = $('hardCard'); if (hc) hc.classList.add('hidden'); const hr = $('hardRush'); if (hr) hr.classList.add('hidden'); if ($('hardStorm') && typeof hardStormHide === 'function') hardStormHide(); } // v1.41.0: summary / briefing screens stay in color; the outage card never outlives its shift
+function showScreen(html, after) { if (typeof titleArtUnmount === 'function') titleArtUnmount(); UI.screen = 'menu'; if (typeof hardGreyApply === 'function') hardGreyApply(); { const hc = $('hardCard'); if (hc) hc.classList.add('hidden'); const hr = $('hardRush'); if (hr) hr.classList.add('hidden'); if ($('hardStorm') && typeof hardStormHide === 'function') hardStormHide(); } // v1.41.0: summary / briefing screens stay in color; the outage card never outlives its shift
   $('game').classList.add('hidden'); const s = $('screen'); s.classList.remove('hidden'); s.innerHTML = `<div class="scr">${html}</div>`; s.scrollTop = 0; if (after) after(s); }
 function showTitle() { UI.inSetup = true;
   const save = loadCamp(); UI.S = null; if (typeof mapStyleForce === 'function') mapStyleForce(null); if (UI.camp && UI.camp.inf) UI.camp = null; closeModal(); $('hack').classList.add('hidden'); UI.hack = null; UI.settingsOpen = false;
@@ -7498,7 +7717,7 @@ function beginShift() {
   const rn = UI.camp.revertNote; delete UI.camp.revertNote; UI.shiftPicks = {}; UI.replay = UI.camp.pickMemory || {}; delete UI.camp.pickMemory; UI.earnedMem = {}; UI.bankedAtStart = {}; for (const id in UI.camp.heroes) UI.bankedAtStart[id] = UI.camp.heroes[id].unspentPoints || 0;
   if (UI.camp.rollNonceFor !== UI.camp.shiftIdx || UI.camp.rollNonce === undefined) { UI.camp.rollNonce = newRollNonce(); UI.camp.rollNonceFor = UI.camp.shiftIdx; } // v1.9.2: dice for this attempt (kept by save reloads)
   { const sn = JSON.parse(JSON.stringify(UI.camp)); pickMemSnap(sn); UI.snapshot = JSON.stringify(sn); } if (rn) setTimeout(() => showRevertNote({ revertNote: rn, heroes: UI.camp.heroes }), 50); UI.S = startShift(UI.camp); UI.camp.phase = 'shift';
-  UI.screen = 'game'; UI.userPaused = false; UI.shiftOverPending = false; $('screen').classList.add('hidden'); $('game').classList.remove('hidden');
+  if (typeof titleArtUnmount === 'function') titleArtUnmount(); UI.screen = 'game'; UI.userPaused = false; UI.shiftOverPending = false; $('screen').classList.add('hidden'); $('game').classList.remove('hidden');
   $('radio').innerHTML = ''; $('toasts').innerHTML = ''; $('queue')._sig = null; buildRoster(); updateRoster(); updateQueue(); updateTop();
   radio(null, `Shift ${UI.S.idx + 1} begins. Seed ${UI.S.seed}. Coffee status: lukewarm.`);
   { const al = hardAlertText(UI.camp, UI.S.idx); if (al) { radioLog(null, '⚠ BE ALERT: ' + al, 'hard-al'); Sfx.blip(); } } hardGreyApply(); // v1.41.0 💀 Hard (null / off in every other mode)
@@ -8714,7 +8933,7 @@ function infBegin(camp, resumed) {
   for (const id in camp.heroes) UI.bankedAtStart[id] = camp.heroes[id].unspentPoints || 0;
   camp.rollNonce = newRollNonce(); camp.rollNonceFor = camp.shiftIdx;
   UI.S = startInfinite(camp); mapStyleForce(infIsDay(UI.S.infStage) ? 'daycity' : 'nightcity', false);
-  UI.screen = 'game'; UI.userPaused = false; UI.shiftOverPending = false; $('screen').classList.add('hidden'); $('game').classList.remove('hidden'); $('game').classList.add('inf-run');
+  if (typeof titleArtUnmount === 'function') titleArtUnmount(); UI.screen = 'game'; UI.userPaused = false; UI.shiftOverPending = false; $('screen').classList.add('hidden'); $('game').classList.remove('hidden'); $('game').classList.add('inf-run');
   $('radio').innerHTML = ''; $('toasts').innerHTML = ''; $('queue')._sig = null; buildRoster(); updateRoster(); updateQueue(); updateTop();
   const ck = infClock(UI.S);
   if (resumed) radioLog(null, `♾ Resumed from checkpoint · ${infStageLabel(UI.S.infStage)} · Day ${ck.day} ${ck.text} · City ${UI.S.finale.city}/${UI.S.finale.cityMax}`, 'ramp');
@@ -9099,6 +9318,7 @@ function showTitle151(save) {
    ${UI.saveError ? `<div class="note warn">⚠ Your saved campaign could not be read, so it was set aside (a copy is kept). Start a new campaign.</div>` : UI.migrated ? `<div class="note good">✔ Your save was upgraded to v1.5 (backup saved). Your crew and progress are kept. New campaigns can now be Hero Selection, Random Heroes or Original Crew.</div>` : ''}
    <div class="verrow"><div class="tag ver" id="verLbl">Version ${esc(ndVersionLabel())}</div></div>`, s => {
     s.firstElementChild.classList.add('title151');
+    if (CONFIG.titleArt && typeof titleArtMount === 'function') titleArtMount(s.firstElementChild); // v1.58.0 title art
     s.querySelector('[data-a=camp]').onclick = () => { Sfx.init(); Sfx.click(); showCampaignMode(); };
     s.querySelector('[data-a=infmode]').onclick = () => { Sfx.init(); Sfx.click(); showInfiniteMode(); };
     s.querySelector('[data-a=codex]').onclick = () => { Sfx.init(); Sfx.click(); openCodex(); };
@@ -9140,5 +9360,126 @@ function showInfiniteMode() {
     s.querySelector('[data-a=back]').onclick = () => { Sfx.click(); showTitle(); };
   });
 }
+
+/* v1.58.0 (Craig t273u-t281u): animated title screen art, one fixed concept per look (CONFIG.titleArt). Display only: never touches
+   game state, saves or the seeded game RNG. Hero picks use the browser's own random source (crypto, Math.random fallback) on every title visit. */
+const TA_ORDER = 'brightwire mirrorlark slab hush velvethex echo knuckles pasdechat tidewall quickstep ledger marquee ironmonger copperhead hotwire gravemoss halogen brasstack murmur rook kitefall matron sundial snare foghorn zenith drizzle solstice comptroller echo-night'.split(' ');
+const TA_CFG = { includeComptroller: false, swapMs: { comic: 2600, neon: 5000, crt: 2600, clean: 2400 } };
+let taTimers = [], taForce = window.TA_FORCE || {};
+function taR(n) { if (window.crypto && crypto.getRandomValues) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; } return Math.floor(Math.random() * n); }
+function taShuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = taR(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+/* Pool = every hero (28 playable, plus The Comptroller if enabled). Echo rolls Day or Night each time he is drawn. */
+function taPool() { return TA_ORDER.filter(x => x !== 'echo-night' && (TA_CFG.includeComptroller || x !== 'comptroller')).map(x => x === 'echo' ? (taR(2) ? 'echo-night' : 'echo-day') : x); }
+function taPick(n, avoid) { const p = taShuffle(taPool()).filter(x => !(avoid || []).some(a => a.replace(/-(day|night)$/, '') === x.replace(/-(day|night)$/, ''))); return p.slice(0, n); }
+function taCell(id) { return id === 'echo-day' ? TA_ORDER.indexOf('echo') : Math.max(0, TA_ORDER.indexOf(id)); }
+function taTok(id) { const i = taCell(id); return `background-position:${(i % 8) / 7 * 100}% ${Math.floor(i / 8) / 3 * 100}%`; }
+function taDef(id) { return typeof heroDef === 'function' ? heroDef(id.replace(/-(day|night)$/, '')) : null; }
+function taName(id) { const d = taDef(id); return d ? d.codename : id; }
+function taColor(id) { const d = taDef(id); return d ? d.color : '#5ad1ff'; }
+/* A hero = token placeholder + lazy cutout. The token shows instantly (atlas is precached); the cutout fades in when loaded,
+   and is cached by the service worker's runtime cache after the first view. Offline and never seen: the token stays. */
+function taHero(id, cls) { return `<div class="ta-hw ${cls || ''}" data-id="${id}"><i class="tok" style="${taTok(id)}"></i><img src="art/portraits/${id}.webp" alt="" loading="lazy" decoding="async" onload="this.parentNode.classList.add('ok')"></div>`; }
+function taSkyTile(seed, fill, a, b, minH, maxH) { let s = seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; let x = 0, out = '';
+  while (x < 400) { const w = 18 + r() * 34, h = minH + r() * (maxH - minH); out += `<rect x="${x.toFixed(1)}" y="${(300 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${fill}"/>`;
+    for (let wy = 300 - h + 8; wy < 292; wy += 11) for (let wx = x + 4; wx < x + w - 5; wx += 7) if (r() < .2) out += `<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="3" height="5" fill="${r() < .5 ? a : b}" opacity="${(.35 + r() * .6).toFixed(2)}"/>`;
+    x += w + 2; }
+  return `<svg viewBox="0 0 400 300" preserveAspectRatio="none"><clipPath id="c${seed}"><rect width="400" height="300"/></clipPath><g clip-path="url(#c${seed})">${out}</g></svg>`; }
+function taSkyline(seed, fill, a, b, minH = 60, maxH = 240) { const t = taSkyTile(seed, fill, a, b, minH, maxH); return `<div class="ta-strip">${t}${t}</div>`; }
+
+/* ---------- CURRENT: City on Call ---------- */
+function taCurrent() { const ids = taPick(7);
+  return `<div class="ta-sky"></div><div class="ta-beam"></div><div class="ta-beam b2"></div>
+  <div class="ta-city far">${taSkyline(777, '#0d0f2a', '#7dd3fc', '#ff4fd8', 90, 270)}</div><div class="ta-city near">${taSkyline(1234567, '#070918', '#ffd23f', '#7dd3fc', 40, 190)}</div>
+  <div class="ta-map"><div class="ta-mappan"><i class="ta-pin" style="left:24%;top:34%"></i><i class="ta-pin c" style="left:76%;top:40%"></i><i class="ta-pin y" style="left:30%;top:78%"></i><i class="ta-pin c" style="left:68%;top:82%"></i></div></div>
+  <div class="ta-crew">${ids.map((id, i) => taHero(id, 'h' + i)).join('')}</div><div class="ta-topscrim"></div><div class="ta-scrim"></div>`; }
+
+/* ---------- COMIC: Splash panels that keep changing ---------- */
+const TA_COMIC_BG = ['#2563eb', '#dc2626', '#16a34a', '#9333ea', '#f97316', '#0891b2', '#db2777', '#facc15'];
+const TA_CAPS = ['THEY WERE VILLAINS...', '...NOW THEY WORK NIGHTS!', 'INCOMING CALL!', 'TO THE RESCUE!', 'SECOND CHANCES!', 'THE CITY NEEDS YOU!', 'ON THE CASE!', 'SHIFT STARTS AT 8!', 'MEANWHILE, DOWNTOWN...', 'RIGHT ON TIME!'];
+function taPanel(id, k, used) { const u = used || [], bgs = TA_COMIC_BG.filter(c => !u.includes(c)), caps = TA_CAPS.filter(c => !u.includes(c));
+  const bg = bgs[taR(bgs.length)], cap = caps[taR(caps.length)]; u.push(bg, cap);
+  return `<div class="ta-pn2 ${k % 2 ? 'r' : 'l'}" style="--bg:${bg}">${taHero(id, '')}<i>${cap}</i></div>`; }
+function taComic() { const ids = taPick(6), used = []; return `<div class="ta-dots"></div><div class="ta-pgrid">${ids.map((id, k) => taPanel(id, k, used)).join('')}</div><div class="ta-strap"><i>AND YOU'RE THEIR DISPATCHER!</i></div>`; }
+function taComicTick(el) { const vis = [...el.querySelectorAll('.ta-pn2')].filter(p => p.offsetParent); if (!vis.length) return;
+  const p = vis[taR(vis.length)], on = [...el.querySelectorAll('.ta-pn2 .ta-hw')].map(h => h.dataset.id), id = taPick(1, on)[0];
+  p.classList.add('out'); setTimeout(() => { const n = document.createElement('div'); const used = [...el.querySelectorAll('.ta-pn2')].flatMap(x => [x.style.getPropertyValue('--bg').trim(), x.querySelector('i').textContent]); n.innerHTML = taPanel(id, [...p.parentNode.children].indexOf(p), used); const q = n.firstChild; q.classList.add('in'); p.replaceWith(q); }, 350); }
+
+/* ---------- NEON: Digital billboard with 5 in-world ads ---------- */
+function taAd5Badge() { return `<svg class="badge" viewBox="0 0 200 200" aria-hidden="true">
+  <defs>
+    <path id="ta-ad5-top" d="M 20,100 A 80,80 0 0 1 180,100"/>
+    <path id="ta-ad5-bot" d="M 20,100 A 80,80 0 0 0 180,100"/>
+  </defs>
+  <circle cx="100" cy="100" r="98" fill="rgba(6,12,24,.78)" stroke="#3dffa8" stroke-width="3"/>
+  <circle cx="100" cy="100" r="90" fill="none" stroke="#3dffa8" stroke-width="8" opacity=".18"/>
+  <circle cx="100" cy="100" r="80" fill="none" stroke="#3dffa8" stroke-width="1.6"/>
+  <circle cx="20" cy="100" r="2.2" fill="#3dffa8"/>
+  <circle cx="180" cy="100" r="2.2" fill="#3dffa8"/>
+  <text font-size="10.5" font-family="ui-monospace,Menlo,monospace" font-weight="700" fill="#3dffa8" letter-spacing="2.2">
+    <textPath href="#ta-ad5-top" startOffset="50%" text-anchor="middle">NIGHT DESK DISPATCH</textPath>
+  </text>
+  <text font-size="10.5" font-family="ui-monospace,Menlo,monospace" font-weight="700" fill="#3dffa8" letter-spacing="2.2">
+    <textPath href="#ta-ad5-bot" startOffset="50%" text-anchor="middle">DUSK TILL DAWN</textPath>
+  </text>
+  <circle cx="96" cy="78" r="20" fill="#e8f4ff"/>
+  <circle cx="106" cy="72" r="16" fill="#061018"/>
+  <g fill="#3dffa8">
+    <rect x="62" y="112" width="11" height="26"/>
+    <rect x="75" y="100" width="13" height="38"/>
+    <rect x="90" y="90" width="10" height="48"/>
+    <rect x="102" y="104" width="15" height="34"/>
+    <rect x="119" y="96" width="9" height="42"/>
+    <rect x="130" y="114" width="12" height="24"/>
+  </g>
+  <rect x="58" y="138" width="88" height="3" fill="#3dffa8"/>
+</svg>`; }
+function taAds(hero1, hero3) { return [
+  `<div class="ad ad1"><small>NIGHT DESK DISPATCH</small><h4>NOW<br>HIRING</h4><p>Dispatchers wanted.<br>Reformed heroes.<br>Night shift.</p><b>APPLY TONIGHT</b>${taHero(hero1, 'adh')}</div>`,
+  `<div class="ad ad2"><small>NIGHT DESK DISPATCH</small><div class="phone" aria-hidden="true"><i class="ring r1"></i><i class="ring r2"></i><svg viewBox="0 0 36 64"><rect x="2" y="2" width="32" height="60" rx="6" fill="none" stroke="#22d3ee" stroke-width="2.4"/><rect x="12" y="6" width="12" height="3" rx="1.5" fill="#22d3ee"/><circle cx="18" cy="54" r="3" fill="none" stroke="#22d3ee" stroke-width="2"/></svg></div><h4>ONE CALL.</h4><p>A hero on the way.</p><b>ANY TIME · ANY DISTRICT</b></div>`,
+  `<div class="ad ad3">${taHero(hero3, 'adh')}<div class="bar"><small>ON DUTY TONIGHT</small><h4>${taName(hero3).toUpperCase()}</h4><p>A hero on every call.</p></div></div>`,
+  `<div class="ad ad4"><div class="cmap" style="background-image:url(map/nightcity.webp)"><svg class="routes" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="18" y1="28" x2="48" y2="22"/><line x1="48" y1="22" x2="78" y2="24"/><line x1="48" y1="22" x2="50" y2="68"/><line x1="18" y1="28" x2="20" y2="72"/><line x1="20" y1="72" x2="50" y2="68"/><line x1="50" y1="68" x2="78" y2="72"/><line x1="78" y1="24" x2="78" y2="72"/></svg><i class="pin" style="left:18%;top:28%"></i><i class="pin" style="left:48%;top:22%"></i><i class="pin p2" style="left:78%;top:24%"></i><i class="pin" style="left:20%;top:72%"></i><i class="pin p2" style="left:50%;top:68%"></i><i class="pin" style="left:78%;top:72%"></i></div><div class="bar"><small>NIGHT DESK DISPATCH</small><h4>EVERY DISTRICT.</h4><p>Harbor to Uptown. A hero on every call.</p></div></div>`,
+  `<div class="ad ad5"><div class="sky"><img src="art/ad5-skyline.webp" alt="" decoding="async"></div>${taAd5Badge()}<div class="bar"><small>NIGHT DESK DISPATCH</small><h4>THE NIGHT SHIFT</h4><p>On call from dusk till dawn.</p></div></div>`]; }
+function taNeon() { const [h1, h3a, s1, s2] = taPick(4), h3 = taForce.hero3 || h3a, k = taForce.ad || 0;
+  return `<div class="ta-sky" style="inset:0;background:radial-gradient(90% 55% at 50% 50%,#3b0f5c,#07051a 80%)"></div><div class="ta-city">${taSkyline(1234567, '#0d0820', '#ff4fd8', '#22d3ee')}</div>
+  <div class="ta-board2"><div class="ads">${taAds(h1, h3).map((a, i) => a.replace('class="ad ', `class="ad ${i === k ? 'on ' : ''}`)).join('')}</div><div class="px"></div><div class="wipe"></div><div class="dots">${[0, 1, 2, 3, 4].map(i => `<i class="${i === k ? 'on' : ''}"></i>`).join('')}</div></div>
+  <div class="ta-roof"></div>${taHero(s1, 'ta-sil l')}${taHero(s2, 'ta-sil r')}<div class="ta-rain"></div><div class="ta-rain r2"></div><div class="ta-scrim" style="height:32%"></div>`; }
+function taNeonTick(el) { const b = el.querySelector('.ta-board2'), ads = b.querySelectorAll('.ad'), dots = b.querySelectorAll('.dots i'); let k = [...ads].findIndex(a => a.classList.contains('on'));
+  b.classList.remove('sw'); void b.offsetWidth; b.classList.add('sw'); /* scanline wipe + pixel flicker, 600 ms */
+  setTimeout(() => { ads[k].classList.remove('on'); dots[k].classList.remove('on'); k = (k + 1) % ads.length; ads[k].classList.add('on'); dots[k].classList.add('on'); }, 300); }
+
+/* ---------- TERMINAL: Radar boot (approved) ---------- */
+function taFile(id, n) { return `<span>FILE #${String(n).padStart(2, '0')}</span><i class="tok" style="${taTok(id)}"></i><b>${taName(id).toUpperCase()}</b><span>STATUS: REFORMED</span>`; }
+function taCrt(el) { const ids = taPick(40); el._crt = { ids, k: 0 };
+  return `<div class="ta-radar"><div class="m"></div><div class="rings"></div><div class="sw"></div><i class="ta-pin" style="left:30%;top:28%"></i><i class="ta-pin" style="left:72%;top:62%"></i><i class="ta-pin" style="left:58%;top:24%"></i></div>
+  <div class="ta-log"><div>&gt; DISPATCH OS v1.58 ....... BOOT</div><div>&gt; CITY GRID ............. ONLINE</div><div>&gt; REFORMED ROSTER ....... OK</div><div>&gt; AWAITING DISPATCHER_</div></div>
+  <div class="ta-file">${taFile(ids[0], 1)}</div><div class="ta-roll"></div><div class="ta-scan"></div><div class="ta-vig"></div><div class="ta-scrim" style="height:40%"></div>`; }
+function taCrtTick(el) { const c = el._crt; c.k = (c.k + 1) % c.ids.length; el.querySelector('.ta-file').innerHTML = taFile(c.ids[c.k], c.k + 1); }
+
+/* ---------- CLEAN 1: Night Route ---------- */
+const TA_NODES = [[22, 30], [74, 24], [50, 50], [18, 68], [80, 64], [36, 14], [62, 82], [88, 42], [10, 46]];
+function taRoute() { const ids = taPick(9);
+  return `<div class="ta-map"></div><div class="ta-grid"></div><svg class="ta-lines" viewBox="0 0 100 100" preserveAspectRatio="none">${TA_NODES.map((p, i) => i ? `<line x1="${TA_NODES[i - 1][0]}" y1="${TA_NODES[i - 1][1]}" x2="${p[0]}" y2="${p[1]}" class="n${i}"/>` : '').join('')}</svg>
+  <div class="ta-nodes">${ids.map((id, i) => `<div class="ta-node n${i}" style="left:${TA_NODES[i][0]}%;top:${TA_NODES[i][1]}%;--hc:${taColor(id)}"><i class="tok" style="${taTok(id)}"></i><span>${taName(id)}</span></div>`).join('')}<i class="ta-call"></i></div>
+  <div class="ta-status"><b>INCOMING CALL</b> · Downtown · <span>${taName(ids[2])} dispatched</span></div><div class="ta-scrim" style="height:30%"></div>`; }
+function taRouteTick(el) { const nodes = [...el.querySelectorAll('.ta-node')].filter(n => n.offsetParent); if (nodes.length < 2) return; const call = el.querySelector('.ta-call'), box = el.querySelector('.ta-nodes').getBoundingClientRect();
+  const from = nodes[taR(nodes.length)]; let to = nodes[taR(nodes.length)]; if (to === from) to = nodes[(nodes.indexOf(from) + 1) % nodes.length];
+  nodes.forEach(n => n.classList.remove('hot')); const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+  call.style.transition = 'none'; call.style.transform = `translate(${a.left - box.left + a.width / 2}px,${a.top - box.top + 32}px)`; void call.offsetWidth;
+  call.style.transition = 'transform 1.6s cubic-bezier(.5,0,.3,1)'; call.style.transform = `translate(${b.left - box.left + b.width / 2}px,${b.top - box.top + 32}px)`;
+  setTimeout(() => { to.classList.add('hot'); const s = el.querySelector('.ta-status span'); if (s) s.textContent = to.querySelector('span').textContent + ' dispatched'; }, 1600); }
+
+function taSceneHTML(look, el) { switch (look) { case 'comic': return taComic(); case 'neon': return taNeon(); case 'crt': return taCrt(el); case 'clean': return taRoute(); default: return taCurrent(); } }
+const TA_TICK = { comic: taComicTick, neon: taNeonTick, crt: taCrtTick, clean: taRouteTick };
+function titleArtMount(scr) {
+  titleArtUnmount(); const look = (typeof LookState !== 'undefined' && LookState.look) || 'current';
+  const el = document.createElement('div'); el.id = 'ta-scene'; el.setAttribute('aria-hidden', 'true');
+  el.className = 'ta-' + ({ current: 'current', comic: 'comic2', neon: 'bill', crt: 'crt', clean: 'route' })[look];
+  el.innerHTML = taSceneHTML(look, el); scr.parentElement.insertBefore(el, scr); scr.classList.add('ta-on');
+  const tick = TA_TICK[look];
+  if (tick && (typeof lookLive !== 'function' || lookLive()) && !taForce.still) { const ms = TA_CFG.swapMs[look] || 3000; if (look === 'clean') setTimeout(() => tick(el), 300);
+    taTimers.push(setInterval(() => { const sc = document.getElementById('screen'); if (!el.isConnected || (sc && sc.classList.contains('hidden'))) { titleArtUnmount(); return; } if (!document.hidden) tick(el); }, ms)); }
+}
+function titleArtUnmount() { const o = document.getElementById('ta-scene'); if (o) o.remove(); taTimers.forEach(clearInterval); taTimers = []; }
+document.addEventListener('visibilitychange', () => { const o = document.getElementById('ta-scene'); if (o) o.classList.toggle('paused', document.hidden); });
 
 </script></body></html>
