@@ -1170,6 +1170,24 @@ html.hero-art #roster .hc.nd-resting {
 .nm-sum h3{display:flex;gap:8px;align-items:center}
 .nm-sum .nm-quip{font-style:italic;opacity:.9}
 
+/* v1.61.0 Story Shift 8 FAILURE (same screen for time-out and City at 0) */
+.nm-fail { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; pointer-events: auto; }
+.nm-fail-red { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(190,0,20,.55), rgba(110,0,10,.92)); opacity: 0; animation: nmFailRed 4s ease-in forwards; }
+.nm-fail-txt { position: relative; text-align: center; color: #fff; opacity: 0; animation: nmFailTxt .7s ease-out 1.1s forwards; padding: 0 18px; }
+.nm-fail-txt b { display: block; font: 900 clamp(54px, 17vw, 120px)/1 system-ui, sans-serif; letter-spacing: .06em; color: #fff; text-shadow: 0 0 18px rgba(255, 40, 60, .9), 3px 0 0 rgba(255, 40, 70, .7), -3px 0 0 rgba(40, 240, 255, .55); }
+.nm-fail-txt small { display: block; margin-top: 14px; font: 700 17px/1.35 system-ui, sans-serif; color: #ffd6db; font-style: italic; }
+.nm-fail-txt em { display: block; margin-top: 10px; font: 600 13px/1.3 ui-monospace, monospace; color: #ffb3bb; font-style: normal; letter-spacing: .04em; text-transform: uppercase; }
+.nm-fail.comic .nm-fail-txt b { -webkit-text-stroke: 3px #000; text-shadow: 5px 5px 0 #000; }
+.nm-fail-now .nm-fail-red { animation: none; opacity: .6; }
+.nm-fail-now .nm-fail-txt { animation: none; opacity: 1; }
+@keyframes nmFailRed { from { opacity: 0 } to { opacity: 1 } }
+@keyframes nmFailTxt { from { opacity: 0; transform: scale(1.12) } to { opacity: 1; transform: none } }
+.reduce-fx .nm-fail-red { animation: none; opacity: .6; } .reduce-fx .nm-fail-txt { animation: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .nm-fail-red { animation: none; opacity: .6; } .nm-fail-txt { animation: none; opacity: 1; } }
+/* v1.61.0 finale banners: a long radio line stays small and readable */
+#finBanner .nm-fb { display: block; max-width: min(330px, 84vw); margin-top: 6px; font: italic 600 13px/1.35 system-ui, sans-serif; color: #f1e6ff; }
+#finBanner:has(.nm-fb) { font-size: 18px; border-color: #b26bff; color: #e3c6ff; width: max-content; max-width: 90vw; }
+
 /* ================= v1.9.0 LOOKS (visual only) ================= */
 @font-face{font-family:"ND Bangers";src:url(fonts/bangers.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"ND Rajdhani";src:url(fonts/rajdhani.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -1806,7 +1824,7 @@ html[data-look="comic"] #screen .pro-card p{color:#111}
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.60.0';
+<script>window.ND_VERSION='nd-v1.61.0';
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -1903,8 +1921,8 @@ const CONFIG = {
   v150: { settings: true }, // v1.50.0 (Craig t227u/t228u): slim title with one SETTINGS button (full-screen Settings, 5 sections), Seed box on the New Campaign screen. Off = v1.49.0 title.
   v151: { modes: true }, // v1.51.0 (Craig t229u/t230u): Campaign Mode + Infinite Dispatch Mode screens; Infinite Shift renamed to Infinite Dispatch. Off = v1.50.0 title and wording.
   v154: { powers: true, briefingTools: true, heroSwitch: true }, // v1.54.0 (Craig t245u): one active per path, briefing Powers + Desk Tools panels, hero-info roster switch. Off = v1.51.0 gameplay.
-  nightMayor: { missions: true, at: [0.22, 0.52, 0.80], jitter: 0.04, cityHit: 9, cityFloor: 30 }, // v1.60.0 (Craig t293u): 3 Night Mayor plot calls per Story shift 1-7 (own seeded stream). Off = v1.59.0 decks. cityHit / cityFloor are only shown in v1.60.0; the Shift 8 penalty applies in v1.61.0.
-  prologue: { enabled: true, live: [1, 2, 3, 4, 5, 6, 7], shifts: true }, // v1.59.0 (Craig t284u-t292u): Story only. Dispatcher name screen + the per-shift prologue framework; only Prologue 1 is live (live lists which prologue numbers play). Off = v1.58.0 flow (no name screen, no prologue).
+  nightMayor: { missions: true, at: [0.22, 0.52, 0.80], jitter: 0.04, cityHit: 9, cityFloor: 30, finaleToken: true, cityPenalty: true, fireAtToken: true, bossFirst: 60, bossGap: 12, resume: 1.5, wanderCross: 30, fireHold: 25, fireLeave: 3 }, // v1.61.0 (Craig t294u): Story Shift 8 token / timetable / FAILURE (finaleToken), City start penalty (cityPenalty, cityFloor), Hard fires under the token (fireAtToken). All off = v1.60.0. // v1.60.0 (Craig t293u): 3 Night Mayor plot calls per Story shift 1-7 (own seeded stream). Off = v1.59.0 decks. cityHit / cityFloor are only shown in v1.60.0; the Shift 8 penalty applies in v1.61.0.
+  prologue: { enabled: true, live: [1, 2, 3, 4, 5, 6, 7, 8], shifts: true }, // v1.59.0 (Craig t284u-t292u): Story only. Dispatcher name screen + the per-shift prologue framework; only Prologue 1 is live (live lists which prologue numbers play). Off = v1.58.0 flow (no name screen, no prologue).
   titleArt: true, // v1.58.0 (Craig t273u-t281u): animated title art, one concept per look (City on Call, Splash panels, Billboard, Radar boot, Night Route), random heroes each visit (no Comptroller), button dock. Off = v1.57.0 title.
   heroArt: true, // v1.56.0 (Craig t261u): approved portraits on the hero info screen + face tokens in place of emoji / map glyphs. Off = v1.55.0 icons and info layout.
   v149: { hudColor: true }, // v1.49.0 (Craig t222u-t226u): one hacking counter everywhere in the Kill Switch style: colour emoji ⚡ ⛏️ 🗝️, 📁x/y instead of FILES, red ❤️ hearts (lost = same heart dimmed grey), ❤️∞ unlimited, REBOOT −1❤️; off = v1.48.0
@@ -2656,6 +2674,74 @@ function nmClose(camp, S) { // shift end: stopped = won; anything else (failed, 
   N.stopped = 0; N.lost = 0; for (const k in N.shifts) { N.stopped += N.shifts[k].stopped.length; N.lost += N.shifts[k].lost.length; } // camp.nm.lost feeds the v1.61.0 Shift 8 City start (not applied in v1.60.0)
   return { stopped: stopped.length, lost: lost.length, total: ids.length, ids, stoppedIds: stopped }; }
 function nmLine(shiftIdx, stopped) { return stopped ? (shiftIdx >= 4 ? "'Nicely done, Desk. Tell Celeste I said thank you.'" : "Click. Somewhere a radio goes quiet. 'Nicely done, Desk.'") : "A familiar voice, warm as ever: 'Thank you for listening.'"; }
+
+/* ================= v1.61.0 SHIFT 8 FINALE TOKEN (Craig t294u, plan bd47b90b Part 3) =================
+   Story Shift 8 only (Easy / Normal / Hard). The Night Mayor is one big token that wanders the map. Boss missions (the
+   ☠ calls and his two console hacks) spawn UNDER the token in a fixed story order, evenly spaced from 60 s to 1:00 AM,
+   one at a time (the next is held until the last closed + 12 s). No separate pin: the token stops and pulses.
+   Everything here draws from its own seeded streams (nmRng salts 5000+ / 6000+ / 7800+) and its own uid range, so
+   S.spawnRng and the deck stream are never touched. Random Calls and Infinite are untouched.
+   Switches: CONFIG.nightMayor.finaleToken (token, timetable, FAILURE), .cityPenalty (+ .cityFloor), .fireAtToken (Hard). */
+const NM_FINALE_LINES = {
+  start: "'Good evening, city. This is Victor Crane, your Night Mayor. I answered your calls for eleven years. Tonight you'll hear what the Desk sounds like when it can't.'",
+  s8_31: "You cut me off with a smile, Celeste. Do it again. I dare you.",
+  s8_32: "Come in. I kept your letter on the desk.",
+  s8_33: "Go ahead. I held the line for eleven years. Who held it for me?",
+  down: "I'm sorry, Victor. I should have brought you more than paper.",
+  fail: "'Good night, night workers.' Victor Crane"
+};
+function nmFinaleOn(camp, S) { const C = CONFIG.nightMayor; return !!(C && C.finaleToken) && !!camp && camp.missionSet === 'v1.8' && !camp.inf && !camp.v113Finale && (!S || (S.deckMode && !S.inf && S.plan && S.plan.finale && S.finale)); }
+function nmStartCity(camp) { const C = CONFIG.nightMayor || {}; if (!C.cityPenalty || !nmOn() || !camp || camp.missionSet !== 'v1.8' || camp.inf || !camp.nm) return 100;
+  return Math.max(100 - (C.cityHit || 9) * (camp.nm.lost | 0), C.cityFloor || 30); } // v1.61.0: 9 City per plot that got through, never below the floor
+function nmDistAt(u, v) { let best = 0, bd = 1e9; for (const d of DISTRICTS) { const r = d.r; if (u >= r[0] && u <= r[0] + r[2] && v >= r[1] && v <= r[1] + r[3]) return d.id; const dd = Math.hypot(u - (r[0] + r[2] / 2), v - (r[1] + r[3] / 2)); if (dd < bd) { bd = dd; best = d.id; } } return best; }
+function nmWaypoint(S, k, notD) { const r = nmRng(S, 5000 + k), opts = S.online.filter(d => d !== notD), pool = opts.length ? opts : S.online, d = pool[Math.floor(r() * pool.length)], R = DISTRICTS[d].r;
+  return { u: R[0] + 0.06 + r() * (R[2] - 0.12), v: R[1] + 0.08 + r() * (R[3] - 0.16), d, k }; }
+function nmFinaleBossTpl(t) { const line = NM_FINALE_LINES[t.id]; if (!line || !t.caller) return t; // caller text only; stats stay the same
+  const text = String(t.text || '').indexOf(t.caller) === 0 ? "'" + line + "'" + t.text.slice(t.caller.length) : "'" + line + "' " + (t.hints || []).join(' ');
+  return Object.assign({}, t, { text, caller: "'" + line + "'", nmFinaleText: true }); }
+function nmFinaleSetup(camp, S) { // after buildDeck / storyBossTimetable / nmInject
+  if (!nmFinaleOn(camp, S)) return; const C = CONFIG.nightMayor, all = MISSIONS_BY_SHIFT[S.idx] || [];
+  const isNmHack = t => t.hack && /Night Mayor/.test(t.title), bossT = all.filter(t => t.boss), hacks = all.filter(isNmHack);
+  if (!bossT.length) return;
+  S.deck = S.deck.filter(e => !(e.tpls && e.tpls.some(t => t.boss || isNmHack(t)))); // they come back through the token, not the deck
+  const total = bossCallCount(camp, S.finale.bossHP), order = [];
+  const seq = [hacks[0], bossT[0], bossT[1], hacks[1], bossT[2]].filter(Boolean); // plan order: find the studio, cut, storm, kill switch, pull the plug
+  for (let i = 0; i < total; i++) order.push(i < seq.length ? seq[i] : bossT[(i - seq.length) % bossT.length]); // Normal / Easy: + Cut the Antenna again
+  const lo = C.bossFirst || 60, hi = finaleLastBossT(S), times = order.map((t, i) => order.length === 1 ? hi : lo + i * (hi - lo) / (order.length - 1));
+  S.bossTT = { n: total, times, hp: S.finale.bossHP, nmHacks: order.filter(t => t.hack).length, total, token: true };
+  const w0 = nmWaypoint(S, 0, -1);
+  S.nmF = { q: order.map((t, i) => ({ t: times[i], id: t.id, i, done: false, at: null, uid: null })), next: 0, openUid: null, closedAt: -1e9, resumeAt: 0,
+    tok: { u: w0.u, v: w0.v }, wp: nmWaypoint(S, 1, w0.d), k: 1, rush: null, gone: false, stops: [], failure: null, cityStart: S.finale.city };
+  Bus.emit('nmFinaleStart', S.nmF);
+}
+function nmFinaleOpen(S) { const F = S && S.nmF; if (!F || F.openUid === null) return null; return S.calls.find(c => c.uid === F.openUid) || null; }
+function nmFinaleHeld(S) { return !!nmFinaleOpen(S); } // a boss mission holds the token still
+function nmFinaleSpawn(camp, S, e) { const F = S.nmF, tpl = nmFinaleBossTpl(MISSION_BY_ID[e.id]), d = nmDistAt(F.tok.u, F.tok.v);
+  const keepU = S.uid, keepR = S.spawnRng; S.uid = 800000 + S.idx * 1000 + e.i * 10; S.spawnRng = nmRng(S, 6000 + e.i); let c;
+  try { c = spawnCall(camp, S, tpl, { district: d, respawn: true }); } finally { S.uid = keepU; S.spawnRng = keepR; }
+  c.pos = { u: F.tok.u, v: F.tok.v }; c.district = d; delete c.posReg; c.nmBoss = true; c.bossTT = e.i;
+  e.done = true; e.at = S.t; e.uid = c.uid; F.openUid = c.uid; F.next++; F.stops.push({ i: e.i, id: e.id, t: S.t, planned: e.t, u: c.pos.u, v: c.pos.v, d });
+  Bus.emit('nmFinaleStop', { call: c, i: e.i }); return c; }
+function nmFinaleMove(S, dt) { const F = S.nmF, C = CONFIG.nightMayor, base = 1 / (C.wanderCross || 30); let left = dt;
+  while (left > 1e-9) { const w = F.wp, dx = w.u - F.tok.u, dy = w.v - F.tok.v, dist = Math.hypot(dx, dy);
+    let sp = base; if (F.rush) { sp = Math.max(base, F.rush.speed); }
+    if (dist <= sp * left) { F.tok.u = w.u; F.tok.v = w.v; left -= dist / sp; F.k++; F.wp = nmWaypoint(S, F.k, w.d); if (F.rush && nmDistAt(F.tok.u, F.tok.v) !== F.rush.d) F.rush = null; continue; }
+    F.tok.u += dx / dist * sp * left; F.tok.v += dy / dist * sp * left; left = 0; }
+  if (F.rush && nmDistAt(F.tok.u, F.tok.v) !== F.rush.d) F.rush = null; }
+function nmFinaleLeave(S, d) { const F = S.nmF; if (!F) return; // he lit it, now he walks out of the section within ~3 s
+  if (F.wp.d === d || nmDistAt(F.wp.u, F.wp.v) === d) { F.k++; F.wp = nmWaypoint(S, F.k, d); }
+  F.rush = { d, speed: Math.hypot(F.wp.u - F.tok.u, F.wp.v - F.tok.v) / Math.max(0.5, CONFIG.nightMayor.fireLeave || 3) }; }
+function nmFinaleFireSpot(S, F0) { // Hard fire district = the section under the token, else the old draw (offline / same as last fire)
+  const F = S.nmF; if (!F || !(CONFIG.nightMayor && CONFIG.nightMayor.fireAtToken) || F.gone) return null; const d = nmDistAt(F.tok.u, F.tok.v);
+  if (!S.online.includes(d) || d === F0.lastD) return null; const R = DISTRICTS[d].r;
+  return { d, pos: { u: clamp(F.tok.u, R[0] + 0.04, R[0] + R[2] - 0.04), v: clamp(F.tok.v, R[1] + 0.05, R[1] + R[3] - 0.05) } }; }
+function nmFinaleTick(camp, S, dt, noSpawn) { const F = S.nmF; if (!F || S.over) return;
+  if (S.finale.won) { if (!F.gone) { F.gone = true; F.goneAt = S.t; F.openUid = null; } return; }
+  if (S.finale.lost) { F.failure = F.failure || 'city'; endShiftClock(camp, S); return; } // v1.61.0: City at 0 ends the shift at once (FAILURE)
+  const c = nmFinaleOpen(S);
+  if (c && (c.stage === 'closed' || c.reviewed)) { F.openUid = null; F.closedAt = S.t; F.resumeAt = S.t + (CONFIG.nightMayor.resume || 1.5); Bus.emit('nmFinaleResume', { call: c }); }
+  if (F.openUid === null && !noSpawn && F.next < F.q.length) { const e = F.q[F.next]; if (S.t >= e.t && S.t >= F.closedAt + (CONFIG.nightMayor.bossGap || 12)) { nmFinaleSpawn(camp, S, e); return; } }
+  if (F.openUid === null && S.t >= F.resumeAt) nmFinaleMove(S, dt); }
 
 /* ================= HACKING MINIGAME (logic + render) ================= */
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -3475,9 +3561,11 @@ function hardTickFire(camp, S, dt) { const F = S.hard.fire, Fc = CONFIG.hard.fir
   if (F.next >= F.at.length || S.ot) return; // v1.45.0: no new fire in overtime
   const t0 = Math.max(F.at[F.next], F.outAt + Fc.gap); if (S.t < t0) return;
   if (S.t > (S.seconds || CONFIG.shiftSeconds) - Fc.quietEnd || (S.finale && hardLastBossOnMap(S))) { for (let k = F.next; k < F.at.length; k++) F.log.push({ n: k, skipped: true, t: S.t }); F.next = F.at.length; return; } // none in the last 45 s / after the last boss wave
-  const n = F.next++, r = hardRng(S, 7300 + n), opts = [0, 1, 2, 3, 4, 5].filter(d => d !== F.lastD), d = opts[Math.floor(r() * opts.length)];
-  const f = F.cur = { n, d, kind: n % 2 ? 'riot' : 'arson', start: S.t, out: false, attempts: 0, uid: null, drained: 0 }; f.tpl = hardFireTpl(camp, S, n, d); F.lastD = d; F.counted++;
-  const c = hardFireSpawn(camp, S, f, null); F.log.push({ n, d, kind: f.kind, start: S.t, planned: F.at[n], uid: c.uid }); Bus.emit('hardFire', { n, d, kind: f.kind, call: c }); }
+  if (S.nmF && CONFIG.nightMayor && CONFIG.nightMayor.fireAtToken && !S.nmF.gone && typeof nmFinaleHeld === 'function' && nmFinaleHeld(S) && S.t < t0 + (CONFIG.nightMayor.fireHold || 25)) return; // v1.61.0: a boss mission holds him still: the fire waits (max 25 s)
+  const spot = S.nmF && typeof nmFinaleFireSpot === 'function' ? nmFinaleFireSpot(S, F) : null; // v1.61.0: the section under the token
+  const n = F.next++, r = hardRng(S, 7300 + n), opts = [0, 1, 2, 3, 4, 5].filter(d => d !== F.lastD), d = spot ? spot.d : opts[Math.floor(r() * opts.length)];
+  const f = F.cur = { n, d, kind: n % 2 ? 'riot' : 'arson', start: S.t, out: false, attempts: 0, uid: null, drained: 0 }; f.tpl = hardFireTpl(camp, S, n, d); F.lastD = d; F.counted++; if (spot) f.atToken = true;
+  const c = hardFireSpawn(camp, S, f, spot ? spot.pos : null); if (spot && typeof nmFinaleLeave === 'function' && !nmFinaleHeld(S)) nmFinaleLeave(S, d); F.log.push({ n, d, kind: f.kind, start: S.t, planned: F.at[n], uid: c.uid }); Bus.emit('hardFire', { n, d, kind: f.kind, call: c }); }
 function hardFireOut(camp, S, how) { const F = S.hard.fire, f = F.cur; if (!f || f.out) return; f.out = true; f.how = how; f.end = S.t; F.outAt = S.t; const L = F.log.find(x => x.n === f.n && !x.skipped); if (L) { L.end = S.t; L.how = how; L.attempts = f.attempts; L.drained = f.drained || 0; }
   Bus.emit('hardFireOut', { n: f.n, d: f.d, kind: f.kind, how }); }
 function hardFireWorkDone(camp, S, call) { const F = S.hard && S.hard.fire, f = F && F.cur; if (f && !f.out && f.n === call.hardFire.n) hardFireOut(camp, S, 'success'); } // v1.43.1: the fire is out (and the section reopens) the moment the work on scene finishes
@@ -3732,7 +3820,7 @@ function startShift(camp) {
   if (S.hard === undefined && camp.heroes) hardClearSick(camp); // v1.42.0: a sick flag never survives into a new shift (no-op outside Hard)
   if (isHard(camp)) S.hard = hardSetup(camp, S); // v1.41.0 (Normal / Easy / Infinite: no S.hard at all)
   if (plan.finale && !camp.v113Finale) { camp.solstice = camp.solstice || { joined: false }; S.finaleFails = { boss: 0 }; if (v144('solstice')) { S.solsticeS8 = true; S.finaleFails.regular = 0; S.solsticeAtStart = false; } /* v1.44.0: counts start at 0 in Shift 8 */ else S.solsticeAtStart = campaignFailCount(camp, null) >= CONFIG.solstice.campaignFails; }
-  if (S.deckMode) { if (plan.finale) { camp.finale = { city: 100, bossHP: 5 }; S.finale = camp.finale; } buildDeck(camp, S); if (typeof nmInject === 'function') nmInject(camp, S); /* v1.60.0 Night Mayor plots (own stream) */ if (S.solsticeAtStart) solsticeJoin(camp, S, 'campaign'); camp.__S = S; if (typeof v154OnStartShift === 'function') v154OnStartShift(camp, S); return S; }
+  if (S.deckMode) { if (plan.finale) { const c0 = typeof nmStartCity === 'function' ? nmStartCity(camp) : 100; camp.finale = { city: c0, bossHP: 5 }; if (c0 !== 100) camp.finale.cityStart = c0; S.finale = camp.finale; } /* v1.61.0: Story Shift 8 City start = 100 - 9 per plot that got through, floor 30 */ buildDeck(camp, S); if (typeof nmInject === 'function') nmInject(camp, S); /* v1.60.0 Night Mayor plots (own stream) */ if (plan.finale && typeof nmFinaleSetup === 'function') nmFinaleSetup(camp, S); /* v1.61.0 finale token */ if (S.solsticeAtStart) solsticeJoin(camp, S, 'campaign'); camp.__S = S; if (typeof v154OnStartShift === 'function') v154OnStartShift(camp, S); return S; }
   if (plan.blackout) { const off = [0, 2, 3, 5]; [15, 75, 140, 205].forEach((t, i) => S.hackQueue.push({ t, district: off[i] })); }
   (plan.hacks || []).forEach(t => S.hackQueue.push({ t })); S.hackQueue.sort((a, b) => a.t - b.t);
   if (plan.finale) setupRogueFinale(camp, S);
@@ -4225,6 +4313,7 @@ function tick(camp, S, dt) {
   const commsDown = !!(S.hard && S.hard.down); // v1.41.0 Hard Shift 1: no new calls while the connection is lost
   // scheduled hacks
   const otNow = !!S.ot; // v1.45.0 overtime: nothing new arrives (hacks, deck, follow-ups, boss calls, spawns)
+  if (S.nmF) { nmFinaleTick(camp, S, dt, otNow || commsDown); if (S.over) return; } // v1.61.0 Story Shift 8 token (own streams)
   if (!otNow) for (const hq of S.hackQueue) if (!commsDown && !hq.done && S.t >= hq.t) { hq.done = true; const tpl = CALLS.find(c => c.id === (hq.district !== undefined ? 22 : (S.uid % 2 ? 21 : 22))); const c = spawnCall(camp, S, tpl, hq.district !== undefined ? { district: hq.district } : {}); c.hackOrd = hq.ord !== undefined ? hq.ord : S.hackQueue.indexOf(hq); if (S.inf && hq.practice) c.practice = true; if (hq.district !== undefined) c.restoreDistrict = hq.district; }
   if (otNow) { /* v1.45.0: no spawns in overtime */ }
   else if (S.deckMode) { if (!commsDown) tickDeck(camp, S, dt); }
@@ -4567,6 +4656,7 @@ function endShiftClock(camp, S) {
     else if (['travel', 'work', 'return', 'review'].includes(c.stage) && !c.reviewed) { if (c.disruption && !c.disruption.resolved) c.forcedFail = 'Disruption left unanswered at end of shift.'; c.returnDone = true; const R = rollReview(camp, S, c); applyReview(camp, S, c, R); c.late = true; }
   }
   if (S.hard) hardClearSick(camp); // v1.42.0: sickness lasts until the shift ends
+  if (S.nmF && S.finale && !S.finale.won && !S.nmF.failure) S.nmF.failure = 'time'; // v1.61.0: clock out with signal above 0
   Bus.emit('shiftOver', S);
 }
 function shiftScore(S) { const k = CONFIG.score, s = S.stats; return k.success * s.success + k.fail * s.fail + k.missed * s.missed + k.perfect * s.perfect + k.hack * s.hacks + (s.hackBonus || 0); }
@@ -4922,7 +5012,7 @@ function bossRespawnAt(S) { // stretch remaining boss waves so the last one land
 function queueBoss(S, c) { if (S.bossTT) return; /* v1.44.0: fixed timetable, a result never adds a boss call */ if (S.followQ.some(f => f.respawn && !f.done) || S.calls.some(x => x !== c && x.tpl.boss && x.stage !== 'closed' && !x.reviewed)) return; const bosses = S.bossTpls || MISSIONS_BY_SHIFT[S.idx].filter(t => t.boss); const next = bosses[(bosses.indexOf(c.tpl) + 1) % bosses.length] || c.tpl;
   S.followQ.push({ t: bossRespawnAt(S), id: next.id, district: c.district, respawn: true }); } // v1.21.0: spaced + last ≥ 1am
 function bossDamage(camp, S, c, n) {
-  if (!S.finale || S.finale.bossHP <= 0) return;
+  if (!S.finale || S.finale.bossHP <= 0) return; if (S.nmF && S.nmF.failure) return; // v1.61.0: after FAILURE (City at 0) late reports can't win it back
   let next = Math.max(0, S.finale.bossHP - n);
   // v1.21.0: cannot finish the boss before the ≥1am wave has actually spawned
   const lastT = finaleLastBossT(S);
@@ -6307,7 +6397,7 @@ function drawMap(t) {
   for (const cl of S.calls) if (cl.pairUid && cl.stage === 'pending' && cl.uid < cl.pairUid) { const o = S.calls.find(x => x.uid === cl.pairUid); if (!o || o.stage !== 'pending') continue; const [x1, y1] = mapPos(cl.pos.u, cl.pos.v), [x2, y2] = mapPos(o.pos.u, o.pos.v); g.strokeStyle = T.pair; g.setLineDash([6, 5]); g.lineWidth = 2; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
   // pins
   for (const cl of S.calls) {
-    if (cl.stage === 'closed' || (cl.reviewed && cl.returnDone)) continue; let [x, y] = mapPos(cl.pos.u, cl.pos.v); const tpl = cl.tpl;
+    if (cl.stage === 'closed' || (cl.reviewed && cl.returnDone)) continue; if (cl.nmBoss && S.nmF && typeof nmTokenDraw === 'function') continue; /* v1.61.0: drawn as the finale token */ let [x, y] = mapPos(cl.pos.u, cl.pos.v); const tpl = cl.tpl;
     let col = cl.difficulty === 'hard' ? T.hard : cl.difficulty === 'normal' ? T.normal : T.easy; let icon = callIcon(cl);
     let frac = null, urgent = false, label = null;
     if (cl.stage === 'pending') { const rem = cl.expiresAt - S.t; frac = rem / (cl.expiresAt - cl.spawnedAt); urgent = rem <= CONFIG.alarmSeconds; if (tpl.type === 'hack') col = T.hack; }
@@ -6326,10 +6416,11 @@ function drawMap(t) {
     else if (cl.stage === 'pending' && rosterPreviewMeta(UI.camp)) { const tags = (tpl.tags || []).slice(0, 2).join('/') || (tpl.type || 'call'); const meta = `👥${cl.slots} · ${tags}`; g.font = '700 9px ui-monospace,monospace'; const tw = g.measureText(meta).width + 8; g.fillStyle = 'rgba(0,0,0,0.7)'; g.fillRect(x - tw / 2, y + r + 2, tw, 13); g.fillStyle = '#5eead4'; g.fillText(meta, x, y + r + 9); }
     if (cl.willDisrupt === false && tpl.disruption && S.idx >= 2 && cl.stage === 'pending') { }
   }
+  if (S.nmF && typeof nmTokenDraw === 'function') nmTokenDraw(g, S, t, R, T); // v1.61.0 Story Shift 8 finale token (on top of the pins)
   if (S.hard && S.hard.storm) hardStrandedDraw(g, S, camp, t, R); // v1.42.0: stranded heroes wait at their rescue pin
   if (UI.debug) { $('dbg').classList.remove('hidden'); $('dbg').textContent = `t=${S.t.toFixed(1)}s seed=${S.seed}\npending=${pendingCalls(S).length} calls=${S.calls.length}\nnextSpawn=${S.nextSpawn.toFixed(1)} speed=${S.speed}x`; } else $('dbg').classList.add('hidden');
 }
-function mapHit(px, py) { if (!UI.S) return null; const R = pinRadius() + 10; let best = null, bd = 1e9; for (const cl of UI.S.calls) { if (cl.stage === 'closed' || (cl.reviewed && cl.returnDone)) continue; const [x, y] = mapPos(cl.pos.u, cl.pos.v); const d = Math.hypot(px - x, py - y); if (d < R && d < bd) { bd = d; best = cl; } } return best; }
+function mapHit(px, py) { if (!UI.S) return null; if (UI.S.nmF && typeof nmTokenHit === 'function') { const k = nmTokenHit(px, py); if (k === 'token') { nmTokenNote(UI.S); return null; } if (k) return k; } /* v1.61.0: the token wins over any pin it overlaps */ const R = pinRadius() + 10; let best = null, bd = 1e9; for (const cl of UI.S.calls) { if (cl.stage === 'closed' || (cl.reviewed && cl.returnDone)) continue; const [x, y] = mapPos(cl.pos.u, cl.pos.v); const d = Math.hypot(px - x, py - y); if (d < R && d < bd) { bd = d; best = cl; } } return best; }
 
 /* ---------- roster & queue & top ---------- */
 function buildRoster() {
@@ -7941,8 +8032,8 @@ Bus.on('bossRespawn', c => { if (UI.sim) return; if (UI.S && UI.S.finale && UI.S
 Bus.on('rogueArrives', c => { if (UI.sim) return; Sfx.alarm(); if (UI.S && UI.S.finale && UI.S.finale.rogue) radio(null, `☠ ${bossName(UI.S)} has gone rogue: ${c.tpl.title}! Win the ☠ calls to wear down their resolve (${UI.S.finale.bossHP}).`); }); // fallback Night Mayor pins announce via the 'spawn' handler
 Bus.on('cityHit', d => { if (UI.sim) return; if (d.practice) { radioLog(null, `🎓 Practice hack: no City damage.`); return; } radioLog(null, `🏙 City −${d.dmg} (${d.call.tpl.title}). City at ${d.city}${d.max ? '/' + d.max : ''}.`, 'bad'); const f = $('finale'); if (f) { f.classList.remove('hit'); void f.offsetWidth; f.classList.add('hit'); } });
 Bus.on('bossHit', d => { if (UI.sim) return; Sfx.chime(); if (UI.S && UI.S.finale && UI.S.finale.rogue) { radio(null, `☠ Hit! ${bossName(UI.S)}'s resolve down to ${d.hp}/${UI.S.finale.bossMax}.`); return; } radio(null, `☠ Hit! Night Mayor signal down to ${d.hp}/5.`); });
-Bus.on('bossDown', () => { if (UI.sim) return; Sfx.fanfare(); FX.burst(); if (UI.S && UI.S.finale && UI.S.finale.rogue) { const n = esc(bossName(UI.S)); finBanner(`☠ ${n.toUpperCase()} STANDS DOWN!<br><small>Victory. The shift ends once the open calls are done.</small>`); radio(null, `${n} stands down. Wrap up the open calls and we are done.`); return; } finBanner('☠ NIGHT MAYOR OFF THE AIR!<br><small>Victory. The shift ends once the open calls are done.</small>'); radio(null, 'The Night Mayor is off the air. Wrap up the open calls and we are done.'); });
-Bus.on('cityLost', () => { if (UI.sim) return; Sfx.thud(); shake(); finBanner('🏙 CITY LOST<br><small>Keep going: the grade is capped at C.</small>', true); radio(null, 'We lost the city tonight. Keep working, but this one is going in the record.'); });
+Bus.on('bossDown', () => { if (UI.sim) return; Sfx.fanfare(); FX.burst(); if (UI.S && UI.S.finale && UI.S.finale.rogue) { const n = esc(bossName(UI.S)); finBanner(`☠ ${n.toUpperCase()} STANDS DOWN!<br><small>Victory. The shift ends once the open calls are done.</small>`); radio(null, `${n} stands down. Wrap up the open calls and we are done.`); return; } if (UI.S && UI.S.nmF && typeof NM_FINALE_LINES !== 'undefined') { finBanner(`☠ NIGHT MAYOR OFF THE AIR!<span class="nm-fb">Silence. Then Solstice: '${esc(NM_FINALE_LINES.down)}'</span>`); radio(UI.camp && UI.camp.heroes && UI.camp.heroes.solstice ? 'solstice' : null, (UI.camp && UI.camp.heroes && UI.camp.heroes.solstice ? '' : 'Solstice: ') + "'" + NM_FINALE_LINES.down + "'"); radioLog(null, 'The Night Mayor is off the air. Wrap up the open calls and we are done.'); return; } finBanner('☠ NIGHT MAYOR OFF THE AIR!<br><small>Victory. The shift ends once the open calls are done.</small>'); radio(null, 'The Night Mayor is off the air. Wrap up the open calls and we are done.'); });
+Bus.on('cityLost', () => { if (UI.sim) return; if (UI.S && UI.S.nmF) { Sfx.thud(); shake(); return; } /* v1.61.0: the shift ends on FAILURE */ Sfx.thud(); shake(); finBanner('🏙 CITY LOST<br><small>Keep going: the grade is capped at C.</small>', true); radio(null, 'We lost the city tonight. Keep working, but this one is going in the record.'); });
 Bus.on('sabotage', sb => { if (UI.sim) return; Sfx.alarm(); radio(sb.by, `🗡 Sorry, ${UI.camp.heroes[sb.hero].codename}. Nothing personal.`); radioLog(null, `🗡 Sabotage on "${sb.call.tpl.title}": ${UI.camp.heroes[sb.hero].codename} was pulled off the call. The team was recomputed without them.`, 'bad'); if (!UI.auto) setTimeout(() => openSabotage(sb), 50); });
 Bus.on('sabotageDone', sb => { if (UI.sim) return; if (sb.result.timeout) radioLog(sb.hero, '🗡 No answer in time: hurt escaping the sabotage (+1 injury).', 'bad'); });
 Bus.on('trainingGone', c => { if (UI.sim) return; radioLog(null, `🎓 Training call closed: ${c.tpl.title} (every other call is done).`); });
@@ -8012,6 +8103,7 @@ function frame(now) {
       Sfx.musicUpdate(pendingCalls(S).length, !isPaused());
       if (UI.shiftOverPending && !UI.modals.length && !UI.hack) {
         if (typeof kickRevealQueue === 'function' && RevealPop && RevealPop.q.length) { kickRevealQueue(); }
+        else if (typeof nmFailureDue === 'function' && nmFailureDue(S)) { UI.shiftOverPending = false; nmFailureShow(S, () => { if (UI.S === S) showSummary(); }); } // v1.61.0: FAILURE red fade, then the summary
         else { UI.shiftOverPending = false; if (S.inf && typeof showInfOver === 'function') showInfOver(); else showSummary(); }
       }
       else if (UI.shiftOverPending && UI.modals.length && UI.modals[0].kind !== 'review' && UI.modals[0].kind !== 'levelup' && UI.modals[0].kind !== 'powerreveal') { closeModal(); }
@@ -9684,7 +9776,8 @@ const PRO_SCRIPT = {
   4: { title: "Billboard", open: ["Strong night, {name}. Grade {grade}. The floor stayed calm and the radio log is tidy. Corporate sent a thumbs-up emoji, which is how Corporate cries.", "Rough night, {name}. Grade {grade}. I am not angry. I am concerned, in a supportive way. Let's tighten it up tonight."], plots: ["You took down {n} of his three: the billboard, the siren, the depot assembly.", "The billboard stayed up, the siren sang, and two hundred drivers stayed in the garage. He's good at this."], mid: [{"k": "say", "t": "His face is public now. And that Old Town siren was not a malfunction, it was a rehearsal. He's testing the city's systems one at a time, quietly. Sirens first. The depot is the other half: two hundred drivers who would rather follow him than their routes."}, {"k": "say", "t": "Halvorsen called and wants a statement. I told him the statement is: you fired the wrong man."}, {"k": "join2"}], hand: "Eight heroes tonight, {name}. That's a full house. Don't try to learn all their names at once. I've been here three years and I still lead with 'hey, you.'" },
   5: { title: "Letter", open: ["Good work, {name}. Grade {grade}. I'm quietly proud of you and loudly proud of the floor.", "That was a hard one, {name}. Grade {grade}. We need more from you tonight, and I need to tell you something. So I'll make it quick."], plots: ["{n} of his three stopped: the form letters, City Hall's back door, the street mic.", "The letters landed, the back door opened for him and the chant spread. He's a step ahead of us."], mid: [{"k": "say", "t": "He's mailing copies of my letter. Every night worker got one, stamped 'THEY DO THIS TO EVERYONE.' And City Hall's back door is not random: City Hall signed off on the cuts. That's his second test."}, {"k": "say", "t": "{name}, I delivered the original. Halvorsen wanted it done warmly, so I carried it down to the booth myself. Victor read it standing up and said 'Thank you, Celeste.' Then he kept broadcasting until sunrise. I think that's when the Night Mayor started."}, {"k": "say", "t": "He doesn't hate the Desk, {name}. He hates what the Desk did, and the Desk is the only way he can reach me."}, {"k": "spot"}], hand: "Thanks for letting me finish that sentence. Not many people do. Briefing now. Wipe your eyes, it's a work day." },
   6: { title: "Blackout", open: ["Grade {grade} in a blackout, {name}. I could read your work by my own glow, which is most of my job.", "The blackout beat us, {name}. Grade {grade}. It beats everyone once. Let's make sure it's only once."], plots: ["You stopped {n} of the three: the voice in the dark, the vigil, the prison door.", "The voice stayed on, the vigil blocked the overpass and the prison door kept practising. I don't like that word."], mid: [{"k": "say", "t": "The blackout was cover. While we were blind he rehearsed on Blackstone's cell doors, over and over, like scales on a piano. Sirens, City Hall, the prison: three doors, one network. He isn't breaking in. He's checking he can open all of them at once."}, {"k": "say", "t": "Last night he said 'Good evening, Celeste' on air. Twice. He's talking to me, {name}. He wants me listening."}, {"k": "zd", "t": "Zenith and Drizzle are on the floor tonight. Zenith used to be on a cereal box. Drizzle sweats tap water and would very much like to be picked. Pick him once, for morale."}], hand: "Go. And {name}? If the lights go out again, I'll be the bright one." },
-  7: { title: "Wall", open: ["Strong shift, {name}. Grade {grade}. Whatever you're doing, don't tell Corporate, they'll want a framework.", "Not your night, {name}. Grade {grade}. We're running out of nights, so let's make tonight count."], plots: ["You stopped {n} of the three: the empty truck, the sixteen faces, the sirens.", "The truck got away, the billboards counted down and the sirens sang in sync. He said 'Thank you for testing.' To me, I think."], mid: [{"k": "say", "t": "Sixteen billboards counting down, a truck of mixing boards, every siren in three districts in sync. He isn't pranking us, {name}. He's building a broadcast: a studio, a second antenna, and one switch for every siren, screen and radio in the city."}, {"k": "say", "t": "The countdown ends in the last shift of your review. I'm sorry to say that out loud."}, {"k": "spot"}], hand: "Sleep if you can. I live here. Facilities has a form about it. See you at the briefing." }
+  7: { title: "Wall", open: ["Strong shift, {name}. Grade {grade}. Whatever you're doing, don't tell Corporate, they'll want a framework.", "Not your night, {name}. Grade {grade}. We're running out of nights, so let's make tonight count."], plots: ["You stopped {n} of the three: the empty truck, the sixteen faces, the sirens.", "The truck got away, the billboards counted down and the sirens sang in sync. He said 'Thank you for testing.' To me, I think."], mid: [{"k": "say", "t": "Sixteen billboards counting down, a truck of mixing boards, every siren in three districts in sync. He isn't pranking us, {name}. He's building a broadcast: a studio, a second antenna, and one switch for every siren, screen and radio in the city."}, {"k": "say", "t": "The countdown ends in the last shift of your review. I'm sorry to say that out loud."}, {"k": "spot"}], hand: "Sleep if you can. I live here. Facilities has a form about it. See you at the briefing." },
+  8: { title: "Tower", open: ["You got us here, {name}. Grade {grade} last night. Whatever tonight is, I'm glad it's you at that desk.", "Last night was rough, {name}. Grade {grade}. It's still you I want at that desk tonight."], plots3: ["You stopped {x} of his 21 plans. The city goes in at {city} tonight. He's rattled.", "You stopped {x} of his 21 plans. The city goes in at {city} tonight. We're even.", "You stopped {x} of his 21 plans. The city goes in at {city} tonight. He's ahead, and he knows it."], plots: [], mid: [{"k": "say", "t": "Here's his plan. At midnight he takes every screen in the city, every radio and every siren, and goes live from the Tower: the second antenna, the pirate studio, one switch. His pitch is simple: 'The Desk is run by ex-villains. They can't hold the night. Crown me.' If we fail tonight, the city believes him."}, {"k": "say", "t": "We cut the antenna, storm the studio and pull the plug. You send the heroes. You'll see him on the map, moving around the city. When he stops, that's a strike window. Take it."}, {"k": "say", "t": "He asked for me by name. I'll be on call. If it goes wrong, I'm coming down. I owe him something better than a form letter."}, {"k": "name", "t": "Good luck, {name}. See? First try. Don't make it weird.", "torrance": "Good luck, Torrance. Huh. That's real? I owe the universe an apology."}], hand: "Go. Briefing, then START SHIFT. The city's listening." } // v1.61.0 (plan nd-v1600-pros n:8): the reveal
 };
 function proHero(c, id) { return (c.heroes && c.heroes[id]) || (typeof heroDef === 'function' ? heroDef(id) : null); }
 function proHeroName(c, id) { const h = proHero(c, id); return h ? h.codename : id; }
@@ -9701,23 +9794,27 @@ function proCtx(c, id) {
     const withLine = roster.filter(x => PRO_HERO_LINES[x]); const fresh = withLine.filter(x => !used.has(x)); const pool = fresh.length ? fresh : withLine;
     if (pool.length) spot = pool[(((c.seed >>> 0) % 997) + id * 31) % pool.length];
   }
-  return (c.pro.ctx[id] = { grade, n, joiners, spot });
+  const o = { grade, n, joiners, spot };
+  if (S && S.plots3) { o.n = null; const N = c.nm; if (N && N.shifts && Object.keys(N.shifts).length) { o.x = N.stopped | 0; o.city = typeof nmStartCity === 'function' ? nmStartCity(c) : 100; } } // v1.61.0 Prologue 8: all 21 plots + the City start
+  return (c.pro.ctx[id] = o);
 }
 function proBeatsN(c, id) {
   const S = PRO_SCRIPT[id], x = proCtx(c, id), out = [], sub = (s, m) => String(s).replace(/\{(\w+)\}/g, (a, k) => m[k] !== undefined ? m[k] : a);
   if (x.grade) out.push({ t: sub(['S', 'A', 'B'].includes(x.grade) ? S.open[0] : S.open[1], { grade: x.grade }) });
   if (x.n !== null && x.n !== undefined) out.push({ t: sub(x.n >= 2 ? S.plots[0] : S.plots[1], { n: x.n }) });
+  if (S.plots3 && x.x !== undefined) out.push({ t: sub(S.plots3[x.x >= 15 ? 0 : x.x >= 8 ? 1 : 2], { x: x.x, city: x.city }) });
   for (const m of S.mid) {
     if (m.k === 'say') out.push({ t: m.t });
     else if (m.k === 'join1') { const j = x.joiners[0]; if (j) out.push({ t: proHeroName(c, j) + ' joins tonight.', spot: [{ id: j, line: PRO_HERO_LINES[j] || '' }].filter(s => s.line) }); }
     else if (m.k === 'join2') { const js = x.joiners.slice(0, 2); if (js.length === 2) out.push({ t: 'Two more join tonight: ' + proHeroName(c, js[0]) + ' and ' + proHeroName(c, js[1]) + '.', spot: js.map(j => ({ id: j, line: PRO_HERO_LINES[j] || '' })).filter(s => s.line) }); else if (js.length === 1) out.push({ t: proHeroName(c, js[0]) + ' joins tonight.', spot: [{ id: js[0], line: PRO_HERO_LINES[js[0]] || '' }].filter(s => s.line) }); }
     else if (m.k === 'spot') { if (x.spot) out.push({ t: 'Quick note on ' + proHeroName(c, x.spot) + ':', spot: [{ id: x.spot, line: PRO_HERO_LINES[x.spot] }] }); }
+    else if (m.k === 'name') out.push({ t: /^\s*torrance\s*$/i.test(dispName(c)) ? m.torrance : m.t });
     else if (m.k === 'zd') out.push({ t: m.t, crew: ['zenith', 'drizzle'].filter(h => proHero(c, h)) });
   }
   out.push({ t: S.hand, last: 'TO THE BRIEFING ▶' });
   return out;
 }
-const PRO_ART = { 2: 'art/prologue-2.webp', 3: 'art/prologue-3.webp', 4: 'art/prologue-4.webp', 5: 'art/prologue-5.webp', 6: 'art/prologue-6.webp', 7: 'art/prologue-7.webp' };
+const PRO_ART = { 2: 'art/prologue-2.webp', 3: 'art/prologue-3.webp', 4: 'art/prologue-4.webp', 5: 'art/prologue-5.webp', 6: 'art/prologue-6.webp', 7: 'art/prologue-7.webp', 8: 'art/prologue-8.webp' };
 for (const k in PRO_SCRIPT) PRO[k] = { title: 'The ' + PRO_SCRIPT[k].title.toLowerCase(), art: PRO_ART[k], beats: c => proBeatsN(c, +k) };
 function proLive(id) { return !!(CONFIG.prologue && Array.isArray(CONFIG.prologue.live) && CONFIG.prologue.live.includes(id) && PRO[id] && (id === 1 || CONFIG.prologue.shifts !== false)); } // v1.60.0: CONFIG.prologue.shifts = Prologues 2-7
 function proDue(c) { const id = (c.shiftIdx | 0) + 1; if (!proLive(id)) return 0; return c.pro && c.pro.seen && c.pro.seen[id] ? 0 : id; }
@@ -9835,5 +9932,89 @@ function nmResultHTML(S, how) { return `<div class="note ${how === 'stopped' ? '
 function nmSummaryHTML(S, r) { const C = CONFIG.nightMayor || {};
   return `<div class="card nm-sum"><h3>${nmFaceTag(26)} The Night Mayor</h3><p class="txt">Plots stopped tonight: <b>${r.stopped} of ${r.total}</b>. The city will pay ${C.cityHit || 9} for each that got through, down to ${C.cityFloor || 30}.</p><p class="txt nm-quip">${esc(nmLine(S ? S.idx : 0, r.lost === 0))}</p></div>`; }
 Bus.on('nmPlot', d => { if (UI.sim || !UI.S) return; radio(null, '🎩 ' + nmLine(d.shift, d.stopped)); });
+
+/* ================= v1.61.0 SHIFT 8 FINALE TOKEN + FAILURE (Craig t294u, plan bd47b90b Part 3) =================
+   One big Night Mayor token: 1.8x a pin wandering, 2.1x while a boss mission is open (no separate pin). Tap target =
+   visual radius + 10 px and it wins over any pin it overlaps. Reduced motion / Reduce effects: no bob, spin, glitch or
+   ripples, 12 s hops with a quick fade, two still red rings when open, FAILURE red at once at 60%. */
+const NMT = { disp: null, trail: [], trailT: 0, hopAt: -1e9, hopPos: null, hopFade: 0, openUid: null, openAt: 0, goneAt: null, announced: null };
+function nmTokenStyle() { const L = (typeof LookState !== 'undefined' && LookState.look) || 'current'; return { comic: L === 'comic', crt: L === 'crt', neon: L === 'neon', clean: L === 'clean' }; }
+function nmTokenState(S) { const F = S && S.nmF; if (!F) return null; const c = typeof nmFinaleOpen === 'function' ? nmFinaleOpen(S) : null;
+  if (F.gone) return { k: 'gone' }; if (!c) return { k: 'wander' }; if (c.stage === 'pending') return { k: 'pulse', c };
+  if (typeof reviewable === 'function' && reviewable(c)) return { k: 'review', c }; return { k: 'busy', c }; }
+function nmStar(g, x, y, n, r1, r2, rot) { g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = rot + i * Math.PI / n, rr = i % 2 ? r1 : r2; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); }
+function nmTokenDraw(g, S, t, R, T) { const F = S && S.nmF; if (!F) { NMT.disp = null; return; }
+  const st = nmTokenState(S), LV = lookLive(), Y = nmTokenStyle(), now = performance.now() / 1000;
+  if (!NMT.announced || NMT.announced !== F) { NMT.announced = F; NMT.trail = []; NMT.goneAt = null; NMT.hopPos = null; NMT.openUid = null; nmFinaleAnnounce(S); }
+  if (st.k === 'gone') { if (NMT.goneAt === null) NMT.goneAt = now; }
+  const fadeOut = st.k === 'gone' ? 1 - Math.min(1, (now - NMT.goneAt) / (LV ? 1.4 : 0.4)) : 1; if (fadeOut <= 0) { NMT.disp = null; return; }
+  // position: open call = its pin spot (where he stopped); reduced motion hops every 12 s
+  let u = F.tok.u, v = F.tok.v; if (st.c) { u = st.c.pos.u; v = st.c.pos.v; }
+  let alpha = fadeOut;
+  if (!LV && st.k === 'wander') { if (!NMT.hopPos || now - NMT.hopAt >= 12) { NMT.hopPos = { u, v }; NMT.hopAt = now; } u = NMT.hopPos.u; v = NMT.hopPos.v; alpha *= Math.min(1, 0.25 + (now - NMT.hopAt) / 0.3); }
+  else if (!LV) NMT.hopPos = null;
+  let [x, y] = mapPos(u, v); const open = st.k === 'pulse', held = !!st.c;
+  if (held && NMT.openUid !== st.c.uid) { NMT.openUid = st.c.uid; NMT.openAt = now; } if (!held) NMT.openUid = null;
+  const grow = held && LV ? Math.min(1, (now - NMT.openAt) / 0.25) : 1, r = R * (held ? 1.8 + 0.3 * grow : 1.8);
+  if (LV && st.k === 'wander') y += 3 * Math.sin(now * 2 * Math.PI / 2.4);
+  // dotted purple trail while wandering
+  if (LV && st.k === 'wander') { if (now - NMT.trailT > 0.35) { NMT.trailT = now; NMT.trail.push([u, v]); if (NMT.trail.length > 18) NMT.trail.shift(); } }
+  else if (held) NMT.trail = [];
+  g.save(); g.globalAlpha = alpha;
+  if (LV && NMT.trail.length > 1) { NMT.trail.forEach((p, i) => { const [tx, ty] = mapPos(p[0], p[1]); if (Math.hypot(tx - x, ty - y) < r) return; g.fillStyle = `rgba(170,90,255,${0.12 + 0.5 * i / NMT.trail.length})`; g.beginPath(); g.arc(tx, ty, 2.6, 0, 7); g.fill(); }); }
+  const main = open ? '#ff2a3d' : '#9b3dff', mainSoft = open ? 'rgba(255,42,61,' : 'rgba(155,61,255,';
+  // heavy glow
+  if (!Y.clean) { const gr = g.createRadialGradient(x, y, r * 0.6, x, y, r * (Y.neon ? 2.3 : 1.9)); gr.addColorStop(0, mainSoft + (Y.neon ? '0.55)' : '0.38)')); gr.addColorStop(1, mainSoft + '0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * (Y.neon ? 2.3 : 1.9), 0, 7); g.fill(); }
+  // soundwave rings (2 faint static) + one expanding every 2.4 s
+  g.lineWidth = 1.5; g.strokeStyle = mainSoft + '0.28)'; [1.5, 1.72].forEach(k => { g.beginPath(); g.arc(x, y, r * k, 0, 7); g.stroke(); });
+  if (LV && !open) { const p = (now % 2.4) / 2.4; g.strokeStyle = mainSoft + (0.55 * (1 - p)).toFixed(3) + ')'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r * (1.1 + 0.9 * p), 0, 7); g.stroke(); }
+  // red ping rings when a boss mission is open
+  if (open) { if (LV) { for (const off of [0, 0.6]) { const p = ((now + off) % 1.2) / 1.2; g.strokeStyle = `rgba(255,42,61,${(0.85 * (1 - p)).toFixed(3)})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r * (1.15 + 0.8 * p), 0, 7); g.stroke(); } }
+    else { g.strokeStyle = 'rgba(255,42,61,0.85)'; g.lineWidth = 3; [1.45, 1.75].forEach(k => { g.beginPath(); g.arc(x, y, r * k, 0, 7); g.stroke(); }); } }
+  // spiked signal-burst halo
+  const rot = LV ? now * 2 * Math.PI / (open ? 3 : 9) : 0; nmStar(g, x, y, 14, r * 1.08, r * 1.34, rot);
+  g.fillStyle = mainSoft + (Y.clean ? '0.9)' : '0.82)'); if (!Y.clean) { g.shadowColor = main; g.shadowBlur = Y.neon ? 26 : 14; } g.fill(); g.shadowBlur = 0;
+  if (Y.comic) { g.lineWidth = 3; g.strokeStyle = '#000'; g.stroke(); }
+  // red / cyan broadcast split (not Clean); jolts every ~7 s for 0.1 s
+  if (!Y.clean) { const jolt = LV && (now % 7.3) < 0.1, o = jolt ? 4 : 1.4; g.lineWidth = 2; g.strokeStyle = 'rgba(255,40,70,0.75)'; g.beginPath(); g.arc(x - o, y, r * 1.02, 0, 7); g.stroke(); g.strokeStyle = 'rgba(40,240,255,0.7)'; g.beginPath(); g.arc(x + o, y, r * 1.02, 0, 7); g.stroke(); }
+  // thick ring + face disc
+  g.fillStyle = T.back || '#0b0b14'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  g.lineWidth = Math.max(4, r * 0.15); g.strokeStyle = main; g.beginPath(); g.arc(x, y, r * 0.93, 0, 7); g.stroke();
+  if (Y.comic) { g.lineWidth = 2.5; g.strokeStyle = '#000'; g.beginPath(); g.arc(x, y, r * 1.0, 0, 7); g.stroke(); }
+  if (!nmDrawFace(g, x, y, r * 0.84)) { g.fillStyle = '#fff'; g.font = `800 ${Math.round(r * 0.9)}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🎩', x, y + 1); }
+  if (Y.crt) { g.save(); g.beginPath(); g.arc(x, y, r * 0.86, 0, 7); g.clip(); g.fillStyle = 'rgba(255,176,58,0.16)'; g.fillRect(x - r, y - r, r * 2, r * 2); g.fillStyle = 'rgba(0,0,0,0.22)'; for (let yy = y - r; yy < y + r; yy += 3) g.fillRect(x - r, yy, r * 2, 1); g.restore(); }
+  // countdown ring (pending) / busy ring (crew on the job)
+  if (open) { const c = st.c, frac = clamp((c.expiresAt - S.t) / Math.max(1, c.expiresAt - c.spawnedAt), 0, 1); g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, r * 1.0 + 3, -Math.PI / 2, -Math.PI / 2 + 6.283 * frac); g.stroke(); }
+  else if (st.k === 'busy') { const c = st.c; g.strokeStyle = T.busy || '#7dd3fc'; g.lineWidth = 4; const fr = c.stage === 'work' ? c.stageT / c.work : 1; g.beginPath(); g.arc(x, y, r * 1.0 + 3, -Math.PI / 2, -Math.PI / 2 + 6.283 * clamp(fr, 0, 1)); g.stroke(); }
+  // badges and labels
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (open) { const bw = 62, bh = 18, bx = x - bw / 2, by = y - r * 1.36 - bh - 4; g.fillStyle = '#c4001f'; if (!Y.clean) { g.shadowColor = '#ff2a3d'; g.shadowBlur = 12; } g.beginPath(); g.roundRect ? g.roundRect(bx, by, bw, bh, 5) : g.rect(bx, by, bw, bh); g.fill(); g.shadowBlur = 0;
+    if (Y.comic) { g.lineWidth = 2; g.strokeStyle = '#000'; g.stroke(); } const lampOn = !LV || Math.sin(now * 8) > -0.3; g.fillStyle = lampOn ? '#ffe2e6' : '#7a0012'; g.beginPath(); g.arc(bx + 10, by + bh / 2, 3.6, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.font = '900 11px ui-monospace,monospace'; g.fillText('ON AIR', bx + bw / 2 + 6, by + bh / 2 + 0.5);
+    const lab = '☠ STRIKE NOW'; g.font = '800 11px ui-monospace,monospace'; const tw = g.measureText(lab).width + 10; g.fillStyle = 'rgba(0,0,0,0.78)'; g.fillRect(x - tw / 2, y + r * 1.36 + 2, tw, 16); g.fillStyle = '#ff6b7a'; g.fillText(lab, x, y + r * 1.36 + 10.5); }
+  else if (st.k === 'busy') { const c = st.c, lab = c.stage === 'work' ? Math.ceil(Math.max(0, c.work - c.stageT)) + 's' : c.stage === 'travel' ? '➜ EN ROUTE' : '↩'; g.font = '800 11px ui-monospace,monospace'; const tw = g.measureText(lab).width + 10; g.fillStyle = 'rgba(0,0,0,0.75)'; g.fillRect(x - tw / 2, y - r * 1.36 - 20, tw, 16); g.fillStyle = '#3ef0ff'; g.fillText(lab, x, y - r * 1.36 - 12); }
+  else if (st.k === 'review') { const bx = x + r * 0.78, by = y - r * 0.78, br = Math.max(10, r * 0.34); g.fillStyle = T.back || '#000'; g.beginPath(); g.arc(bx, by, br + 2, 0, 7); g.fill(); g.fillStyle = T.review || '#ffd84d'; g.beginPath(); g.arc(bx, by, br, 0, 7); g.fill(); g.fillStyle = '#000'; g.font = `900 ${Math.round(br * 1.3)}px system-ui,sans-serif`; g.fillText('★', bx, by + 1);
+    const lab = 'REVIEW'; g.font = '800 11px ui-monospace,monospace'; const tw = g.measureText(lab).width + 10; g.fillStyle = T.review || '#ffd84d'; g.fillRect(x - tw / 2, y - r * 1.36 - 20, tw, 16); g.fillStyle = '#000'; g.fillText(lab, x, y - r * 1.36 - 12); }
+  if (st.k === 'gone' && LV) { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? 'rgba(40,240,255,0.35)' : 'rgba(255,40,70,0.35)'; g.fillRect(x - r * 1.3 + Math.random() * r * 0.3, y - r + Math.random() * r * 2, r * 2.6, 2 + Math.random() * 3); } }
+  g.restore();
+  NMT.disp = { x, y, r, hit: r + 10, st: st.k, uid: st.c ? st.c.uid : null };
+}
+function nmTokenHit(px, py) { // 'token' (no mission: note), a call, or null (not on the token)
+  const D = NMT.disp, S = UI.S; if (!D || !S || !S.nmF || S.over) return null; if (Math.hypot(px - D.x, py - D.y) > D.hit) return null;
+  const c = nmFinaleOpen(S); return c || 'token'; }
+function nmTokenNote(S) { const F = S.finale || {}; toast(`🎩 Night Mayor, signal ${F.bossHP}/${F.bossMax || 5}, on the move.`, 2200); }
+function nmFinaleAnnounce(S) { if (UI.sim || !S || !S.nmF || S.nmF.announced) return; S.nmF.announced = true;
+  setTimeout(() => { if (UI.S !== S || S.over) return; finBanner(`📻 THE NIGHT MAYOR IS ON AIR<span class="nm-fb">${esc(NM_FINALE_LINES.start)}</span>`); radio(null, '📻 ' + NM_FINALE_LINES.start);
+    if (S.nmF.cityStart < 100) radioLog(null, `🏙 The city starts at ${S.nmF.cityStart}: ${(UI.camp.nm && UI.camp.nm.lost) | 0} of his plots got through.`, 'bad'); }, 600); }
+Bus.on('nmFinaleStop', d => { if (UI.sim || !UI.S) return; try { Sfx.tone(70, 1.3, 'sawtooth', 0.05, 0, 55); Sfx.noise(0.07, 0.12, 3200, 0.02, 2); } catch (e) { }
+  const c = d.call; radio(null, '☠ ' + (c.tpl.type === 'hack' ? c.tpl.title + ': ' : '') + (c.tpl.caller || c.tpl.title)); });
+Bus.on('nmFinaleResume', () => { });
+function nmFailureDue(S) { return !!(S && S.nmF && S.nmF.failure && S.over && !(S.finale && S.finale.won) && !S.nmF.failShown); }
+function nmFailureShow(S, done) { S.nmF.failShown = true; const LV = lookLive(), Y = nmTokenStyle();
+  const el = h('div', 'nm-fail' + (LV ? '' : ' nm-fail-now') + (Y.comic ? ' comic' : '')); el.setAttribute('role', 'alert');
+  el.innerHTML = `<div class="nm-fail-red"></div><div class="nm-fail-txt"><b>FAILURE</b><small>${esc(NM_FINALE_LINES.fail)}</small><em>${S.nmF.failure === 'city' ? 'The city fell.' : 'Time ran out with his signal still up.'}</em></div>`;
+  document.body.appendChild(el); try { Sfx.thud(); Sfx.tone(60, 2.2, 'sawtooth', 0.06, 0.2, 40); } catch (e) { }
+  let fin = false; const end = () => { if (fin) return; fin = true; el.remove(); done(); };
+  const hold = LV ? 7000 : 4500; setTimeout(end, hold); setTimeout(() => { el.addEventListener('click', end); }, LV ? 2600 : 1200); }
 
 </script></body></html>
