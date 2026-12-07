@@ -1164,6 +1164,11 @@ html.hero-art #roster .hc.nd-resting {
   outline: 2px dashed #c5c9d4;
   outline-offset: -3px;
 }
+/* v1.60.0 Night Mayor plots */
+.nm-warn,.nm-res{display:flex;gap:8px;align-items:center}
+.nm-face{border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 2px #9b5cff,0 0 8px #9b5cff88;vertical-align:middle;object-fit:cover}
+.nm-sum h3{display:flex;gap:8px;align-items:center}
+.nm-sum .nm-quip{font-style:italic;opacity:.9}
 
 /* ================= v1.9.0 LOOKS (visual only) ================= */
 @font-face{font-family:"ND Bangers";src:url(fonts/bangers.woff2) format("woff2");font-display:swap}
@@ -1702,7 +1707,10 @@ html.reduce-fx #ta-scene .ta-rain{display:none}
 .pro.pro-out{opacity:0}
 .pro-art{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 20%,#3a2a0a,#0a0d1c 70%)}
 .pro-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 14%}
-@media (min-aspect-ratio:1/1){.pro-art img{object-fit:contain;object-position:50% 50%}}
+/* v1.60.0: keep each scene's readable text on screen on tall phones (the art is 9:16, phones are taller) */
+.pro[data-pro="2"] .pro-art img{object-position:0% 14%}
+.pro[data-pro="4"] .pro-art img,.pro[data-pro="6"] .pro-art img,.pro[data-pro="7"] .pro-art img{object-position:100% 14%}
+@media (min-aspect-ratio:1/1){.pro-art img,.pro[data-pro] .pro-art img{object-fit:contain;object-position:50% 50%}}
 .pro-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,4,12,.45) 0,rgba(2,4,12,0) 16%,rgba(2,4,12,0) 36%,rgba(4,6,16,.8) 72%,rgba(4,6,16,.95) 100%)}
 .pro-top{position:absolute;top:calc(var(--sat) + 10px);left:calc(var(--sal) + 10px);right:calc(var(--sar) + 10px);display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:2}
 .pro-pill{font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:1.5px;padding:7px 11px;border-radius:999px;background:rgba(5,8,20,.72);border:1px solid rgba(255,255,255,.25);color:#fde7a6}
@@ -1798,7 +1806,7 @@ html[data-look="comic"] #screen .pro-card p{color:#111}
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.59.0';
+<script>window.ND_VERSION='nd-v1.60.0';
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -1895,7 +1903,8 @@ const CONFIG = {
   v150: { settings: true }, // v1.50.0 (Craig t227u/t228u): slim title with one SETTINGS button (full-screen Settings, 5 sections), Seed box on the New Campaign screen. Off = v1.49.0 title.
   v151: { modes: true }, // v1.51.0 (Craig t229u/t230u): Campaign Mode + Infinite Dispatch Mode screens; Infinite Shift renamed to Infinite Dispatch. Off = v1.50.0 title and wording.
   v154: { powers: true, briefingTools: true, heroSwitch: true }, // v1.54.0 (Craig t245u): one active per path, briefing Powers + Desk Tools panels, hero-info roster switch. Off = v1.51.0 gameplay.
-  prologue: { enabled: true, live: [1] }, // v1.59.0 (Craig t284u-t292u): Story only. Dispatcher name screen + the per-shift prologue framework; only Prologue 1 is live (live lists which prologue numbers play). Off = v1.58.0 flow (no name screen, no prologue).
+  nightMayor: { missions: true, at: [0.22, 0.52, 0.80], jitter: 0.04, cityHit: 9, cityFloor: 30 }, // v1.60.0 (Craig t293u): 3 Night Mayor plot calls per Story shift 1-7 (own seeded stream). Off = v1.59.0 decks. cityHit / cityFloor are only shown in v1.60.0; the Shift 8 penalty applies in v1.61.0.
+  prologue: { enabled: true, live: [1, 2, 3, 4, 5, 6, 7], shifts: true }, // v1.59.0 (Craig t284u-t292u): Story only. Dispatcher name screen + the per-shift prologue framework; only Prologue 1 is live (live lists which prologue numbers play). Off = v1.58.0 flow (no name screen, no prologue).
   titleArt: true, // v1.58.0 (Craig t273u-t281u): animated title art, one concept per look (City on Call, Splash panels, Billboard, Radar boot, Night Route), random heroes each visit (no Comptroller), button dock. Off = v1.57.0 title.
   heroArt: true, // v1.56.0 (Craig t261u): approved portraits on the hero info screen + face tokens in place of emoji / map glyphs. Off = v1.55.0 icons and info layout.
   v149: { hudColor: true }, // v1.49.0 (Craig t222u-t226u): one hacking counter everywhere in the Kill Switch style: colour emoji ⚡ ⛏️ 🗝️, 📁x/y instead of FILES, red ❤️ hearts (lost = same heart dimmed grey), ❤️∞ unlimited, REBOOT −1❤️; off = v1.48.0
@@ -2610,6 +2619,43 @@ const HACK_EXTRA_MISSIONS = [
   // s8_30 is the hand-made finale map (never fogged or inverted in play); its list is trimmed too so the data says what the map does.
   for (const [id, keep] of Object.entries(HACK_SOLO_TRICK)) { const t = MISSION_BY_ID[id]; if (t && t.hack) t.hack = Object.assign({}, t.hack, { features: hackSoloTrick(t.hack.features, keep) }); }
 })();
+
+/* ================= v1.60.0 NIGHT MAYOR STORY MISSIONS (Craig t284u-t293u, plan bd47b90b Part 2) =================
+   21 citizen calls about the Night Mayor's plan, 3 per shift in Story Shifts 1-7 (Easy / Normal / Hard). Added on top of the
+   normal deck after it is built; never in the used-mission bag (Random Calls, Infinite and old saves are unaffected).
+   Timing, district and position come from their own seeded stream (S.seed ^ NM salt): S.spawnRng is never drawn for them.
+   v1.60.0 only TRACKS plots (camp.nm); the Shift 8 City penalty (9 per plot that got through, floor 30) is v1.61.0.
+   Row: [shift, id, title, caller line, hints, difficulty, slots, req CMB/END/AGI/PRS/WIT, base XP, work s, plot beat] */
+const NM_RAW = [["1","nm1_1","Dead Air on Channel 9","Dispatch? Every cab radio at the Harbor just started reading road closures that don't exist. Same smooth voice every time, and it signs off 'good night, night workers.'","Trace the signal (WIT). Reach the relay box on the pier (AGI).","easy","1","1/1/4/1/6","160","10","First time anyone hears him."],["1","nm1_2","Free Radios at the Night Market","Night market here. Somebody is handing out free radios, all tuned to one station. People just stand there listening and smiling. Please make it stop.","Win the crowd (PRS). Find the station (WIT).","easy","1","1/1/1/5/4","160","10","He starts recruiting by radio."],["1","nm1_3","The Booth Under the Tower","Broadcast Tower security. The old dispatch booth in the basement is lit up. Nobody has had a key since the layoffs. There's a half-eaten sandwich and a note: 'Still on the air.'","Read the logs (WIT). Get past the sealed door (CMB). Keep staff calm (PRS).","normal","2","3/1/1/5/8","270","12","His old booth. Players see where it began."],["2","nm2_1","Free Cake, One Condition","Diner owner. My whole night crew is in the back booth chanting along to a radio. Somebody sent a free cake with a card: 'The Night Mayor sees you.' They won't take my orders anymore.","Win the room back (PRS). Spot what's wrong with the cake (WIT).","normal","1","1/1/1/6/5","210","10","He courts the forgotten night workers."],["2","nm2_2","Flyers on Every Windshield","Garage attendant. Someone papered every windshield on level three: 'Who watches the night? Vote Night Mayor.' The flyers are still warm and the printer van is leaving!","Catch the van (AGI). Talk the volunteers down (PRS). Read the route (WIT).","normal","2","1/1/6/5/4","270","12","A campaign takes shape."],["2","nm2_3","The Pirate Signal","Ham radio club. A signal is bouncing between three rooftops and it isn't ours. Sounds like a studio. Someone just said: 'One, two. Night Mayor, check.'","Triangulate (WIT). Climb the rooftops (AGI). Force the lockbox (CMB).","normal","2","2/1/3/1/9","270","12","The hidden studio is broadcasting."],["3","nm3_1","Billboard Overnight","Sign-shop owner. A brand new billboard just went up on Neon Row. No permit, no crew, no ladder marks. It says 'WELCOME BACK, NIGHT SHIFT' over a grinning man in a top hat.","Climb (AGI). Cut it loose (CMB). Check the wiring (WIT).","normal","2","6/1/5/1/3","270","12","His face goes public."],["3","nm3_2","The Siren Chirp","Weather Service. One storm siren in Old Town chirped at 3 AM. Twice. No storm. Maintenance says nothing is wrong. Then it played a tune.","Trace the control box (WIT). Calm the neighbours (PRS).","normal","2","1/1/3/4/9","270","12","Test one: the storm sirens."],["3","nm3_3","Assembly at the Bus Depot","Depot manager. Every night driver is holding an 'assembly' in the garage. Two hundred of them, polite, with signs. They won't take their routes. That's what's scary.","Charm the room (PRS). Hold the line (CMB). Stay calm (END).","normal","3","5/4/1/7/3","290","14","Followers organise."],["4","nm4_1","Form Letters in the Break Room","Regional office mailroom. Someone mailed every night worker a firing letter: 'Dear valued employee...' stamped 'THEY DO THIS TO EVERYONE.' People are walking off mid-shift.","Reassure the staff (PRS). Trace the postmark (WIT).","normal","2","1/1/1/7/6","270","12","Victor's story, used against the Desk."],["4","nm4_2","City Hall's Back Door","City Hall night clerk. The back door alarm went off. Then off. Then someone typed in the code. I'm alone in the building. I think.","Get there fast (AGI). Reset the lock (WIT). Force it if you must (CMB).","normal","3","3/1/6/1/8","290","14","Test two: the City Hall back door."],["4","nm4_3","Midnight Street Mic","Street vendor. A man with a megaphone has the whole block repeating a chant. It's the Night Mayor's, word for word. They're blocking the ambulance route!","Charm the crowd (PRS). Shoulder through (CMB). Find a detour (WIT).","normal","3","4/2/1/7/5","290","14","The chant spreads."],["5","nm5_1","A Voice in the Dark","Tower super. The whole building is dark but the lobby TV is on, and a man in a top hat says: 'Don't be afraid of the dark. I'm keeping it for you.' Nobody can turn it off.","Calm the lobby (PRS). Find the feed (WIT). Take the stairs (END).","normal","2","1/3/1/6/7","270","12","He uses the blackout."],["5","nm5_2","Candle Vigil on the Overpass","Traffic control. A candlelit 'vigil' just blocked the overpass during the blackout. Hundreds of people, all humming the same jingle. Ambulances can't pass.","Charm the crowd (PRS). Endure the crush (END). Clear a lane (CMB).","normal","3","3/6/1/7/3","290","14","Followers block the city."],["5","nm5_3","The Prison Door Buzzes","Blackstone night warden. One cell door unlatched itself in the blackout, clicked shut, then did it again. Like it's practicing.","Trace the relay (WIT). Move fast (AGI). Hold the block (CMB). Calm the inmates (PRS).","hard","3","5/3/4/5/10","500","16","Test three: the Blackstone prison doors."],["6","nm6_1","The Empty Truck","Warehouse guard. A truck full of soundproofing, mixing boards and tube amps just drove off the dock with nobody in the cab. It's heading for the highway!","Chase it (AGI). Stop it (CMB). Find who's steering (WIT).","normal","3","6/1/8/2/3","290","14","He is building a bigger studio."],["6","nm6_2","Sixteen Faces at Once","Sign engineers, Neon Row. Sixteen billboards just went live at once. Same face. They're counting down from ten.","Pull the plug (WIT). Climb (AGI). Calm the crowd (PRS). Tear a frame down (CMB).","hard","3","5/2/4/7/9","500","16","The countdown to the finale begins."],["6","nm6_3","Thank You for Testing","Weather Service. Sirens in three districts just went off for ninety seconds, in sync. A voice said 'Thank you for testing.' People are running for shelters that aren't open.","Shut it down (WIT). Guide the crowd (PRS). Endure the noise (END).","hard","3","2/6/3/5/10","500","16","Test one, scaled up."],["7","nm7_1","Bonfire at the Bus Depot","Depot manager. Somebody set fire to the seat stacks behind the garage. Banners everywhere: 'THE NIGHT MAYOR PROVIDES.' The flames are spreading to the fuel pumps!","Push through the smoke (END). Clear the pumps (CMB). Think fast (WIT).","hard","3","7/7/3/4/6","500","16","Followers start fires."],["7","nm7_2","Payday Riot","Plaza security. The payday crowd just turned. Followers in purple scarves are handing out bricks and someone keeps shouting 'Crown him!' It's getting loud.","Charm the crowd (PRS). Hold the line (CMB). Stay on your feet (END).","hard","3","8/5/2/7/5","500","16","Followers riot."],["7","nm7_3","A Second Antenna","Broadcast Tower engineer. Orange-vest crews are bolting a second antenna onto the mast in the middle of the night. No paperwork, all humming. The mast is swaying!","Climb (AGI). Force the bolts (CMB). Trace the wiring (WIT).","hard","4","7/4/8/3/9","500","18","Sets up the finale antenna."]];
+const NM_MISSIONS = [], NM_BY_SHIFT = [];
+(function () {
+  for (const r of NM_RAW) {
+    const sh = +r[0], hints = r[4].split(/\.\s*/).map(s => s.trim()).filter(Boolean).map(s => s.replace(/^(.*?) \((CMB|END|AGI|PRS|WIT)\)$/, '[[$1|$2]]'));
+    const goals = r[4].split(/\.\s*/).map(s => s.trim()).filter(Boolean).map(s => s.replace(/ \((CMB|END|AGI|PRS|WIT)\)$/, ''));
+    const t = { id: r[1], title: r[2], text: r[3] + ' ' + hints.join('. ') + '.', caller: r[3], hints, req: r[7].split('/').map(Number), slots: +r[6], difficulty: r[5], workTime: +r[9], baseXP: +r[8],
+      type: 'standard', tags: ['nightmayor'], minShift: sh, mission: true, shift: sh, base: 'stat', traits: [], category: 'Night Mayor', goals, nm: true, nmBeat: r[10] };
+    NM_MISSIONS.push(t); (NM_BY_SHIFT[sh - 1] = NM_BY_SHIFT[sh - 1] || []).push(t); MISSION_BY_ID[t.id] = t; // lookup only: never in MISSION_TEMPLATES / MISSIONS_BY_SHIFT
+  }
+})();
+function nmOn() { return !!(CONFIG.nightMayor && CONFIG.nightMayor.missions); }
+function nmRng(S, salt) { return mulberry32(((S.seed >>> 0) ^ 0x6E4D7A59 ^ Math.imul((salt >>> 0) + 1, 0x85EBCA6B)) >>> 0); }
+function nmInject(camp, S) { // after buildDeck: 3 extra deck entries at ~22% / 52% / 80% of the shift (+/- jitter), their own stream
+  if (!nmOn() || !S || !S.deckMode || S.inf || (camp && camp.inf) || camp.missionSet !== 'v1.8' || (S.plan && S.plan.finale) || S.idx > 6) return;
+  const list = NM_BY_SHIFT[S.idx]; if (!list || !list.length) return;
+  const C = CONFIG.nightMayor, r = nmRng(S, 0), sec = S.seconds || CONFIG.shiftSeconds;
+  list.forEach((t, i) => S.deck.push({ t: clamp((C.at[i] !== undefined ? C.at[i] : (i + 1) / (list.length + 1)) * sec + (r() * 2 - 1) * C.jitter * sec, 1, S.spawnStopAt - 1), tpls: [t], nm: true }));
+  S.deck.sort((a, b) => a.t - b.t); S.expected += list.length; S.plan = Object.assign({}, S.plan, { expected: S.expected });
+  S.nm = { ids: list.map(t => t.id) };
+}
+function nmSpawn(camp, S, t) { const keep = S.spawnRng; S.spawnRng = nmRng(S, 100 + S.nm.ids.indexOf(t.id)); try { const c = spawnCall(camp, S, t, {}); c.nm = true; return c; } finally { S.spawnRng = keep; } }
+function nmPlot(camp, S, c, stopped) { // a plot call resolved (win = stopped; fail / miss = got through). Display only; scoring is the normal mission scoring.
+  if (!c || !c.tpl || !c.tpl.nm || c.nmDone) return; c.nmDone = stopped ? 'stopped' : 'through'; Bus.emit('nmPlot', { call: c, stopped: !!stopped, shift: S.idx }); }
+function nmClose(camp, S) { // shift end: stopped = won; anything else (failed, missed, still open, never spawned) got through
+  if (!S || !S.nm) return null; const ids = S.nm.ids, stopped = ids.filter(id => S.calls.some(c => c.tpl && c.tpl.id === id && c.result === 'success')), lost = ids.filter(id => !stopped.includes(id));
+  const N = camp.nm = camp.nm && typeof camp.nm === 'object' ? camp.nm : {}; N.shifts = N.shifts || {}; N.shifts[S.idx] = { stopped, lost };
+  N.stopped = 0; N.lost = 0; for (const k in N.shifts) { N.stopped += N.shifts[k].stopped.length; N.lost += N.shifts[k].lost.length; } // camp.nm.lost feeds the v1.61.0 Shift 8 City start (not applied in v1.60.0)
+  return { stopped: stopped.length, lost: lost.length, total: ids.length, ids, stoppedIds: stopped }; }
+function nmLine(shiftIdx, stopped) { return stopped ? (shiftIdx >= 4 ? "'Nicely done, Desk. Tell Celeste I said thank you.'" : "Click. Somewhere a radio goes quiet. 'Nicely done, Desk.'") : "A familiar voice, warm as ever: 'Thank you for listening.'"; }
 
 /* ================= HACKING MINIGAME (logic + render) ================= */
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -3351,7 +3397,7 @@ function hardRushStart(camp, S, district) { const R = S.hard.rush, C = CONFIG.ha
   R.phase = 'rush'; Bus.emit('hardRush', { n: R.n, district, until: R.rushEnd }); }
 function hardRushExtras(camp, S, from, to) { // Story: the extra calls come from the shift's unused pool (nothing repeats); ~2.5x the deck rate during the rush
   const C = CONFIG.hard.rush, R = S.hard.rush; const span = Math.max(0, Math.min(to, S.spawnStopAt) - from); if (span <= 0) return;
-  const reg = (S.deck || []).filter(e => !e.hack).length; const iv = S.spawnStopAt / Math.max(1, reg); const n = Math.round(span / iv * (C.mult - 1)); if (n <= 0) return;
+  const reg = (S.deck || []).filter(e => !e.hack && !e.nm).length; /* v1.60.0: plot calls never change the rush count */ const iv = S.spawnStopAt / Math.max(1, reg); const n = Math.round(span / iv * (C.mult - 1)); if (n <= 0) return;
   const inDeck = new Set(); for (const e of S.deck || []) for (const t of e.tpls) inDeck.add(t.id); for (const x of R.extras) for (const id of x.ids) inDeck.add(id);
   const { units } = eligibleDeckUnits(MISSIONS_BY_SHIFT[S.idx] || [], camp.roster);
   const pool = units.filter(u => u.kind !== 'hack' && u.tpls.every(t => !inDeck.has(t.id) && !(S.spawned && S.spawned[t.id]) && !t.story && !t.training && !t.boss && !t.sabotage));
@@ -3686,7 +3732,7 @@ function startShift(camp) {
   if (S.hard === undefined && camp.heroes) hardClearSick(camp); // v1.42.0: a sick flag never survives into a new shift (no-op outside Hard)
   if (isHard(camp)) S.hard = hardSetup(camp, S); // v1.41.0 (Normal / Easy / Infinite: no S.hard at all)
   if (plan.finale && !camp.v113Finale) { camp.solstice = camp.solstice || { joined: false }; S.finaleFails = { boss: 0 }; if (v144('solstice')) { S.solsticeS8 = true; S.finaleFails.regular = 0; S.solsticeAtStart = false; } /* v1.44.0: counts start at 0 in Shift 8 */ else S.solsticeAtStart = campaignFailCount(camp, null) >= CONFIG.solstice.campaignFails; }
-  if (S.deckMode) { if (plan.finale) { camp.finale = { city: 100, bossHP: 5 }; S.finale = camp.finale; } buildDeck(camp, S); if (S.solsticeAtStart) solsticeJoin(camp, S, 'campaign'); camp.__S = S; if (typeof v154OnStartShift === 'function') v154OnStartShift(camp, S); return S; }
+  if (S.deckMode) { if (plan.finale) { camp.finale = { city: 100, bossHP: 5 }; S.finale = camp.finale; } buildDeck(camp, S); if (typeof nmInject === 'function') nmInject(camp, S); /* v1.60.0 Night Mayor plots (own stream) */ if (S.solsticeAtStart) solsticeJoin(camp, S, 'campaign'); camp.__S = S; if (typeof v154OnStartShift === 'function') v154OnStartShift(camp, S); return S; }
   if (plan.blackout) { const off = [0, 2, 3, 5]; [15, 75, 140, 205].forEach((t, i) => S.hackQueue.push({ t, district: off[i] })); }
   (plan.hacks || []).forEach(t => S.hackQueue.push({ t })); S.hackQueue.sort((a, b) => a.t - b.t);
   if (plan.finale) setupRogueFinale(camp, S);
@@ -4553,9 +4599,10 @@ function closeShift(camp, S) {
   Bus.emit('recovered', { ids: recIds });
   if (camp.heroes.comptroller) { delete camp.heroes.comptroller; }
   camp.history.push(Object.assign({ shift: S.idx + 1, score, grade, ...S.stats }, pen ? { bossPenalty: pen } : {}));
-  camp.lastShift = Object.assign({ score, grade, stats: { ...S.stats }, promos, wild, rewards, idx: S.idx, injuryReport }, pen ? { bossPenalty: pen } : {});
+  const nm = typeof nmClose === 'function' ? nmClose(camp, S) : null; // v1.60.0 plot tally (penalty itself is v1.61.0)
+  camp.lastShift = Object.assign({ score, grade, stats: { ...S.stats }, promos, wild, rewards, idx: S.idx, injuryReport }, pen ? { bossPenalty: pen } : {}, nm ? { nm } : {});
   camp.shiftIdx++; camp.phase = camp.shiftIdx >= CONFIG.campaignShifts ? 'end' : 'levelup';
-  return Object.assign({ score, grade, promos, wild, rewards, finalShift, injuryReport }, pen ? { bossPenalty: pen } : {});
+  return Object.assign({ score, grade, promos, wild, rewards, finalShift, injuryReport }, pen ? { bossPenalty: pen } : {}, nm ? { nm } : {});
 }
 function trainingOffer(camp) { // every eligible hero (LV>=trainLevel, untrained) with both options
   return trainingEligible(camp).map(id => ({ hero: id, options: heroDef(id).train.slice() }));
@@ -4832,7 +4879,7 @@ function tickDeck(camp, S, dt) {
   for (const e of S.deck) { if (e.done) continue; if (S.t < e.t) break; if (open() >= CONFIG.maxPending && !e.hack) break; // maxPending delays, never drops
     if (e.tpls.some(t => t.story) && !(S.roster || camp.roster).some(id => id !== 'comptroller' && id !== 'solstice' && camp.roster.includes(id) && heroLockable(camp, S, id)) && lockWillFree(camp, S)) break; // v1.39.1: a story call waits (like maxPending) until a hero is free to pick it up
     e.done = true; e.at = S.t; if (!e.tt && e.tpls.every(t => t.boss && S.spawned[t.id])) { S.expected--; continue; } // already re-spawned as the boss pin
-    const made = e.tpls.map(t => spawnCall(camp, S, t, t.hack && t.hack.restoresDistrict !== undefined ? { district: t.hack.restoresDistrict } : {}));
+    const made = e.nm ? [nmSpawn(camp, S, e.tpls[0])] : e.tpls.map(t => spawnCall(camp, S, t, t.hack && t.hack.restoresDistrict !== undefined ? { district: t.hack.restoresDistrict } : {})); // v1.60.0: plot calls draw from their own stream
     if (made.length === 2) linkPair(made); }
   for (const f of S.followQ) { if (f.done || S.t < f.t) continue; if (open() >= CONFIG.maxPending) break; f.done = true; const c = spawnCall(camp, S, MISSION_BY_ID[f.id], { district: f.district, respawn: f.respawn }); c.followUp = !f.respawn; S.expected++; Bus.emit(f.respawn ? 'bossRespawn' : 'followUp', c); }
   // training pins have no expiry: removed once every other call is closed
@@ -4851,6 +4898,7 @@ function declinePartner(camp, S, call) { const o = S.calls.find(x => x.uid === c
 function missionFailed(camp, S, c, how) { // fail or miss: follow-up, finale City damage, boss re-spawn
   const t = c.tpl;
   if (S.inf) { infCityHit(camp, S, c); return; } // v1.34.0
+  if (t.nm && how === 'missed' && typeof nmPlot === 'function') nmPlot(camp, S, c, false); // v1.60.0: a missed plot got through
   if (t.onFail && t.onFail.spawn && !S.spawned[t.onFail.spawn] && !S.followQ.some(f => f.id === t.onFail.spawn)) S.followQ.push({ t: S.t + CONFIG.followUpDelay, id: t.onFail.spawn, district: c.district });
   if (S.finale && !S.finale.won) { const dmg = t.followUpOf ? CONFIG.finaleCityFollowUp : CONFIG.finaleCityHit; const was = S.finale.city; S.finale.city = Math.max(0, S.finale.city - dmg); Bus.emit('cityHit', { call: c, dmg, city: S.finale.city });
     if (was > 0 && S.finale.city === 0) { S.finale.lost = true; Bus.emit('cityLost', S.finale); } }
@@ -4885,6 +4933,7 @@ function bossDamage(camp, S, c, n) {
 }
 function missionReviewed(camp, S, call, R, out) {
   const t = call.tpl;
+  if (t.nm && typeof nmPlot === 'function') { out.nm = R.success ? 'stopped' : 'through'; nmPlot(camp, S, call, R.success); } // v1.60.0
   if (!R.success) missionFailed(camp, S, call, 'fail');
   else if (t.boss) { bossDamage(camp, S, call, t.boss.damage || 1); if (S.finale && S.finale.bossHP > 0) queueBoss(S, call); }
   if (t.story && R.success) { const h = camp.heroes[call.team[0]], ch = (t.story.choices || [])[call.storyChoice || 0] || {}; out.story = ch.label; if (ch.morale) { h.morale = clamp(h.morale + ch.morale, -1, 1); out.storyMorale = h.id; } }
@@ -6265,12 +6314,12 @@ function drawMap(t) {
     else if (cl.disruption && !cl.disruption.resolved) { col = T.disrupt; icon = '✋'; frac = cl.disruption.timer / CONFIG.disruptionTimer; urgent = true; }
     else if (reviewable(cl)) { col = T.review; icon = '★'; label = 'REVIEW'; }
     else { col = T.busy; icon = cl.stage === 'travel' ? '➜' : cl.stage === 'work' ? '⚙' : '↩'; frac = cl.stage === 'work' ? cl.stageT / cl.work : null; if (cl.stage === 'work') label = Math.ceil(Math.max(0, cl.work - cl.stageT)) + 's'; }
-    const pulse = urgent ? 1 + 0.15 * Math.sin(t * 14) : LV && cl.stage === 'pending' ? 1 + 0.05 * Math.sin(t * 3 + cl.uid) : 1; const r = R * pulse; let x0 = x; if (LV && cl.disruption && !cl.disruption.resolved) x = x0 + 2.5 * Math.sin(t * 22);
+    const pulse = urgent ? 1 + 0.15 * Math.sin(t * 14) : LV && cl.stage === 'pending' ? 1 + 0.05 * Math.sin(t * 3 + cl.uid) : 1; const r = (R + (tpl.nm ? 2 : 0)) * pulse; let x0 = x; // v1.60.0: plot pins are 2 px bigger if (LV && cl.disruption && !cl.disruption.resolved) x = x0 + 2.5 * Math.sin(t * 22);
     if (urgent) { g.fillStyle = T.glow; g.beginPath(); g.arc(x, y, r + 10, 0, 7); g.fill(); }
     g.fillStyle = T.back; g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.fill();
     if (frac !== null) { g.strokeStyle = urgent ? T.disrupt : col; g.lineWidth = 4; g.beginPath(); g.arc(x, y, r + 3, -Math.PI / 2, -Math.PI / 2 + 6.283 * clamp(frac, 0, 1)); g.stroke(); }
     g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 10; g.beginPath(); g.arc(x, y, r - 2, 0, 7); g.fill(); g.shadowBlur = 0;
-    g.fillStyle = T.icon; g.font = `800 ${Math.round(r * 0.95)}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(icon, x, y + 1);
+    if (!(tpl.nm && cl.stage === 'pending' && typeof nmDrawFace === 'function' && nmDrawFace(g, x, y, r - 4))) { g.fillStyle = T.icon; g.font = `800 ${Math.round(r * 0.95)}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(icon, x, y + 1); } // v1.60.0: Night Mayor face inside the pin disc
     if (!S.deckMode && cl.pairUid && cl.stage === 'pending') { const bx = x + r * 0.8, by = y - r * 0.8, br = Math.max(8, r * 0.52); g.fillStyle = T.back; g.beginPath(); g.arc(bx, by, br + 2, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(bx, by, br, 0, 7); g.fill(); g.fillStyle = T.icon; g.font = `900 ${Math.round(br * 1.25)}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(cl.uid < cl.pairUid ? 'A' : 'B', bx, by + 1); } // v1.13.0 Classic random calls: A/B badge (pin colour + pin icon colour = same contrast as the pin icon, every theme)
     if (!label && S.ot && cl.stage === 'pending' && otOptional(cl)) { g.font = '800 11px ui-monospace,monospace'; const ol = 'OPTIONAL', tw = g.measureText(ol).width + 10; g.fillStyle = 'rgba(0,0,0,0.78)'; g.fillRect(x - tw / 2, y - r - 22, tw, 16); g.strokeStyle = '#ffb03a'; g.lineWidth = 1; g.strokeRect(x - tw / 2 + 0.5, y - r - 21.5, tw - 1, 15); g.fillStyle = '#ffb03a'; g.fillText(ol, x, y - r - 13); } // v1.45.0 N4
     if (label) { g.font = '800 11px ui-monospace,monospace'; const tw = g.measureText(label).width + 10; const workLbl = cl.stage === 'work'; g.fillStyle = workLbl ? 'rgba(0,0,0,0.75)' : T.review; g.fillRect(x - tw / 2, y - r - 22, tw, 16); g.fillStyle = workLbl ? '#3ef0ff' : '#000'; g.fillText(label, x, y - r - 13); }
@@ -6331,7 +6380,7 @@ function updateQueue() {
     if (c.stage === 'pending') { const rem = c.expiresAt - S.t, f = rem / (c.expiresAt - c.spawnedAt); bar.style.width = (100 * f) + '%'; bar.style.background = f < 0.3 ? '#ff4d5e' : f < 0.6 ? '#ffb03a' : '#4cd97b'; b.classList.toggle('urgent', rem <= CONFIG.alarmSeconds); }
     else if (c.disruption && !c.disruption.resolved) { bar.style.width = (100 * c.disruption.timer / CONFIG.disruptionTimer) + '%'; bar.style.background = '#ff2244'; } else bar.style.width = '0'; }
 }
-function callIcon(cl) { const tpl = cl.tpl; return cl.hardFire ? '🔥' : cl.hardRescue ? '🚑' : tpl.boss ? '☠' : tpl.type === 'hack' ? '⌘' : cl.pairUid || tpl.type === 'competing' ? '⇄' : tpl.training ? '🎓' : tpl.story ? '📖' : cl.requestHero ? '🙋' : cl.autoHero ? '🔒' : tpl.sabotage ? '🗡' : cl.followUp ? '↪' : '!'; }
+function callIcon(cl) { const tpl = cl.tpl; return cl.hardFire ? '🔥' : cl.hardRescue ? '🚑' : tpl.boss ? '☠' : tpl.nm ? '🎩' : tpl.type === 'hack' ? '⌘' : cl.pairUid || tpl.type === 'competing' ? '⇄' : tpl.training ? '🎓' : tpl.story ? '📖' : cl.requestHero ? '🙋' : cl.autoHero ? '🔒' : tpl.sabotage ? '🗡' : cl.followUp ? '↪' : '!'; }
 function updateFinale() { const S = UI.S, el = $('finale'); if (!el) return; const F = S && S.finale; el.classList.toggle('hidden', !F); if (!F) return; if (F.inf && typeof infUpdateFinale === 'function') { infUpdateFinale(S, F); return; }
   $('cityBar').style.width = F.city + '%'; $('cityBar').style.background = F.city > 50 ? '#4cd97b' : F.city > 20 ? '#ffb03a' : '#ff4d5e'; $('cityVal').textContent = F.city; const BM = F.bossMax || 5; $('bossBar').style.width = (100 * F.bossHP / BM) + '%'; $('bossVal').textContent = F.bossHP + '/' + BM; const bl = $('bossLbl'); if (bl) bl.textContent = F.rogue ? '☠ ' + bossName(S).toUpperCase() : '☠ NIGHT MAYOR'; }
 function finBanner(text, lost) { if (hackOverlaysHeld()) { HackHold.fins.push({ text, lost }); return; } const b = $('finBanner'); if (!b) return; clearTimeout(finBannerTimer); b.innerHTML = text; b.classList.toggle('lost', !!lost); b.classList.remove('hidden'); finBannerTimer = setTimeout(() => b.classList.add('hidden'), 4200); }
@@ -6638,6 +6687,7 @@ function openBriefing(c) {
       const est = info.forced ? {} : c.assigned.some(Boolean) ? computeXP(camp, S, Object.assign({}, c, { team: c.assigned.filter(Boolean) }), { success: true, info: showOdds ? info : Object.assign({}, info, { chance: 1 }) }, { morale: pm }).perHero : {}; // v1.31.0: hidden odds → base XP (no risk bonus, no FAIL tag) so the estimate can't leak the chance
       const pmc = c.assigned.some(Boolean) ? pairMoraleCheck(camp, S, c, c.assigned.filter(Boolean), true, info) : null;
       let notes = '';
+      if (tpl.nm && typeof nmWarnHTML === 'function') notes += nmWarnHTML(); // v1.60.0
       if (tpl.type === 'competing') notes += `<div class="opts" style="margin-bottom:6px">${tpl.options.map((o, i) => `<button class="opt ${c.option === i ? 'on' : ''}" data-opt="${i}"><span>${c.option === i ? '◉' : '○'}</span><span><b>${esc(o.label)}</b><br><small>${esc(o.desc.replace('the named hero', camp.heroes[c.namedHero].codename))}</small></span></button>`).join('')}</div>`;
       if (((tpl.type === 'competing' && c.option !== null && c.option !== undefined && tpl.options[c.option] && tpl.options[c.option].risky) || (!tpl.mission && tpl.compReward && tpl.compReward.risky))) notes += `<div class="note warn risky-inj" role="status">⚠ Risky option: each hero has a ${Math.round(CONFIG.injuryRiskyCompeting * 100)}% chance of injury even if this call succeeds.</div>`;
       if (tpl.goals && tpl.goals.length) notes = `<div class="goals"><b>GOALS</b>${tpl.goals.map((g, i) => `<div class="goal">${i + 1}. ${esc(isEasy(camp) ? g.replace(' before the timer runs out', '') : g)}</div>`).join('')}</div>` + notes;
@@ -6907,6 +6957,7 @@ function openReview(c) {
       const xps = Object.entries(applied.xp); if (xps.length) html += `<div class="note good"><b>XP</b> (pool ${applied.xpCalc.pool}${applied.xpCalc.riskMult > 1.001 ? ` · risk ×${applied.xpCalc.riskMult.toFixed(2)}` : ''})${xps.map(([id]) => xpRowHTML(camp.heroes[id], applied.xpCalc.perHero[id])).join('')}</div>`;
       else if (!ok) html += `<div class="note">No XP for a failed call (nothing is taken away).</div>`;
       if (applied.pairMorale && applied.pairMorale.triggered.length) html += `<div class="note ${applied.pairMorale.triggered.some(p => p.kind === 'friction') ? 'warn' : 'good'}">${applied.pairMorale.triggered.map(p => `${p.kind === 'synergy' ? '🔗' : '⚡'} 3rd ${p.kind} pairing this shift: ${esc(camp.heroes[p.a].codename)} + ${esc(camp.heroes[p.b].codename)} ${p.kind === 'synergy' ? '+1' : '−1'} morale (this shift, counted before this call\'s XP)`).join('<br>')}</div>`;
+      if (applied.nm && typeof nmResultHTML === 'function') html += nmResultHTML(S, applied.nm); // v1.60.0
       if (applied.story) html += `<div class="note story">📖 ${esc(applied.story)}${applied.storyMorale ? ` · ${esc(camp.heroes[applied.storyMorale].codename)} +1 morale` : ''}</div>`;
       if (applied.route) html += `<div class="note good">🎓 ${esc(camp.heroes[applied.route].codename)} learned the rooftop routes: travel ×${CONFIG.routeMult} for good.</div>`;
       if (applied.trainNote) html += `<div class="note">🎓 ${esc(applied.trainNote)}</div>`;
@@ -7307,7 +7358,7 @@ function helpHTML() { const C = CONFIG, T = C.trainingAfterShifts, n = v => v.to
     `★ <b>Double XP</b>: some calls name a stat target. Reach it to double the XP.`,
     `⏱ A pin that runs out of time counts as missed.`]) +
   sec('🗺 Map pins', [
-    `! normal call · ⌘ hack · ⇄ choice · 🙋 request · 🔒 a hero is already locked in · ☠ boss`,
+    `! normal call · ⌘ hack · ⇄ choice · 🙋 request · 🔒 a hero is already locked in · ☠ boss${typeof nmOn === 'function' && nmOn() ? ' · 🎩 Night Mayor plot (Story)' : ''}`,
     `${ST} 🎓 training · 📖 story · 🗡 sabotage · ↪ follow-up`]) +
   sec('★ After a mission', [
     `Tap the REVIEW pin to see the result. Those heroes can't go out again until you do.`,
@@ -7819,7 +7870,7 @@ function showSummary() {
    <div style="font-size:12px;color:var(--dim);margin-top:6px">Score = 100×success − 40×fail − 60×missed + 25×perfect + 50×hack. ${late ? late + ' late report(s) were auto-resolved at ' + (S.ot && S.ot.capped ? '04:00' : '02:00') + '.' : ''}</div>${otSummaryHTML(S)}</div>
    ${res.promos ? `<div class="card"><h3>🎖 Promotion!</h3><p class="txt">Agency rank ${camp.rank}: <b>${CONFIG.rankNames[camp.rank - 1]}</b>.</p>${promoRewardsHTML(res)}<p class="txt" style="display:none">${res.wild ? `You earned ${res.wild} wildcard skill point${res.wild > 1 ? 's' : ''}.` : 'All ' + CONFIG.maxWildcards + ' wildcard points have been handed out, so this one is just the title.'}${camp.rank >= CONFIG.medKitRank && camp.rank - res.promos < CONFIG.medKitRank ? ' 🩹 Med Kit unlocked!' : ''}${camp.rank >= CONFIG.jumpStartRank && camp.rank - res.promos < CONFIG.jumpStartRank ? ' ⚡ Jump Start unlocked!' : ''}</p></div>` : ''}
    ${res.bossPenalty ? `<div class="card boss-pen"><h3>☠ Boss still standing</h3><p class="txt">${esc(bossName(S))} wasn't beaten by ${v145('overtime') ? 'the end of the shift' : '02:00'} (${res.bossPenalty.bossHP} left). Shift score halved: ${res.bossPenalty.raw} → <b>${res.bossPenalty.score}</b> pts. Grade set to <b>D</b> (would have been ${res.bossPenalty.rawGrade}).</p></div>` : ''}
-   ${injuryReportHTML(camp, res.injuryReport || [])}
+   ${res.nm && typeof nmSummaryHTML === 'function' ? nmSummaryHTML(S, res.nm) : ''}${injuryReportHTML(camp, res.injuryReport || [])}
    <div class="email">${esc(EMAILS[res.grade])}</div>
    <button class="btn pri" data-a="next">CONTINUE</button>`, s => { s.querySelector('[data-a=next]').onclick = () => routeCamp(); });
   UI.S = null;
@@ -9621,9 +9672,54 @@ function proBeats1(c) {
     { t: "Come on, {name}, I'll walk you to your desk. Headset's by the keyboard. Mind the mug, it's mine. Sit, breathe, and when the first pin lights up, tap it. Night Desk, Shift One starts now.", last: 'TAKE MY SEAT ▶' },
   ];
 }
-/* PRO[n]: the prologue before Shift n's briefing. Prologues 2 to 8 arrive in v1.60.0 / v1.61.0 (not live: CONFIG.prologue.live = [1]). */
+/* PRO[n]: the prologue before Shift n's briefing. Prologues 2-7 added below (v1.60.0); Prologue 8 is v1.61.0. */
 const PRO = { 1: { title: 'Welcome', art: 'art/prologue-1.webp', beats: proBeats1 } };
-function proLive(id) { return !!(CONFIG.prologue && Array.isArray(CONFIG.prologue.live) && CONFIG.prologue.live.includes(id) && PRO[id]); }
+/* ---- v1.60.0 Prologues 2-7 (plan bd47b90b, confirmed t284u-t293u). Before Shift n, after Shift n-1:
+   opener by last grade (B or better = praise, C/D = nudge), plot recap by the previous shift's Night Mayor plots (2-3 stopped vs 0-1;
+   skipped when that shift had no plot calls, e.g. an older save), investigation, then the team line (joiners in 2/4/6, a spotlight in 3/5/7).
+   The context is frozen the first time a prologue plays (c.pro.ctx) so Story log replays read the same. ---- */
+const PRO_SCRIPT = {
+  2: { title: "Booth", open: ["Good first night, {name}. Grade {grade}, nobody lost a hat, and the log reads like a bedtime story. Mine reads like a ransom note.", "Rough first night, {name}. Grade {grade}. Everyone's first shift is rough. Mine involved a toaster, a hostage and one very confused pigeon. We'll do better tonight. I promise nothing."], plots: ["You stopped {n} of the 3 strange calls: the dead air, the free radios, the booth. Whoever is behind them just noticed us.", "Most of those strange radio calls got through. Don't beat yourself up. Nobody knew what we were looking at. I do now."], mid: [{"k": "say", "t": "I went down to the Broadcast Tower myself. The booth under it was lit. Same lamp, same chair, one sandwich with a bite out of it, and a note: 'Still on the air.' It's his handwriting. The voice on the cab radios is Victor's. He's calling himself the Night Mayor."}, {"k": "say", "t": "I'm the last person he wants to hear from, {name}. I'm also the first person he'll call. If he does, let me take it."}, {"k": "join1"}], hand: "Briefing next. Coffee's on the left. Not the left mug, that's mine. The other left." },
+  3: { title: "Rooftop", open: ["Solid night, {name}. Grade {grade}, and the floor stayed calm. I got to sit down. I'd forgotten what that felt like.", "That was a tough one, {name}. Grade {grade}. We're short on time and long on pigeons. Tighten it up tonight, please."], plots: ["You blocked {n} of his three moves: the cake, the flyers, the pirate signal.", "His cake, his flyers and his signal mostly landed. Cake is a strange weapon, but forty hungry night workers don't argue."], mid: [{"k": "say", "t": "Free radios, free cake, flyers asking 'Who watches the night?' He isn't breaking things yet. He's recruiting. He's giving the night shift the one thing we took from them: someone who listens. And that signal bounced between three rooftops, so the studio is inside that triangle. I want to know where before he gets loud."}, {"k": "spot"}], hand: "Go on, {name}. Briefing's next. I'll be up here pretending I'm not afraid of heights." },
+  4: { title: "Billboard", open: ["Strong night, {name}. Grade {grade}. The floor stayed calm and the radio log is tidy. Corporate sent a thumbs-up emoji, which is how Corporate cries.", "Rough night, {name}. Grade {grade}. I am not angry. I am concerned, in a supportive way. Let's tighten it up tonight."], plots: ["You took down {n} of his three: the billboard, the siren, the depot assembly.", "The billboard stayed up, the siren sang, and two hundred drivers stayed in the garage. He's good at this."], mid: [{"k": "say", "t": "His face is public now. And that Old Town siren was not a malfunction, it was a rehearsal. He's testing the city's systems one at a time, quietly. Sirens first. The depot is the other half: two hundred drivers who would rather follow him than their routes."}, {"k": "say", "t": "Halvorsen called and wants a statement. I told him the statement is: you fired the wrong man."}, {"k": "join2"}], hand: "Eight heroes tonight, {name}. That's a full house. Don't try to learn all their names at once. I've been here three years and I still lead with 'hey, you.'" },
+  5: { title: "Letter", open: ["Good work, {name}. Grade {grade}. I'm quietly proud of you and loudly proud of the floor.", "That was a hard one, {name}. Grade {grade}. We need more from you tonight, and I need to tell you something. So I'll make it quick."], plots: ["{n} of his three stopped: the form letters, City Hall's back door, the street mic.", "The letters landed, the back door opened for him and the chant spread. He's a step ahead of us."], mid: [{"k": "say", "t": "He's mailing copies of my letter. Every night worker got one, stamped 'THEY DO THIS TO EVERYONE.' And City Hall's back door is not random: City Hall signed off on the cuts. That's his second test."}, {"k": "say", "t": "{name}, I delivered the original. Halvorsen wanted it done warmly, so I carried it down to the booth myself. Victor read it standing up and said 'Thank you, Celeste.' Then he kept broadcasting until sunrise. I think that's when the Night Mayor started."}, {"k": "say", "t": "He doesn't hate the Desk, {name}. He hates what the Desk did, and the Desk is the only way he can reach me."}, {"k": "spot"}], hand: "Thanks for letting me finish that sentence. Not many people do. Briefing now. Wipe your eyes, it's a work day." },
+  6: { title: "Blackout", open: ["Grade {grade} in a blackout, {name}. I could read your work by my own glow, which is most of my job.", "The blackout beat us, {name}. Grade {grade}. It beats everyone once. Let's make sure it's only once."], plots: ["You stopped {n} of the three: the voice in the dark, the vigil, the prison door.", "The voice stayed on, the vigil blocked the overpass and the prison door kept practising. I don't like that word."], mid: [{"k": "say", "t": "The blackout was cover. While we were blind he rehearsed on Blackstone's cell doors, over and over, like scales on a piano. Sirens, City Hall, the prison: three doors, one network. He isn't breaking in. He's checking he can open all of them at once."}, {"k": "say", "t": "Last night he said 'Good evening, Celeste' on air. Twice. He's talking to me, {name}. He wants me listening."}, {"k": "zd", "t": "Zenith and Drizzle are on the floor tonight. Zenith used to be on a cereal box. Drizzle sweats tap water and would very much like to be picked. Pick him once, for morale."}], hand: "Go. And {name}? If the lights go out again, I'll be the bright one." },
+  7: { title: "Wall", open: ["Strong shift, {name}. Grade {grade}. Whatever you're doing, don't tell Corporate, they'll want a framework.", "Not your night, {name}. Grade {grade}. We're running out of nights, so let's make tonight count."], plots: ["You stopped {n} of the three: the empty truck, the sixteen faces, the sirens.", "The truck got away, the billboards counted down and the sirens sang in sync. He said 'Thank you for testing.' To me, I think."], mid: [{"k": "say", "t": "Sixteen billboards counting down, a truck of mixing boards, every siren in three districts in sync. He isn't pranking us, {name}. He's building a broadcast: a studio, a second antenna, and one switch for every siren, screen and radio in the city."}, {"k": "say", "t": "The countdown ends in the last shift of your review. I'm sorry to say that out loud."}, {"k": "spot"}], hand: "Sleep if you can. I live here. Facilities has a form about it. See you at the briefing." }
+};
+function proHero(c, id) { return (c.heroes && c.heroes[id]) || (typeof heroDef === 'function' ? heroDef(id) : null); }
+function proHeroName(c, id) { const h = proHero(c, id); return h ? h.codename : id; }
+function proCtx(c, id) {
+  c.pro = c.pro || { seen: {}, beat: {} }; c.pro.ctx = c.pro.ctx || {}; if (c.pro.ctx[id]) return c.pro.ctx[id];
+  const prev = id - 2, grades = c.grades || [], grade = grades[prev] || (c.lastShift && c.lastShift.idx === prev ? c.lastShift.grade : null) || null;
+  const sh = c.nm && c.nm.shifts && c.nm.shifts[prev], n = sh && (sh.stopped.length + sh.lost.length) ? sh.stopped.length : null;
+  let joiners = []; try { joiners = shiftJoiners(c, id - 1).slice(); } catch (e) { }
+  let spot = null; const S = PRO_SCRIPT[id];
+  if (S && S.mid.some(m => m.k === 'spot')) {
+    const used = new Set(); try { rosterForShift(c, 0).slice(0, 2).forEach(x => used.add(x)); shiftJoiners(c, 1).forEach(x => used.add(x)); shiftJoiners(c, 3).forEach(x => used.add(x)); } catch (e) { }
+    for (const k in c.pro.ctx) if (c.pro.ctx[k] && c.pro.ctx[k].spot) used.add(c.pro.ctx[k].spot);
+    let roster = []; try { roster = rosterForShift(c, id - 1); } catch (e) { }
+    const withLine = roster.filter(x => PRO_HERO_LINES[x]); const fresh = withLine.filter(x => !used.has(x)); const pool = fresh.length ? fresh : withLine;
+    if (pool.length) spot = pool[(((c.seed >>> 0) % 997) + id * 31) % pool.length];
+  }
+  return (c.pro.ctx[id] = { grade, n, joiners, spot });
+}
+function proBeatsN(c, id) {
+  const S = PRO_SCRIPT[id], x = proCtx(c, id), out = [], sub = (s, m) => String(s).replace(/\{(\w+)\}/g, (a, k) => m[k] !== undefined ? m[k] : a);
+  if (x.grade) out.push({ t: sub(['S', 'A', 'B'].includes(x.grade) ? S.open[0] : S.open[1], { grade: x.grade }) });
+  if (x.n !== null && x.n !== undefined) out.push({ t: sub(x.n >= 2 ? S.plots[0] : S.plots[1], { n: x.n }) });
+  for (const m of S.mid) {
+    if (m.k === 'say') out.push({ t: m.t });
+    else if (m.k === 'join1') { const j = x.joiners[0]; if (j) out.push({ t: proHeroName(c, j) + ' joins tonight.', spot: [{ id: j, line: PRO_HERO_LINES[j] || '' }].filter(s => s.line) }); }
+    else if (m.k === 'join2') { const js = x.joiners.slice(0, 2); if (js.length === 2) out.push({ t: 'Two more join tonight: ' + proHeroName(c, js[0]) + ' and ' + proHeroName(c, js[1]) + '.', spot: js.map(j => ({ id: j, line: PRO_HERO_LINES[j] || '' })).filter(s => s.line) }); else if (js.length === 1) out.push({ t: proHeroName(c, js[0]) + ' joins tonight.', spot: [{ id: js[0], line: PRO_HERO_LINES[js[0]] || '' }].filter(s => s.line) }); }
+    else if (m.k === 'spot') { if (x.spot) out.push({ t: 'Quick note on ' + proHeroName(c, x.spot) + ':', spot: [{ id: x.spot, line: PRO_HERO_LINES[x.spot] }] }); }
+    else if (m.k === 'zd') out.push({ t: m.t, crew: ['zenith', 'drizzle'].filter(h => proHero(c, h)) });
+  }
+  out.push({ t: S.hand, last: 'TO THE BRIEFING ▶' });
+  return out;
+}
+const PRO_ART = { 2: 'art/prologue-2.webp', 3: 'art/prologue-3.webp', 4: 'art/prologue-4.webp', 5: 'art/prologue-5.webp', 6: 'art/prologue-6.webp', 7: 'art/prologue-7.webp' };
+for (const k in PRO_SCRIPT) PRO[k] = { title: 'The ' + PRO_SCRIPT[k].title.toLowerCase(), art: PRO_ART[k], beats: c => proBeatsN(c, +k) };
+function proLive(id) { return !!(CONFIG.prologue && Array.isArray(CONFIG.prologue.live) && CONFIG.prologue.live.includes(id) && PRO[id] && (id === 1 || CONFIG.prologue.shifts !== false)); } // v1.60.0: CONFIG.prologue.shifts = Prologues 2-7
 function proDue(c) { const id = (c.shiftIdx | 0) + 1; if (!proLive(id)) return 0; return c.pro && c.pro.seen && c.pro.seen[id] ? 0 : id; }
 function proText(c, s) { return esc(String(s).replace(/\{name\}/g, dispName(c))); }
 
@@ -9674,8 +9770,8 @@ function proPlay(c, id, o) {
     const img = root.querySelector('.pro-art img'); img.onerror = () => { img.style.display = 'none'; root.classList.add('pro-noart'); };
     const paint = () => { const b = beats[i];
       let html = `<p class="pro-line">${proText(c, b.t)}</p>`;
-      if (b.crew) html += `<div class="pro-crew">${b.crew.map(h => { const hh = c.heroes[h]; return hh ? `<div class="pro-cm">${heroFaceHTML(hh, 40, { cls: 'e', offHTML: hh.emoji })}<small>${esc(hh.codename)}</small></div>` : ''; }).join('')}</div>`;
-      if (b.spot && b.spot.length) html += b.spot.map(x => `<p class="pro-spot">${c.heroes[x.id] ? heroFaceHTML(c.heroes[x.id], 22, { cls: 'e', offHTML: c.heroes[x.id].emoji }) : ''}<span>${proText(c, x.line)}</span></p>`).join('');
+      if (b.crew) html += `<div class="pro-crew">${b.crew.map(h => { const hh = proHero(c, h); return hh ? `<div class="pro-cm">${heroFaceHTML(hh, 40, { cls: 'e', offHTML: hh.emoji })}<small>${esc(hh.codename)}</small></div>` : ''; }).join('')}</div>`;
+      if (b.spot && b.spot.length) html += b.spot.map(x => `<p class="pro-spot">${proHero(c, x.id) ? heroFaceHTML(proHero(c, x.id), 22, { cls: 'e', offHTML: proHero(c, x.id).emoji }) : ''}<span>${proText(c, x.line)}</span></p>`).join('');
       if (b.tail) html += `<p class="pro-line">${proText(c, b.tail)}</p>`;
       body.innerHTML = html; body.scrollTop = 0; ct.textContent = (i + 1) + '/' + n; nx.textContent = i === n - 1 ? (b.last || 'DONE ▶') : 'NEXT ▶'; bk.style.visibility = i === 0 ? 'hidden' : 'visible';
       root.dataset.beat = String(i + 1); const card = root.querySelector('.pro-card'); card.classList.remove('pro-pop'); void card.offsetWidth; card.classList.add('pro-pop');
@@ -9726,5 +9822,18 @@ function proLogModal() {
 
 /* ---- skip unlock: counted once per Story campaign when it reaches its ending (win or loss) ---- */
 function proCountEnd(camp) { if (!proStory(camp) || camp.endCounted) return; camp.endCounted = true; UI.settings.storyEnds = (UI.settings.storyEnds | 0) + 1; saveSettings(); }
+
+/* ================= v1.60.0 NIGHT MAYOR PLOTS: pin face, mission-card warning, review note, radio lines, shift summary ================= */
+let NM_FACE_IMG = null;
+function nmDrawFace(g, x, y, r) { // true when drawn (the art loads lazily on the first plot pin; until then the 🎩 icon shows)
+  if (!NM_FACE_IMG) { NM_FACE_IMG = new Image(); NM_FACE_IMG.decoding = 'async'; NM_FACE_IMG.src = 'art/nm-face.webp'; }
+  if (!NM_FACE_IMG.complete || !NM_FACE_IMG.naturalWidth) return false;
+  g.save(); g.beginPath(); g.arc(x, y, Math.max(4, r), 0, 7); g.closePath(); g.clip(); g.drawImage(NM_FACE_IMG, x - r, y - r, r * 2, r * 2); g.restore(); return true; }
+function nmFaceTag(px) { return `<img class="nm-face" src="art/nm-face.webp" alt="" width="${px}" height="${px}" decoding="async" loading="lazy" onerror="this.replaceWith(document.createTextNode('🎩'))">`; }
+function nmWarnHTML() { const C = CONFIG.nightMayor || {}; return `<div class="note warn nm-warn" role="note">${nmFaceTag(26)}<span><b>Night Mayor plot.</b> If this gets through, the city loses ${C.cityHit || 9} in the finale.</span></div>`; }
+function nmResultHTML(S, how) { return `<div class="note ${how === 'stopped' ? 'good' : 'warn'} nm-res">${nmFaceTag(22)}<span>${how === 'stopped' ? 'Plot stopped.' : 'This plot got through.'} ${esc(nmLine(S ? S.idx : 0, how === 'stopped'))}</span></div>`; }
+function nmSummaryHTML(S, r) { const C = CONFIG.nightMayor || {};
+  return `<div class="card nm-sum"><h3>${nmFaceTag(26)} The Night Mayor</h3><p class="txt">Plots stopped tonight: <b>${r.stopped} of ${r.total}</b>. The city will pay ${C.cityHit || 9} for each that got through, down to ${C.cityFloor || 30}.</p><p class="txt nm-quip">${esc(nmLine(S ? S.idx : 0, r.lost === 0))}</p></div>`; }
+Bus.on('nmPlot', d => { if (UI.sim || !UI.S) return; radio(null, '🎩 ' + nmLine(d.shift, d.stopped)); });
 
 </script></body></html>
