@@ -1944,7 +1944,7 @@ html[data-look="crt"] .prog-unlock,html[data-look="crt"] .btn.danger{border-radi
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.64.0';
+<script>window.ND_VERSION='nd-v1.64.1';
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -2041,7 +2041,7 @@ const CONFIG = {
   v150: { settings: true }, // v1.50.0 (Craig t227u/t228u): slim title with one SETTINGS button (full-screen Settings, 5 sections), Seed box on the New Campaign screen. Off = v1.49.0 title.
   v151: { modes: true }, // v1.51.0 (Craig t229u/t230u): Campaign Mode + Infinite Dispatch Mode screens; Infinite Shift renamed to Infinite Dispatch. Off = v1.50.0 title and wording.
   v154: { powers: true, briefingTools: true, heroSwitch: true }, // v1.54.0 (Craig t245u): one active per path, briefing Powers + Desk Tools panels, hero-info roster switch. Off = v1.51.0 gameplay.
-  nightMayor: { missions: true, at: [0.22, 0.52, 0.80], jitter: 0.04, cityHit: 9, cityFloor: 30, finaleToken: true, cityPenalty: true, fireAtToken: true, bossFirst: 60, bossGap: 12, resume: 1.5, wanderCross: 30, fireHold: 25, fireLeave: 3 }, // v1.61.0 (Craig t294u): Story Shift 8 token / timetable / FAILURE (finaleToken), City start penalty (cityPenalty, cityFloor), Hard fires under the token (fireAtToken). All off = v1.60.0. // v1.60.0 (Craig t293u): 3 Night Mayor plot calls per Story shift 1-7 (own seeded stream). Off = v1.59.0 decks. cityHit / cityFloor are only shown in v1.60.0; the Shift 8 penalty applies in v1.61.0.
+  nightMayor: { missions: true, outageFix: true, safetyNet: true, at: [0.22, 0.52, 0.80], jitter: 0.04, cityHit: 9, cityFloor: 30, finaleToken: true, cityPenalty: true, fireAtToken: true, bossFirst: 60, bossGap: 12, resume: 1.5, wanderCross: 30, fireHold: 25, fireLeave: 3 }, // v1.61.0 (Craig t294u): Story Shift 8 token / timetable / FAILURE (finaleToken), City start penalty (cityPenalty, cityFloor), Hard fires under the token (fireAtToken). All off = v1.60.0. // v1.60.0 (Craig t293u): 3 Night Mayor plot calls per Story shift 1-7 (own seeded stream). Off = v1.59.0 decks. cityHit / cityFloor are only shown in v1.60.0; the Shift 8 penalty applies in v1.61.0.
   prologue: { enabled: true, live: [1, 2, 3, 4, 5, 6, 7, 8], shifts: true }, // v1.59.0 (Craig t284u-t292u): Story only. Dispatcher name screen + the per-shift prologue framework; only Prologue 1 is live (live lists which prologue numbers play). Off = v1.58.0 flow (no name screen, no prologue).
   titleArt: true, // v1.58.0 (Craig t273u-t281u): animated title art, one concept per look (City on Call, Splash panels, Billboard, Radar boot, Night Route), random heroes each visit (no Comptroller), button dock. Off = v1.57.0 title.
   hardHackTimeMult: 0.75, // v1.63.1 (Craig t309u-t311u): Hard only: every hack's base map timer x0.75 (rounded). Hero-power / rank time bonuses are added AFTER and are never scaled. 1 = off.
@@ -2959,6 +2959,10 @@ function nmInject(camp, S) { // after buildDeck: 3 extra deck entries at ~22% / 
   S.deck.sort((a, b) => a.t - b.t); S.expected += list.length; S.plan = Object.assign({}, S.plan, { expected: S.expected });
   S.nm = { ids: list.map(t => t.id) };
 }
+function nmOutageKeep(S) { const C = CONFIG.nightMayor; return !!(C && C.outageFix && S && S.nm); } // v1.64.1: Hard Shift 1 'Connection lost' no longer slides plot calls later
+function nmSafety(camp, S) { // v1.64.1 safety net: a plot call still not spawned at its last valid time (spawnStopAt - 1, the upper clamp in nmInject) spawns now, however it got held (outage, maxPending, anything)
+  const C = CONFIG.nightMayor; if (!C || !C.safetyNet || !S || !S.nm || !S.deck || S.over || S.t < S.spawnStopAt - 1) return;
+  for (const e of S.deck) if (e.nm && !e.done) { e.done = true; e.at = S.t; e.forced = true; nmSpawn(camp, S, e.tpls[0]); } }
 function nmSpawn(camp, S, t) { const keep = S.spawnRng; S.spawnRng = nmRng(S, 100 + S.nm.ids.indexOf(t.id)); try { const c = spawnCall(camp, S, t, {}); c.nm = true; return c; } finally { S.spawnRng = keep; } }
 function nmPlot(camp, S, c, stopped) { // a plot call resolved (win = stopped; fail / miss = got through). Display only; scoring is the normal mission scoring.
   if (!c || !c.tpl || !c.tpl.nm || c.nmDone) return; c.nmDone = stopped ? 'stopped' : 'through'; Bus.emit('nmPlot', { call: c, stopped: !!stopped, shift: S.idx }); }
@@ -3875,7 +3879,7 @@ function hardFireMissed(camp, S, call) { const F = S.hard && S.hard.fire, f = F 
 function hardTickOutage(camp, S, dt) { const H = S.hard, O = H.outage; if (!O) return;
   if (H.down) { // Option A: everything keeps running; only NEW calls wait. Every scheduled call slides back by the outage time so they arrive one at a time later, not in a burst.
     for (const hq of S.hackQueue) if (!hq.done) hq.t += dt;
-    if (S.deckMode) { for (const e of S.deck || []) if (!e.done) e.t += dt; } else S.nextSpawn += dt;
+    if (S.deckMode) { const keep = typeof nmOutageKeep === 'function' && nmOutageKeep(S); for (const e of S.deck || []) if (!e.done && !(keep && e.nm)) e.t += dt; if (keep && (S.deck || []).some(e => e.nm && !e.done)) S.deck.sort((a, b) => a.t - b.t); /* v1.64.1: plot calls never slide (they keep their own times); re-sort so a slid regular call can't block one that is due */ } else S.nextSpawn += dt;
     for (const f of S.followQ || []) if (!f.done) f.t += dt;
     H.down.dur += dt; if (H.down.dur >= H.down.nagAt) { H.down.nagAt += CONFIG.hard.outage.nagEvery; Bus.emit('hardNag', { n: H.down.n }); }
     return; }
@@ -4612,7 +4616,7 @@ function tick(camp, S, dt) {
   if (S.nmF) { nmFinaleTick(camp, S, dt, otNow || commsDown); if (S.over) return; } // v1.61.0 Story Shift 8 token (own streams)
   if (!otNow) for (const hq of S.hackQueue) if (!commsDown && !hq.done && S.t >= hq.t) { hq.done = true; const tpl = CALLS.find(c => c.id === (hq.district !== undefined ? 22 : (S.uid % 2 ? 21 : 22))); const c = spawnCall(camp, S, tpl, hq.district !== undefined ? { district: hq.district } : {}); c.hackOrd = hq.ord !== undefined ? hq.ord : S.hackQueue.indexOf(hq); if (S.inf && hq.practice) c.practice = true; if (hq.district !== undefined) c.restoreDistrict = hq.district; }
   if (otNow) { /* v1.45.0: no spawns in overtime */ }
-  else if (S.deckMode) { if (!commsDown) tickDeck(camp, S, dt); }
+  else if (S.deckMode) { if (typeof nmSafety === 'function') nmSafety(camp, S); /* v1.64.1: any plot call still unspawned at its last valid time goes out now, even while the connection is lost */ if (!commsDown) tickDeck(camp, S, dt); }
   // spawn
   else if (!commsDown && S.t >= S.nextSpawn && (S.inf || S.t < CONFIG.spawnStopAt)) {
     if (hardCapCount(S) < CONFIG.maxPending && !(S.finale && S.finale.won)) { const u = pickLegacyUnit(camp, S, S.spawnRng, CONFIG.maxPending - hardCapCount(S)); if (u) spawnLegacyUnit(camp, S, u); }
