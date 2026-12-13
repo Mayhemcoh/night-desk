@@ -1872,6 +1872,17 @@ html.ac-on.reduce-fx .pfx-banner{animation:none;box-shadow:0 0 0 2px var(--pc,#f
 @media (prefers-reduced-motion:reduce){html.ac-on .pfx-banner{animation:none;box-shadow:0 0 0 2px var(--pc,#ffd23f)}html.ac-on .slot.vol{animation:none}}
 html[data-look="comic"].ac-on .pfx-banner{color:#111;background:#fff8e7;background:color-mix(in srgb,var(--pc,#ffd23f) 30%,#fff8e7)}
 html[data-look="crt"] .acfx,html[data-look="crt"].ac-on .pfx-banner{border-radius:0}
+
+/* v1.63.3 Echo form change: Night rim, flash + flip, reduce-effects ring */
+.face-tok[data-hid="echo"][data-form="night"] .face-img{box-shadow:0 0 0 2px #60a5fa,0 0 9px 1px rgba(96,165,250,.7)}
+.face-tok.efx-flip .face-img{animation:efflip .9s ease-in-out}
+@keyframes efflip{0%{transform:perspective(220px) rotateY(0) scale(1);filter:none}36%{transform:perspective(220px) rotateY(88deg) scale(1.2);filter:brightness(2.8)}38%{transform:perspective(220px) rotateY(-88deg) scale(1.2);filter:brightness(2.8)}68%{transform:perspective(220px) rotateY(0) scale(1.12);filter:brightness(1.8)}100%{transform:perspective(220px) rotateY(0) scale(1);filter:none}}
+.efx-flash{position:absolute;inset:-7px;border-radius:50%;pointer-events:none;z-index:8;background:radial-gradient(circle,#fff 0,var(--ef,#60a5fa) 38%,transparent 72%);box-shadow:0 0 0 3px var(--ef,#60a5fa),0 0 20px var(--ef,#60a5fa);opacity:0;animation:efburst .9s ease-out forwards}
+@keyframes efburst{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1.1)}48%{opacity:.95;transform:scale(1.2)}100%{opacity:0;transform:scale(1.7)}}
+.efx-flash.still{animation:none;opacity:1;background:none;inset:-3px;box-shadow:0 0 0 3px var(--ef,#60a5fa),0 0 12px var(--ef,#60a5fa)}
+@media (prefers-reduced-motion:reduce){.face-tok.efx-flip .face-img,.efx-flash{animation:none!important}.efx-flash{opacity:1;background:none;inset:-3px}}
+html.reduce-fx .face-tok.efx-flip .face-img,html.reduce-fx .efx-flash{animation:none!important}
+html.reduce-fx .efx-flash{opacity:1;background:none;inset:-3px}
 </style></head><body>
 <div id="app">
   <div id="game" class="hidden">
@@ -1912,7 +1923,7 @@ html[data-look="crt"] .acfx,html[data-look="crt"].ac-on .pfx-banner{border-radiu
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.63.2';window.ND_STANDALONE=true;
+<script>window.ND_VERSION='nd-v1.63.3';window.ND_STANDALONE=true;
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -6281,26 +6292,52 @@ function heroFaceHTML(h, size, opts) {
   return `<span class="${cls}" data-hid="${h.id}"${fa} style="--face-s:${s}px;--hc:${color};--face-x:${col};--face-y:${row}" aria-hidden="true"><span class="face-img"></span><span class="face-fb">${emoji}</span></span>`;
 }
 
-/* v1.57.0: keep already-rendered Echo tokens in step with his current form (display only; reads h.form, never writes). Tokens only follow when rendered with a form. */
+/* v1.63.3 (Craig t314u/t315u): Echo's form change is now SEEN. The roster face keeps the old form while a sheet (the Review) covers it, then plays a ~0.9 s flash + flip to the new face.
+   Night form gets a subtle Echo-blue rim; the map token flashes a ring too. DISPLAY ONLY: reads h.form, never writes it. Switch: CONFIG.autoPowerCues. */
+const EchoFx = { shown: null, camp: null, busy: false, mapT0: -99, col: '#60a5fa', still: false };
+function echoFxOn() { return typeof CONFIG !== 'undefined' && CONFIG.autoPowerCues !== false; }
+function echoShownForm(e) { const live = heroArtForm(e); if (!live || !echoFxOn()) return live; if (typeof UI !== 'undefined' && EchoFx.camp !== UI.camp) { EchoFx.camp = UI.camp; EchoFx.shown = live; EchoFx.busy = false; } if (EchoFx.shown == null) EchoFx.shown = live; return EchoFx.shown; }
+function echoSetTokens(root, form) {
+  const i = heroArtCell('echo', form), col = i % HERO_ART_COLS, row = (i / HERO_ART_COLS) | 0;
+  (root || document).querySelectorAll('.face-tok[data-hid="echo"][data-form]').forEach(t => { if (t.dataset.form === form) return; t.dataset.form = form; t.style.setProperty('--face-x', col); t.style.setProperty('--face-y', row); });
+}
+function echoFlip(live) {
+  const still = (typeof reducedMotion === 'function') && reducedMotion();
+  const toks = [...document.querySelectorAll('#roster .face-tok[data-hid="echo"][data-form]')];
+  EchoFx.col = live === 'night' ? '#60a5fa' : '#ffe08a'; EchoFx.mapT0 = performance.now() / 1000; EchoFx.still = !!still;
+  const fin = () => { EchoFx.shown = live; echoSetTokens(document, live); };
+  if (!toks.length) { fin(); return; }
+  toks.forEach(t => { t.style.setProperty('--ef', EchoFx.col); const fl = document.createElement('span'); fl.className = 'efx-flash' + (still ? ' still' : ''); fl.setAttribute('aria-hidden', 'true'); t.appendChild(fl); if (!still) t.classList.add('efx-flip'); });
+  if (still) { fin(); setTimeout(() => toks.forEach(t => { const f = t.querySelector('.efx-flash'); if (f) f.remove(); }), 1000); return; }
+  EchoFx.busy = true;
+  setTimeout(fin, 360);
+  setTimeout(() => { toks.forEach(t => { t.classList.remove('efx-flip'); const f = t.querySelector('.efx-flash'); if (f) f.remove(); }); EchoFx.busy = false; }, 950);
+}
 function heroArtSyncForms(root) {
   if (!heroArtOn() || typeof document === 'undefined' || typeof UI === 'undefined' || !UI.camp || !UI.camp.heroes) return;
   const e = UI.camp.heroes.echo; if (!e) return;
   const form = heroArtForm(e); if (!form) return;
-  const i = heroArtCell('echo', form), col = i % HERO_ART_COLS, row = (i / HERO_ART_COLS) | 0;
-  (root || document).querySelectorAll('.face-tok[data-hid="echo"][data-form]').forEach(t => {
-    if (t.dataset.form === form) return;
-    t.dataset.form = form; t.style.setProperty('--face-x', col); t.style.setProperty('--face-y', row);
-  });
+  if (echoFxOn()) {
+    const shown = echoShownForm(e);
+    if (EchoFx.busy) return;
+    if (shown !== form) { const m = document.getElementById('modal'); if (m && !m.classList.contains('hidden')) return; /* held: a sheet is covering the roster */ echoFlip(form); return; }
+  }
+  echoSetTokens(root, form);
 }
 
 function drawHeroFace(g, x, y, hh, r) {
   if (!heroArtOn() || !hh || !hasHeroArt(hh.id) || !HeroArt.ready || HeroArt.failed) return false;
-  const i = heroArtCell(hh.id, heroArtForm(hh)), col = i % HERO_ART_COLS, row = (i / HERO_ART_COLS) | 0, S = HERO_ART_CELL;
+  const fm = hh.id === 'echo' ? echoShownForm(hh) : heroArtForm(hh); const i = heroArtCell(hh.id, fm), col = i % HERO_ART_COLS, row = (i / HERO_ART_COLS) | 0, S = HERO_ART_CELL;
   g.save();
   g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.closePath(); g.clip();
   try { g.drawImage(HeroArt.img, col * S, row * S, S, S, x - r, y - r, r * 2, r * 2); }
   catch (e) { g.restore(); return false; }
   g.restore();
+  if (hh.id === 'echo' && echoFxOn()) { // v1.63.3: Night rim + form-change flash ring on the map token
+    if (fm === 'night') { g.save(); g.strokeStyle = '#60a5fa'; g.lineWidth = 2; g.shadowColor = '#60a5fa'; g.shadowBlur = 6; g.beginPath(); g.arc(x, y, r - 0.5, 0, Math.PI * 2); g.stroke(); g.restore(); }
+    const k = (performance.now() / 1000 - EchoFx.mapT0) / (EchoFx.still ? 1 : 0.9);
+    if (k >= 0 && k < 1) { g.save(); g.strokeStyle = EchoFx.col; g.shadowColor = EchoFx.col; g.shadowBlur = 10; if (EchoFx.still) { g.lineWidth = 3; g.globalAlpha = 0.95; g.beginPath(); g.arc(x, y, r + 5, 0, Math.PI * 2); g.stroke(); } else { for (let n = 0; n < 2; n++) { const q = k - n * 0.2; if (q < 0 || q > 1) continue; g.globalAlpha = 1 - q; g.lineWidth = 4 * (1 - q) + 1; g.beginPath(); g.arc(x, y, r + 3 + q * 22, 0, Math.PI * 2); g.stroke(); } } g.restore(); }
+  }
   return true;
 }
 
