@@ -1878,7 +1878,7 @@ html[data-look="comic"] #screen .pro-card p{color:#111}
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.63.0';window.ND_STANDALONE=true;
+<script>window.ND_VERSION='nd-v1.63.1';window.ND_STANDALONE=true;
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -1978,6 +1978,7 @@ const CONFIG = {
   nightMayor: { missions: true, at: [0.22, 0.52, 0.80], jitter: 0.04, cityHit: 9, cityFloor: 30, finaleToken: true, cityPenalty: true, fireAtToken: true, bossFirst: 60, bossGap: 12, resume: 1.5, wanderCross: 30, fireHold: 25, fireLeave: 3 }, // v1.61.0 (Craig t294u): Story Shift 8 token / timetable / FAILURE (finaleToken), City start penalty (cityPenalty, cityFloor), Hard fires under the token (fireAtToken). All off = v1.60.0. // v1.60.0 (Craig t293u): 3 Night Mayor plot calls per Story shift 1-7 (own seeded stream). Off = v1.59.0 decks. cityHit / cityFloor are only shown in v1.60.0; the Shift 8 penalty applies in v1.61.0.
   prologue: { enabled: true, live: [1, 2, 3, 4, 5, 6, 7, 8], shifts: true }, // v1.59.0 (Craig t284u-t292u): Story only. Dispatcher name screen + the per-shift prologue framework; only Prologue 1 is live (live lists which prologue numbers play). Off = v1.58.0 flow (no name screen, no prologue).
   titleArt: true, // v1.58.0 (Craig t273u-t281u): animated title art, one concept per look (City on Call, Splash panels, Billboard, Radar boot, Night Route), random heroes each visit (no Comptroller), button dock. Off = v1.57.0 title.
+  hardHackTimeMult: 0.75, // v1.63.1 (Craig t309u-t311u): Hard only: every hack's base map timer x0.75 (rounded). Hero-power / rank time bonuses are added AFTER and are never scaled. 1 = off.
   highScores: true, // v1.63.0 (Craig t304u-t306u): High Scores: 6 Campaign tables (Easy/Normal/Hard x Story/Random) + 1 Infinite table, top 20 each, in their own storage (nightdesk.highscores.v1). Auto-play runs never recorded. Off = v1.62.0.
   energyDrink: true, // v1.62.0 (Craig t302u/t303u): 🥤 Energy Drink Desk Tool: wakes one resting hero at once (also from the briefing Tools panel). Available from Shift 1 in every mode and difficulty, 1 per shift (Infinite: refills at every 06:00 / 18:00). Off = v1.61.2 tools only. The auto-play AI never uses it.
   restFade: true, // v1.61.2 (Craig t300u/t301u): resting heroes show a gray cover that recedes upward with a crisp line (full colour returns bottom-up) on the HUD roster and the briefing tray, instead of the clipped ring. Off = v1.61.1 ring + dashed gray card. Display only.
@@ -3671,6 +3672,7 @@ function otExpire(camp, S, c) { // a pending call's timer ran out during overtim
   Bus.emit('otExpired', c); }
 function otStart(camp, S) { const n = otHolders(S).length; S.ot = { at: S.t, n, optional: otOptionalOpen(S).length, done: 0 }; Bus.emit('overtime', { n, optional: S.ot.optional }); } // v1.44.0 internal switches (CONFIG.v144); all on in play
 function isHard(camp) { return campDiffKey(camp) === 'hard'; }
+function hardHackBase(camp, t) { const m = CONFIG.hardHackTimeMult; return (m && m !== 1 && isHard(camp) && t > 0) ? Math.round(t * m) : t; } // v1.63.1: Hard only (never Easy / Normal / Infinite); base map timer only, bonuses are added afterwards
 function hardShipped(idx) { return ((CONFIG.hard && CONFIG.hard.shipped) || []).includes(idx); } // N6: Hard shifts without a built event play as Normal (no alert)
 function hardAlertText(camp, idx) { // BE ALERT card + 20:00 radio line; null when this shift has no (shipped) Hard event
   if (!isHard(camp) || !hardShipped(idx)) return null; const H = CONFIG.hard;
@@ -3819,6 +3821,7 @@ function hardRepairLayout(camp, S) { const H = S.hard; if (!H || !H.down) return
   if (key === undefined) { let best = null; for (let k = 0; k < (o.mapTries || 1); k++) { const M = genHackForShift(hackSeed(camp.seed >>> 0, S.idx, 'repair:' + H.down.n + ':' + k), 0, o.features.slice(), { noTutorial: true }); if (!best || M.time < best.M.time) best = { k, M }; if (M.time <= o.timeMax) break; } key = maps[H.down.n] = best.k; L = best.M; } // seeded search: the map keeps its own fair time
   else L = genHackForShift(hackSeed(camp.seed >>> 0, S.idx, 'repair:' + H.down.n + ':' + key), 0, o.features.slice(), { noTutorial: true });
   L = Object.assign({}, L, { attempts: 0, invisible: false, inverted: false, features: o.features.slice(), hackKey: 'repair:' + H.down.n, repair: true });
+  { const t0 = L.time; L.time = hardHackBase(camp, L.time); if (L.time !== t0) L.baseTime = t0; } // v1.63.1 Hard: the repair console is Hard-only, so always cut; map choice above still uses the uncut limit
   if (toolUnlocked(camp, 'hacktime') && !isEasy(camp)) { L.time += (CONFIG.hackTimeBonus || 0); L.timeBonus = CONFIG.hackTimeBonus; } // rank time bonus works as usual
   return L; }
 function hardRefuseDecide(camp, S, c) { // Shift 2: rolled ONCE per call, the first time its briefing opens (player, pair switch or auto-play planning)
@@ -4842,6 +4845,7 @@ function missionLayout(camp, S, spec, call, opts) { // v1.17.0: generated (seede
   else L = genHackForShift(hackSeed(camp.seed >>> 0, S.idx, key), S.idx, f, { easy: !!opts.easy, noTutorial: !!opts.easy });
   const fin = !!(L.tutorial || L.finale);
   L = Object.assign({}, L, { attempts: spec.attempts || 0, invisible: !fin && f.includes('invisiblePaths'), inverted: !fin && f.includes('invertedControls'), features: f, hackKey: key });
+  { const t0 = L.time; L.time = hardHackBase(camp, L.time); if (L.time !== t0) L.baseTime = t0; } // v1.63.1 Hard: base timer x0.75 (shift hacks, tutorial, radio hacks, finale), before the rank bonus below
   if (toolUnlocked(camp, 'hacktime') && !isEasy(camp)) { L.time += (CONFIG.hackTimeBonus || 0); L.timeBonus = CONFIG.hackTimeBonus; } // upgrades only ever add time
   return L; }
 function legacyHackSpec(S, call) { // Classic ON: same curve as Classic OFF (Shift 1 tutorial, Shift 8 last hack = finale)
