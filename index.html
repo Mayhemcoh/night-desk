@@ -1189,6 +1189,9 @@ html.reduce-fx.hero-art .sheet.bfix .bdock .chip.nd-rfade::before { transition: 
   html.hero-art .sheet.bfix .bdock .chip.nd-rfade::before { transition: none; }
 }
 html.hero-art #roster .hc.nd-rfade .ring { display: none; }
+/* v1.62.0 🥤 Energy Drink shortcut on resting HUD cards (map only; sits on the left so it never covers the 🩹 / ⚡ button) */
+.hc .toolbtn.tb2 { left: 0; right: auto; background: #b8651b; border-color: #ffd23f; box-shadow: 0 0 10px #ffb347; }
+html.hero-art #roster .hc .toolbtn.tb2 { left: 3px; right: auto; }
 /* v1.60.0 Night Mayor plots */
 .nm-warn,.nm-res{display:flex;gap:8px;align-items:center}
 .nm-face{border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 2px #9b5cff,0 0 8px #9b5cff88;vertical-align:middle;object-fit:cover}
@@ -1849,7 +1852,7 @@ html[data-look="comic"] #screen .pro-card p{color:#111}
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.61.2';
+<script>window.ND_VERSION='nd-v1.62.0';
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -1949,6 +1952,7 @@ const CONFIG = {
   nightMayor: { missions: true, at: [0.22, 0.52, 0.80], jitter: 0.04, cityHit: 9, cityFloor: 30, finaleToken: true, cityPenalty: true, fireAtToken: true, bossFirst: 60, bossGap: 12, resume: 1.5, wanderCross: 30, fireHold: 25, fireLeave: 3 }, // v1.61.0 (Craig t294u): Story Shift 8 token / timetable / FAILURE (finaleToken), City start penalty (cityPenalty, cityFloor), Hard fires under the token (fireAtToken). All off = v1.60.0. // v1.60.0 (Craig t293u): 3 Night Mayor plot calls per Story shift 1-7 (own seeded stream). Off = v1.59.0 decks. cityHit / cityFloor are only shown in v1.60.0; the Shift 8 penalty applies in v1.61.0.
   prologue: { enabled: true, live: [1, 2, 3, 4, 5, 6, 7, 8], shifts: true }, // v1.59.0 (Craig t284u-t292u): Story only. Dispatcher name screen + the per-shift prologue framework; only Prologue 1 is live (live lists which prologue numbers play). Off = v1.58.0 flow (no name screen, no prologue).
   titleArt: true, // v1.58.0 (Craig t273u-t281u): animated title art, one concept per look (City on Call, Splash panels, Billboard, Radar boot, Night Route), random heroes each visit (no Comptroller), button dock. Off = v1.57.0 title.
+  energyDrink: true, // v1.62.0 (Craig t302u/t303u): 🥤 Energy Drink Desk Tool: wakes one resting hero at once (also from the briefing Tools panel). Available from Shift 1 in every mode and difficulty, 1 per shift (Infinite: refills at every 06:00 / 18:00). Off = v1.61.2 tools only. The auto-play AI never uses it.
   restFade: true, // v1.61.2 (Craig t300u/t301u): resting heroes show a gray cover that recedes upward with a crisp line (full colour returns bottom-up) on the HUD roster and the briefing tray, instead of the clipped ring. Off = v1.61.1 ring + dashed gray card. Display only.
   heroArt: true, // v1.56.0 (Craig t261u): approved portraits on the hero info screen + face tokens in place of emoji / map glyphs. Off = v1.55.0 icons and info layout.
   v149: { hudColor: true }, // v1.49.0 (Craig t222u-t226u): one hacking counter everywhere in the Kill Switch style: colour emoji ⚡ ⛏️ 🗝️, 📁x/y instead of FILES, red ❤️ hearts (lost = same heart dimmed grey), ❤️∞ unlimited, REBOOT −1❤️; off = v1.48.0
@@ -4005,7 +4009,7 @@ function startShift(camp) {
     h.morale = h.nextMorale || 0; h.nextMorale = 0; h.flags.requestedRefused = 0; h.flags.granted = 0; }
   const seed = (camp.seed + idx * 7919) >>> 0;
   const S = { idx, plan, t: 0, speed: 1, calls: [], uid: 1, spawnRng: mulberry32(seed), rollRng: mulberry32(seed ^ 0x9e3779b9), rollNonce: (camp.rollNonce !== undefined && camp.rollNonceFor === idx ? camp.rollNonce : 0) >>> 0, hackRng: mulberry32(seed ^ 0x51ed27), seed, roster: camp.roster.slice(),
-    nextSpawn: CONFIG.spawnFirst, stats: { success: 0, fail: 0, missed: 0, perfect: 0, hacks: 0, injuries: 0, xp: 0 }, tools: { medkit: 0, jump: 0 }, injuryLog: [],
+    nextSpawn: CONFIG.spawnFirst, stats: { success: 0, fail: 0, missed: 0, perfect: 0, hacks: 0, injuries: 0, xp: 0 }, tools: { medkit: 0, jump: 0, energy: 0 }, injuryLog: [],
     online: plan.blackout ? [1, 4] : [0, 1, 2, 3, 4, 5], hackQueue: [], pairShift: {}, over: false, log: [], usedTemplates: {} };
   S.deckMode = camp.missionSet === 'v1.8' && !!MISSIONS_BY_SHIFT[idx];
   lockShift(camp, S); // v1.39.1
@@ -4835,9 +4839,12 @@ function finishHack(camp, S, call, win) { if (S && S.ot && !S.over) S.ot.done++;
 }
 
 /* ---------- Tools ---------- */
-function toolUnlocked(camp, t) { const rr = CONFIG.rankRewards; if (rr) { const i = rr.indexOf(t); if (i > 0) return camp.rank >= i; if (t === 'hacktime') return false; } return camp.rank >= (t === 'medkit' ? CONFIG.medKitRank : CONFIG.jumpStartRank); }
+function energyOn() { return CONFIG.energyDrink !== false; } // v1.62.0
+function energyTargets(camp) { return (camp.roster || []).filter(id => camp.heroes[id] && camp.heroes[id].state === 'resting'); }
+function toolUnlocked(camp, t) { if (t === 'energy') return energyOn(); const rr = CONFIG.rankRewards; if (rr) { const i = rr.indexOf(t); if (i > 0) return camp.rank >= i; if (t === 'hacktime') return false; } return camp.rank >= (t === 'medkit' ? CONFIG.medKitRank : CONFIG.jumpStartRank); }
 function useTool(camp, S, t, id) { const h = camp.heroes[id]; if (!toolUnlocked(camp, t) || S.tools[t] >= 1) return false;
   if (t === 'medkit' && h.injuries > 0 && h.state !== 'downed' && h.state !== 'stranded') { h.injuries--; S.tools.medkit++; logInjury(S, { id, kind: 'healed', by: 'medkit' }); Bus.emit('healed', { id, source: 'medkit' }); return true; }
+  if (t === 'energy' && h && h.state === 'resting' && (camp.roster || []).includes(id)) { h.state = 'available'; h.callUid = null; h.stateTimer = 0; h.stateDur = 0; if (h.v154) { h.v154.busyUntil = 0; h.v154.chair = false; } S.tools.energy = (S.tools.energy | 0) + 1; Bus.emit('heroReady', h); Bus.emit('energy', { id }); return true; } // v1.62.0 🥤 Energy Drink: clears rest only (injury / sick stay)
   if (t === 'jump' && h.state === 'downed') { h.injuries = 1; h.state = 'available'; S.tools.jump++; logInjury(S, { id, kind: 'revived', by: 'jump' }); Bus.emit('revived', { id, source: 'jump' }); return true; } return false; }
 
 /* ---------- Shift end ---------- */
@@ -5343,7 +5350,7 @@ function startInfinite(camp) { // fresh start (t=0) or resume from the last chec
     h.injuries = h.injuries || 0; h.revealed = h.revealed || {}; if (h.lifeTradeChoice === undefined) h.lifeTradeChoice = 3; h.morale = h.morale || 0; h.flags = h.flags || {}; }
   const seed = (camp.seed + stage * 7919) >>> 0, plan = infPlan(idx);
   const S = { idx, plan, t: inf.t || 0, speed: 1, calls: [], uid: 1 + (inf.uid || 0), spawnRng: mulberry32(seed), rollRng: mulberry32(seed ^ 0x9e3779b9), rollNonce: newRollNonce() >>> 0, hackRng: mulberry32(seed ^ 0x51ed27), seed, roster: camp.roster.slice(),
-    nextSpawn: (inf.t || 0) + CONFIG.spawnFirst, stats: Object.assign({ success: 0, fail: 0, missed: 0, perfect: 0, hacks: 0, injuries: 0, xp: 0, hackLost: 0, cityHits: 0 }, inf.stats || {}), tools: { medkit: 0, jump: 0 }, injuryLog: [],
+    nextSpawn: (inf.t || 0) + CONFIG.spawnFirst, stats: Object.assign({ success: 0, fail: 0, missed: 0, perfect: 0, hacks: 0, injuries: 0, xp: 0, hackLost: 0, cityHits: 0 }, inf.stats || {}), tools: { medkit: 0, jump: 0, energy: 0 }, injuryLog: [],
     online: [0, 1, 2, 3, 4, 5], hackQueue: [], pairShift: {}, over: false, log: [], usedTemplates: {}, deckMode: false, inf: true, infStage: stage, stageStart: inf.t || 0,
     seconds: 1e12, spawnStopAt: 1e12, spawned: {}, followQ: [], sabotages: [], dupErrors: 0, heroFails: 0 };
   S.finale = { city: inf.city, cityMax: I.cityMax, inf: true, bossHP: 0, bossMax: 0, won: false, lost: inf.city <= 0 };
@@ -5376,7 +5383,7 @@ function infTickRamps(camp, S) { if (S.over) return; const len = INF_STAGE_SEC()
 function infRamp(camp, S) { // one ramp: next stage settings, rank points, tool refill, per-shift counters reset; the UI saves the checkpoint on 'infRamp'
   const I = CONFIG.infinite, inf = camp.inf; S.stageStart += INF_STAGE_SEC(); inf.ramps++; S.infStage = inf.ramps;
   const idx = Math.min(S.infStage, CONFIG.shifts.length - 1); S.idx = idx; camp.shiftIdx = idx; S.plan = infPlan(idx);
-  const unlockedBefore = { medkit: toolUnlocked(camp, 'medkit'), jump: toolUnlocked(camp, 'jump') };
+  const unlockedBefore = { medkit: toolUnlocked(camp, 'medkit'), jump: toolUnlocked(camp, 'jump'), energy: toolUnlocked(camp, 'energy') };
   const pts = I.rankPerRamp[inf.ramps - 1] || 0, before = camp.rank, rewards = []; let wild = 0;
   if (pts) { camp.rankPts = Math.min(CONFIG.rankThresholds[CONFIG.rankThresholds.length - 1], camp.rankPts + pts);
     while (camp.rank < CONFIG.rankThresholds.length && camp.rankPts >= CONFIG.rankThresholds[camp.rank]) camp.rank++;
@@ -5384,12 +5391,12 @@ function infRamp(camp, S) { // one ramp: next stage settings, rank points, tool 
     for (let r = before + 1; r <= camp.rank; r++) { const rw = rankReward(r); rewards.push({ rank: r, reward: rw });
       if (rw === 'wildcard' && camp.wildGiven + camp.wildQueue.length + (camp.wildDiscarded || 0) < CONFIG.maxWildcards) { camp.wildQueue.push({ stat: rollWildStat(camp), rolledAt: idx }); wild++; } }
     camp.pendingWild = camp.wildQueue.length; }
-  S.tools = { medkit: 0, jump: 0 }; // refill: 1 each once unlocked; never stacks (S.tools counts uses)
+  S.tools = { medkit: 0, jump: 0, energy: 0 }; // refill: 1 each once unlocked; never stacks (S.tools counts uses)
   for (const id of camp.roster) { const h = camp.heroes[id]; if (!h) continue; h.morale = h.nextMorale || 0; h.nextMorale = 0; if (h.flags) { h.flags.requestedRefused = 0; h.flags.granted = 0; }
     h.retryUsed = false; h.extendUsed = false; h.respecUsed = false; h.portalUsed = false; h.formToggled = false; }
   S.pairShift = {}; infScheduleHacks(camp, S); S.nextSpawn = Math.min(S.nextSpawn, S.t + infSpawnInterval(S));
   const ev = { ramp: inf.ramps, stage: S.infStage, idx, day: infIsDay(S.infStage), clock: infClock(S), pts, rank: camp.rank, rankBefore: before, rewards, wild,
-    refilled: ['medkit', 'jump'].filter(t => unlockedBefore[t]), unlocked: ['medkit', 'jump'].filter(t => !unlockedBefore[t] && toolUnlocked(camp, t)) };
+    refilled: ['medkit', 'jump', 'energy'].filter(t => unlockedBefore[t]), unlocked: ['medkit', 'jump', 'energy'].filter(t => !unlockedBefore[t] && toolUnlocked(camp, t)) };
   if (typeof v154OnRamp === 'function') v154OnRamp(camp, S);
   infSnapshotStats(camp, S); Bus.emit('infRamp', ev); return ev; }
 function infSnapshotStats(camp, S) { const inf = camp.inf; inf.t = S.stageStart; inf.city = S.finale.city; inf.stats = Object.assign({}, S.stats); inf.uid = S.uid; }
@@ -6625,7 +6632,7 @@ function restFadeVars(hh) { const r = restLeft(hh); return `--rest:${(r * 100).t
 function buildRoster() {
   const r = $('roster'); r.innerHTML = '';
   UI.camp.roster.forEach((id, i) => { const hh = UI.camp.heroes[id]; const c = h('button', 'hc'); c.dataset.id = id;
-    c.innerHTML = `<span class="lv">LV 1</span><span class="badge" aria-hidden="true"></span><span class="pwr" aria-hidden="true">⚡</span><span class="injtag" aria-hidden="true"></span><span class="toolbtn hidden" role="button" tabindex="0"></span>${(isExtraHero(id) && (id === 'solstice' || UI.camp.shiftIdx === CONFIG.extraJoinShiftIdx)) ? '<span class="newrib" aria-hidden="true">NEW</span>' : ''}<span class="xtra" aria-hidden="true"></span><div class="por ${heroArtOn() ? 'por-face' : ''}" style="${heroArtOn() ? 'background:transparent;border:none' : `background:${hh.color}33;border:2px solid ${hh.color}`}">${heroFaceHTML(hh, 50, { offHTML: hh.emoji })}<div class="ring"></div><span class="spc hidden">★1</span></div><div class="nm">${esc(hh.codename)}</div><div class="xpb"><i></i></div><div class="stt"></div><div class="pips" aria-hidden="true"></div><div class="pb"><i></i></div>`;
+    c.innerHTML = `<span class="lv">LV 1</span><span class="badge" aria-hidden="true"></span><span class="pwr" aria-hidden="true">⚡</span><span class="injtag" aria-hidden="true"></span><span class="toolbtn hidden" role="button" tabindex="0"></span><span class="toolbtn tb2 hidden" role="button" tabindex="0" data-tool="energy"></span>${(isExtraHero(id) && (id === 'solstice' || UI.camp.shiftIdx === CONFIG.extraJoinShiftIdx)) ? '<span class="newrib" aria-hidden="true">NEW</span>' : ''}<span class="xtra" aria-hidden="true"></span><div class="por ${heroArtOn() ? 'por-face' : ''}" style="${heroArtOn() ? 'background:transparent;border:none' : `background:${hh.color}33;border:2px solid ${hh.color}`}">${heroFaceHTML(hh, 50, { offHTML: hh.emoji })}<div class="ring"></div><span class="spc hidden">★1</span></div><div class="nm">${esc(hh.codename)}</div><div class="xpb"><i></i></div><div class="stt"></div><div class="pips" aria-hidden="true"></div><div class="pb"><i></i></div>`;
     c.onclick = e => { const tb = e.target.closest && e.target.closest('.toolbtn'); if (tb && !tb.classList.contains('hidden')) { e.stopPropagation(); confirmTool(id, tb.dataset.tool); return; } Sfx.click(); openHeroInfo(id); }; r.appendChild(c); });
 }
 function updateRoster() {
@@ -6645,7 +6652,7 @@ function updateRoster() {
       if (v.downed) st.textContent = 'DOWNED';
       c.querySelector('.injtag').textContent = v.downed ? 'KO' : v.injured ? (v.penalty ? '−1' : '🩹') : '';
       c.querySelector('.pips').innerHTML = v.injured && !v.downed && v.penalty ? v.cur.map((x, i) => `<i style="--c:${STAT_COLORS[STATS[i]]}" title="${STAT_NAMES[STATS[i]]} ${v.base[i]}→${x}">${x}</i>`).join('') : '';
-      const tool = UI.S ? toolFor(UI.camp, UI.S, hh.id) : null, tb = c.querySelector('.toolbtn'); tb.classList.toggle('hidden', !tool); tb.dataset.tool = tool || ''; tb.textContent = tool === 'jump' ? '⚡' : tool === 'medkit' ? '🩹+' : ''; tb.setAttribute('aria-label', tool === 'jump' ? `Jump Start ${hh.codename}` : `Use Med Kit on ${hh.codename}`);
+      const tool = UI.S ? toolFor(UI.camp, UI.S, hh.id) : null, tb = c.querySelector('.toolbtn:not(.tb2)'); tb.classList.toggle('hidden', !tool); tb.dataset.tool = tool || ''; tb.textContent = tool === 'jump' ? '⚡' : tool === 'medkit' ? '🩹+' : ''; tb.setAttribute('aria-label', tool === 'jump' ? `Jump Start ${hh.codename}` : `Use Med Kit on ${hh.codename}`); { const te = c.querySelector('.tb2'); if (te) { const on = !!UI.S && energyFor(UI.camp, UI.S, hh.id); te.classList.toggle('hidden', !on); te.textContent = on ? '🥤' : ''; te.setAttribute('aria-label', `Energy Drink: wake ${hh.codename}`); } }
       c.setAttribute('aria-label', `${hh.codename}, ${v.downed ? 'downed, cannot be sent' : v.injured ? (v.penalty ? 'injured, all stats minus 1' : 'injured, no penalty') : 'healthy'}, ${stateLabel(hh)}`); c.setAttribute('aria-disabled', v.downed ? 'true' : 'false'); }
     { const x = c.querySelector('.xtra'); if (x) { const t = (hh.radiant ? '☀️' : '') + (hh.id === 'drizzle' && UI.camp.drizzle && UI.camp.drizzle.volunteering ? '💧' : ''); x.textContent = t; x.title = (hh.radiant ? 'Radiant shield: blocks the next injury. ' : '') + (t.includes('💧') ? 'Volunteering' : ''); } }
     const lv = c.querySelector('.lv'); lv.textContent = hh.id === 'solstice' ? 'LV MAX' : hh.noXP ? 'FIXED' : isMaxed(hh) ? 'LV MAX' : 'LV ' + heroLevel(hh); lv.classList.toggle('max', isMaxed(hh) && !hh.noXP);
@@ -6676,7 +6683,7 @@ function updateFinale() { const S = UI.S, el = $('finale'); if (!el) return; con
 function finBanner(text, lost) { if (hackOverlaysHeld()) { HackHold.fins.push({ text, lost }); return; } const b = $('finBanner'); if (!b) return; clearTimeout(finBannerTimer); b.innerHTML = text; b.classList.toggle('lost', !!lost); b.classList.remove('hidden'); finBannerTimer = setTimeout(() => b.classList.add('hidden'), 4200); }
 function updateTop() { const S = UI.S, camp = UI.camp; if (S && S.inf && typeof infUpdateTop === 'function') { infUpdateTop(S, camp); return; } updateFinale(); $('clock').textContent = shiftClock(S); $('shiftLbl').textContent = 'SHIFT ' + (S.idx + 1) + '/' + CONFIG.campaignShifts + (isEasy(camp) ? ' · 🌱 EASY' : isHard(camp) ? ' · 💀 HARD' : ''); otTopUpdate(S); $('scoreLbl').textContent = shiftScore(S); if (S.hard || $('hardCard')) hardCardUpdate(S); if ((S.hard && S.hard.rush) || $('hardRush')) hardRushChip(S);
   $('rankName').textContent = 'Rank ' + camp.rank + ' · ' + CONFIG.rankNames[camp.rank - 1]; const lo = CONFIG.rankThresholds[camp.rank - 1], hi = CONFIG.rankThresholds[camp.rank]; const pts = camp.rankPts + S.stats.success; $('rankBar').style.width = hi ? (100 * clamp((pts - lo) / (hi - lo), 0, 1)) + '%' : '100%';
-  $('btnSpeed').textContent = S.speed + '×'; $('btnPause').textContent = UI.userPaused ? '▶' : '⏸'; $('pausedTag').classList.toggle('hidden', !UI.userPaused); $('btnTools').classList.toggle('on', toolUnlocked(camp, 'medkit')); if (typeof v154UpdateHud === 'function') v154UpdateHud(); }
+  $('btnSpeed').textContent = S.speed + '×'; $('btnPause').textContent = UI.userPaused ? '▶' : '⏸'; $('pausedTag').classList.toggle('hidden', !UI.userPaused); $('btnTools').classList.toggle('on', anyToolUnlocked(camp)); if (typeof v154UpdateHud === 'function') v154UpdateHud(); }
 
 /* ---------- level-up celebration (once per point earned) ---------- */
 const Celebrate = { q: [], busy: false, fired: 0, current: null, timer: 0,
@@ -6689,15 +6696,17 @@ const Celebrate = { q: [], busy: false, fired: 0, current: null, timer: 0,
 FX.burst = function () { if (hackOverlaysHeld()) return; const w = innerWidth; for (let i = 0; i < 60; i++) this.parts.push({ x: w / 2 + (Math.random() - .5) * 80, y: 90, vx: (Math.random() - .5) * 420, vy: -80 + Math.random() * 300, r: 3, c: ['#ffd23f', '#ff3ea5', '#3ef0ff', '#4cd97b'][i % 4], a: Math.random() * 6 }); };
 
 /* ---------- v1.6 injury helpers ---------- */
+function anyToolUnlocked(camp) { return toolUnlocked(camp, 'medkit') || toolUnlocked(camp, 'energy'); } // v1.62.0: 🧰 is live from Shift 1 (Energy Drink)
+function energyFor(camp, S, id) { const hh = camp.heroes[id]; return !!(S && hh && hh.state === 'resting' && toolUnlocked(camp, 'energy') && (S.tools.energy | 0) < 1); }
 function toolFor(camp, S, id) { const hh = camp.heroes[id]; if (!S || !hh) return null;
   if (hh.state === 'downed' && toolUnlocked(camp, 'jump') && S.tools.jump < 1) return 'jump';
   if (hh.injuries > 0 && hh.state !== 'downed' && hh.state !== 'stranded' && toolUnlocked(camp, 'medkit') && S.tools.medkit < 1) return 'medkit'; return null; }
-function toolBlockReason(camp, S, t) { const rk = CONFIG.rankRewards.indexOf(t); if (!toolUnlocked(camp, t)) return `${t === 'jump' ? 'Jump Start' : 'Med Kit'} unlocks at rank ${rk}`; if (S && S.tools[t] >= 1) return S.inf ? 'Used: refills at 06:00 / 18:00' : 'Used this shift'; if (!S) return 'Only during a shift'; return ''; }
-function confirmTool(id, t) { const hh = UI.camp.heroes[id]; const n = t === 'jump' ? '⚡ Jump Start' : '🩹 Med Kit';
-  confirmBox(`${n}: ${esc(hh.codename)}?`, t === 'jump' ? 'Revive this downed hero (they stay injured, −1 all). 1 per shift.' : 'Heal one injury. 1 per shift.', t === 'jump' ? 'REVIVE' : 'USE MED KIT', () => { closeModal(); useToolUI(id, t); }); }
+function toolBlockReason(camp, S, t) { const rk = CONFIG.rankRewards.indexOf(t); if (!toolUnlocked(camp, t)) return t === 'energy' ? 'Energy Drink is off' : `${t === 'jump' ? 'Jump Start' : 'Med Kit'} unlocks at rank ${rk}`; if (S && S.tools[t] >= 1) return S.inf ? 'Used: refills at 06:00 / 18:00' : 'Used this shift'; if (!S) return 'Only during a shift'; return ''; }
+function confirmTool(id, t) { const hh = UI.camp.heroes[id]; const n = t === 'energy' ? '🥤 Energy Drink' : t === 'jump' ? '⚡ Jump Start' : '🩹 Med Kit';
+  confirmBox(`${n}: ${esc(hh.codename)}?`, t === 'energy' ? 'Wakes a resting hero. They are Ready right now. 1 per shift.' : t === 'jump' ? 'Revive this downed hero (they stay injured, −1 all). 1 per shift.' : 'Heal one injury. 1 per shift.', t === 'energy' ? 'WAKE UP' : t === 'jump' ? 'REVIVE' : 'USE MED KIT', () => { closeModal(); useToolUI(id, t); }); }
 function useToolUI(id, t) { const camp = UI.camp, S = UI.S; if (!useTool(camp, S, t, id)) return false; const hh = camp.heroes[id];
   const card = $('roster') && $('roster').querySelector(`.hc[data-id="${id}"]`); if (card && !reducedMotion()) { const cls = t === 'jump' ? 'revive-anim' : 'heal-anim'; card.classList.add(cls); setTimeout(() => card.classList.remove(cls), 1200); }
-  if (t === 'jump') Sfx.revive(); else Sfx.heal(); updateRoster(); return true; }
+  if (t === 'jump' || t === 'energy') Sfx.revive(); else Sfx.heal(); if (t === 'energy') radio(id, 'Okay. I am awake. I am awake!'); updateRoster(); return true; }
 function haptic(p) { try { if (UI.settings.haptics !== false && navigator.vibrate) navigator.vibrate(p); } catch (e) { } }
 function announce(text) { const a = $('ariaLive'); if (a) { a.textContent = ''; setTimeout(() => a.textContent = text, 30); } }
 function injToast(id, text) { const now = Date.now(), m = UI._injT = UI._injT || {}; if (m[id] && now - m[id] < 1000) return; m[id] = now; toast(text); announce(text.replace(/<[^>]+>/g, '')); }
@@ -7579,12 +7588,13 @@ function openDispatcherFile() {
 }
 function openTools() {
   const camp = UI.camp, S = UI.S; openModal('tools', m => { const render = () => {
-    const mk = toolUnlocked(camp, 'medkit'), js = toolUnlocked(camp, 'jump');
-    const inj = camp.roster.filter(id => camp.heroes[id].injuries > 0 && camp.heroes[id].state !== 'downed'), dn = camp.roster.filter(id => camp.heroes[id].state === 'downed');
+    const mk = toolUnlocked(camp, 'medkit'), js = toolUnlocked(camp, 'jump'), en = toolUnlocked(camp, 'energy');
+    const inj = camp.roster.filter(id => camp.heroes[id].injuries > 0 && camp.heroes[id].state !== 'downed'), dn = camp.roster.filter(id => camp.heroes[id].state === 'downed'), rs = energyTargets(camp);
     const btns = (ids, t) => ids.map(id => `<button class="btn small" data-t="${t}" data-id="${id}">${heroFaceHTML(camp.heroes[id], 20, { offHTML: camp.heroes[id].emoji })} ${esc(camp.heroes[id].codename)}</button>`).join('') || '<small style="color:var(--dim)">No one needs it.</small>';
     const P = sheetParts(m, `<h2>🧰 Desk Tools</h2>`, `<div class="card"><h3>🩹 Med Kit ${mk ? `(${1 - S.tools.medkit} left)` : `🔒 rank ${CONFIG.medKitRank}`}</h3><p class="txt">Heal one injury. 1 per shift.</p><div class="row">${mk && !S.tools.medkit ? btns(inj, 'medkit') : ''}</div></div>
-      <div class="card" style="margin-top:8px"><h3>⚡ Jump Start ${js ? `(${1 - S.tools.jump} left)` : `🔒 rank ${CONFIG.jumpStartRank}`}</h3><p class="txt">Revive a downed hero. 1 per shift.</p><div class="row">${js && !S.tools.jump ? btns(dn, 'jump') : ''}</div></div>`, `<button class="btn ghost" data-a="close">CLOSE</button>`);
-    P.B.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { if (useTool(camp, S, b.dataset.t, b.dataset.id)) { Sfx.chime(); radio(b.dataset.id, b.dataset.t === 'jump' ? 'GAAH! I am up. I am up.' : 'Ow. Thanks. Ow.'); } render(); });
+      <div class="card" style="margin-top:8px"><h3>⚡ Jump Start ${js ? `(${1 - S.tools.jump} left)` : `🔒 rank ${CONFIG.jumpStartRank}`}</h3><p class="txt">Revive a downed hero. 1 per shift.</p><div class="row">${js && !S.tools.jump ? btns(dn, 'jump') : ''}</div></div>${en ? `
+      <div class="card" style="margin-top:8px"><h3>🥤 Energy Drink (${1 - (S.tools.energy | 0)} left)</h3><p class="txt">Wakes a resting hero. 1 per shift.</p><div class="row">${!(S.tools.energy | 0) ? btns(rs, 'energy') : ''}</div></div>` : ''}`, `<button class="btn ghost" data-a="close">CLOSE</button>`);
+    P.B.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { if (useTool(camp, S, b.dataset.t, b.dataset.id)) { Sfx.chime(); radio(b.dataset.id, b.dataset.t === 'energy' ? 'Okay. I am awake. I am awake!' : b.dataset.t === 'jump' ? 'GAAH! I am up. I am up.' : 'Ow. Thanks. Ow.'); } render(); });
     P.F.querySelector('button').onclick = () => closeModal(); }; render(); });
 }
 function togRow(key, label, val) { return `<div class="tglrow"><span>${label}</span><button class="tgl ${val ? 'on' : ''}" data-tg="${key}"></button></div>`; }
@@ -7656,7 +7666,7 @@ function helpHTML() { const C = CONFIG, T = C.trainingAfterShifts, n = v => v.to
     `🩹 Failed Normal and Hard calls can injure heroes (−1 to every stat). A second injury knocks them out for the shift.`]) +
   sec('🌙 Between shifts', [
     `You see the grade and score. Wins and good grades raise your rank, and some ranks give rewards: the Med Kit (rank ${rk('medkit')}), Jump Start (rank ${rk('jump')}), +${C.hackTimeBonus}s on hacks (rank ${rk('hacktime')}) and 🃏 wildcard points (+1 to a random stat, for a hero you pick).`,
-    `🧰 Med Kit heals an injury and Jump Start revives a knocked-out hero. Use each once per shift from the 🧰 button. Tap the rank bar for your Dispatcher File.`,
+    `🧰 🥤 Energy Drink wakes a resting hero (from Shift 1), Med Kit heals an injury and Jump Start revives a knocked-out hero. Use each once per shift from the 🧰 button. Tap the rank bar for your Dispatcher File.`,
     `🎓 Training Day comes after ${and(T.map(x => `Shift ${x}`))}.`,
     `💾 The game saves itself. If you quit mid-shift, CONTINUE restarts that shift.`]) +
   sec('🎓 Levels and powers', [
@@ -8106,7 +8116,7 @@ function showBrief() { if (typeof proGate === 'function' && proGate()) return; /
    <div class="card"><h3>Briefing</h3><p class="txt">${esc(shiftBlurb(camp, idx))}</p>${hardAlertText(camp, idx) ? `<div class="note hard-alert"><b>⚠ BE ALERT</b><div>${esc(hardAlertText(camp, idx))}</div></div>` : ''}${comp ? `<div class="note req">🦅 Corporate is nervous about your numbers. <b>The Comptroller</b> joins tonight as a safety net (fixed stats, no XP).</div>` : ''}
    ${camp.missionSet === 'v1.8' && (missionBlurbs()[idx] || []).length ? `<div class="note good mblurb"><b>📘 New tonight</b>${missionBlurbs()[idx].map(b => `<div>${esc(b)}</div>`).join('')}</div>` : ''}${idx === CONFIG.campaignShifts - 1 && camp.missionSet === 'v1.8' ? '<div class="note warn">☠ FINALE: protect the City bar and take the Night Mayor\'s signal from 5 to 0.</div>' : ''}${idx === CONFIG.campaignShifts - 1 && camp.missionSet === 'legacy' ? rogueIntroHTML(camp) : ''}
    <div class="note callmode-note">${callModePill(camp.missionSet)}${diffPill(campDiffKey(camp))} <small style="color:var(--dim)">Locked for this campaign — start a new campaign to change it.</small></div>
-   <div class="note">Agency rank ${camp.rank}: ${CONFIG.rankNames[camp.rank - 1]}${toolUnlocked(camp, 'medkit') ? ' · 🩹 Med Kit' : ''}${toolUnlocked(camp, 'jump') ? ' · ⚡ Jump Start' : ''}</div></div>
+   <div class="note">Agency rank ${camp.rank}: ${CONFIG.rankNames[camp.rank - 1]}${toolUnlocked(camp, 'medkit') ? ' · 🩹 Med Kit' : ''}${toolUnlocked(camp, 'jump') ? ' · ⚡ Jump Start' : ''}${toolUnlocked(camp, 'energy') ? ' · 🥤 Energy Drink' : ''}</div></div>
    <div class="card"><h3>Tonight's roster</h3><div class="grid2">${ids.map(id => { const hh = camp.heroes[id]; return `<div class="mini" style="border-color:${hh.color}66"><span class="e">${heroFaceHTML(hh, 24, { cls: "e", offHTML: hh.emoji })}</span><div><b>${esc(hh.codename)}</b><small>${hh.stats.map((v, i) => STATS[i] + v).join(' ')}</small><small>${hh.powers.map(p => POWERS[p].name).join(', ')}${hh.nextMorale ? (hh.nextMorale > 0 ? ' · 😊' : ' · 😠') : ''}</small></div></div>`; }).join('')}</div></div>
    ${idx === CONFIG.extraJoinShiftIdx && !camp.v113Finale && camp.heroes.zenith ? `<div class="card newhires"><h3>Two new hires: Zenith and Drizzle</h3><div class="grid2">${['zenith', 'drizzle'].map(id => { const hh = camp.heroes[id]; return `<div class="mini" style="border-color:${hh.color}66"><span class="e">${heroFaceHTML(hh, 24, { cls: "e", offHTML: hh.emoji })}</span><div><b>${esc(hh.codename)}</b> <span class="pill">arrived at LV ${hh.joinLevel || heroLevel(hh)}</span><small>${hh.stats.map((v, i) => STATS[i] + v).join(' ')}</small><small>${hh.powers.map(p => POWERS[p].name).join(', ')}</small></div></div>`; }).join('')}</div></div>` : ''}
    ${camp.v113Finale ? `<div class="note warn">This save was in the middle of the Shift 8 finale from v1.13.0. Resume it with the old rules (no Zenith, Drizzle or Solstice), or restart Shift 8 with the new rules.</div><button class="btn pri" data-a="go">Resume Finale (v1.13.0 rules)</button><button class="btn" data-a="newrules">Restart Shift 8 (new rules)</button>` : '<button class="btn pri" data-a="go">START SHIFT</button>'}<button class="btn ghost" data-a="title">TITLE</button>`, s => {
@@ -8636,12 +8646,12 @@ function v154BindBriefing(m, camp, S, c, render) {
   let row = m.sheet.querySelector('.bacts');
   if (row) row.remove();
   const showPowers = typeof v154on === 'function' && v154on() && v154BriefingActs(camp, S, c).some(a => true);
-  const showTools = typeof v154 === 'function' && v154('briefingTools') && S && toolUnlocked(camp, 'medkit');
+  const showTools = typeof v154 === 'function' && v154('briefingTools') && S && (toolUnlocked(camp, 'medkit') || toolUnlocked(camp, 'energy'));
   if (!showPowers && !showTools) return;
   row = document.createElement('div');
   row.className = 'bacts';
   if (showTools) {
-    const used = S.tools && S.tools.medkit && S.tools.jump;
+    const used = S.tools && S.tools.medkit && S.tools.jump && (!toolUnlocked(camp, 'energy') || S.tools.energy);
     row.insertAdjacentHTML('beforeend', `<button type="button" class="btn bact${used ? ' used' : ''}" data-bact="tools" aria-label="Desk Tools">🧰 Tools</button>`);
   }
   if (showPowers) {
@@ -8675,18 +8685,19 @@ function v154OpenBriefPanel(m, camp, S, c, render, kind, pick) {
   ov.addEventListener('pointerdown', e => { if (e.target === ov) { e.preventDefault(); v154CloseBriefPanel(m); } });
   const paint = () => {
     if (kind === 'tools') {
-      const mk = toolUnlocked(camp, 'medkit'), js = toolUnlocked(camp, 'jump');
+      const mk = toolUnlocked(camp, 'medkit'), js = toolUnlocked(camp, 'jump'), en = toolUnlocked(camp, 'energy'), rs = energyTargets(camp);
       const inj = camp.roster.filter(id => camp.heroes[id].injuries > 0 && camp.heroes[id].state !== 'downed' && camp.heroes[id].state !== 'stranded');
       const dn = camp.roster.filter(id => camp.heroes[id].state === 'downed');
       const btns = (ids, t) => ids.map(id => `<button class="btn small" data-t="${t}" data-id="${id}">${heroFaceHTML(camp.heroes[id], 20, { offHTML: camp.heroes[id].emoji })} ${esc(camp.heroes[id].codename)}</button>`).join('') || '<small style="color:var(--dim)">No one needs it.</small>';
       sheet.innerHTML = `<h3>🧰 Desk Tools</h3>
         <div class="card v154-card"><h3>🩹 Med Kit ${mk ? '(' + (1 - S.tools.medkit) + ' left)' : '🔒 rank ' + CONFIG.medKitRank}</h3><p class="txt">Heal one injury. 1 per shift.</p><div class="row">${mk && !S.tools.medkit ? btns(inj, 'medkit') : (mk && S.tools.medkit ? '<small style="color:var(--dim)">Used this shift.</small>' : '')}</div></div>
-        <div class="card v154-card"><h3>⚡ Jump Start ${js ? '(' + (1 - S.tools.jump) + ' left)' : '🔒 rank ' + CONFIG.jumpStartRank}</h3><p class="txt">Revive a downed hero. They come back injured. 1 per shift.</p><div class="row">${js && !S.tools.jump ? btns(dn, 'jump') : (js && S.tools.jump ? '<small style="color:var(--dim)">Used this shift.</small>' : '')}</div></div>
+        <div class="card v154-card"><h3>⚡ Jump Start ${js ? '(' + (1 - S.tools.jump) + ' left)' : '🔒 rank ' + CONFIG.jumpStartRank}</h3><p class="txt">Revive a downed hero. They come back injured. 1 per shift.</p><div class="row">${js && !S.tools.jump ? btns(dn, 'jump') : (js && S.tools.jump ? '<small style="color:var(--dim)">Used this shift.</small>' : '')}</div></div>${en ? `
+        <div class="card v154-card"><h3>🥤 Energy Drink (${1 - (S.tools.energy | 0)} left)</h3><p class="txt">Wakes a resting hero. 1 per shift.</p><div class="row">${!(S.tools.energy | 0) ? btns(rs, 'energy') : '<small style="color:var(--dim)">Used this shift.</small>'}</div></div>` : ''}
         <button class="btn ghost" data-a="close">CLOSE</button>`;
       sheet.querySelectorAll('[data-t]').forEach(b => b.onclick = ev => {
         ev.preventDefault(); ev.stopPropagation();
         if (useTool(camp, S, b.dataset.t, b.dataset.id)) {
-          Sfx.chime(); radio(b.dataset.id, b.dataset.t === 'jump' ? 'GAAH! I am up. I am up.' : 'Ow. Thanks. Ow.');
+          Sfx.chime(); radio(b.dataset.id, b.dataset.t === 'energy' ? 'Okay. I am awake. I am awake!' : b.dataset.t === 'jump' ? 'GAAH! I am up. I am up.' : 'Ow. Thanks. Ow.');
           v154CloseBriefPanel(m); render();
         }
       });
@@ -9350,7 +9361,7 @@ function infBegin(camp, resumed) {
 function infRampLines(d) { const I = CONFIG.infinite;
   const l1 = `${d.day ? '🌅' : '🌙'} ${d.clock.text} · ${d.day ? 'Sunrise: Day City' : 'Sunset: Night City'} · ${infStageLabel(d.stage)} begins · 💾 Checkpoint saved`;
   const parts = []; if (d.pts) parts.push(`🎖 +${d.pts} rank pts` + (d.rank > d.rankBefore ? `: Rank ${d.rank} ${CONFIG.rankNames[d.rank - 1]}` : ''));
-  const nm = { medkit: '🩹 Med Kit', jump: '⚡ Jump Start' }; for (const t of d.unlocked) parts.push(`${nm[t]} unlocked`); for (const t of d.refilled) parts.push(`${nm[t]} refilled`);
+  const nm = { medkit: '🩹 Med Kit', jump: '⚡ Jump Start', energy: '🥤 Energy Drink' }; for (const t of d.unlocked) parts.push(`${nm[t]} unlocked`); for (const t of d.refilled) parts.push(`${nm[t]} refilled`);
   if (d.wild) parts.push(`🎲 ${d.wild} stat point${d.wild > 1 ? 's' : ''} (tap 🎲 by your rank)`);
   if (d.stage >= 7) parts.push(`⏩ a call every ${(UI.S ? infSpawnInterval(UI.S) : I.s8Spawn).toFixed(1)} s`);
   return parts.length ? [l1, parts.join(' · ')] : [l1]; }
@@ -9364,7 +9375,7 @@ function infUpdateFinale(S, F) { const el = $('finale'); el.classList.add('inf')
   const bl = $('bossLbl'); if (bl) bl.textContent = `♾ ${infStageLabel(S.infStage).toUpperCase()} · next ${infIsDay(S.infStage) ? '18:00' : '06:00'}`; }
 function infUpdateTop(S, camp) { updateFinale(); const ck = infClock(S); $('clock').textContent = ck.text; $('shiftLbl').textContent = 'DAY ' + ck.day + ' · ♾'; $('scoreLbl').textContent = shiftScore(S);
   $('rankName').textContent = 'Rank ' + camp.rank + ' · ' + CONFIG.rankNames[camp.rank - 1]; const lo = CONFIG.rankThresholds[camp.rank - 1], hi = CONFIG.rankThresholds[camp.rank]; $('rankBar').style.width = hi ? (100 * clamp((camp.rankPts - lo) / (hi - lo), 0, 1)) + '%' : '100%';
-  $('btnSpeed').textContent = S.speed + '×'; $('btnPause').textContent = UI.userPaused ? '▶' : '⏸'; $('pausedTag').classList.toggle('hidden', !UI.userPaused); $('btnTools').classList.toggle('on', toolUnlocked(camp, 'medkit')); if (typeof v154UpdateHud === 'function') v154UpdateHud();
+  $('btnSpeed').textContent = S.speed + '×'; $('btnPause').textContent = UI.userPaused ? '▶' : '⏸'; $('pausedTag').classList.toggle('hidden', !UI.userPaused); $('btnTools').classList.toggle('on', anyToolUnlocked(camp)); if (typeof v154UpdateHud === 'function') v154UpdateHud();
   let b = $('infWild'); const n = (camp.wildQueue || []).length;
   if (!b && n) { b = document.createElement('button'); b.id = 'infWild'; b.className = 'inf-wild'; b.setAttribute('aria-label', 'Assign stat points'); $('rankBox').appendChild(b);
     b.onclick = ev => { ev.stopPropagation(); if (!UI.S || UI.S.over || UI.modals.length || UI.hack) return; Sfx.click(); openWildcardReveal(() => updateTop()); }; }
@@ -9420,7 +9431,7 @@ function infHelpHTML(sec) { const I = CONFIG.infinite, losses = Math.ceil(I.city
     `The clock starts at 18:00. Every 12 game hours (06:00 and 18:00; 12 minutes at 1×) a new stage begins with the next shift's settings. After Stage 8, calls keep coming faster.`,
     `🏙 City ${I.cityMax}. Each failed or missed call and each lost or missed hack costs ${I.cityHit}. No healing: the run ends on loss ${losses}. Your first hack is a free practice.`,
     `Two hacks per stage. Injuries are not healed at 06:00 / 18:00.`,
-    `🎖 Rank points come only at 06:00 / 18:00 (max rank when Stage 8 starts). 🩹 Med Kit and ⚡ Jump Start unlock at their ranks and refill to 1 at every 06:00 / 18:00. 🎲 Stat points: tap 🎲 next to your rank.`,
+    `🎖 Rank points come only at 06:00 / 18:00 (max rank when Stage 8 starts). 🩹 Med Kit and ⚡ Jump Start unlock at their ranks, and 🥤 Energy Drink (wakes a resting hero) is there from the start; each refills to 1 at every 06:00 / 18:00. 🎲 Stat points: tap 🎲 next to your rank.`,
     `LV3 power choice and LV8 base power upgrade (Mk II) show at the top of the level-up card (or on the hero card). A hero who passes LV3 or LV8 before their base power is revealed is offered them at the next level-up after the reveal.`,
     `🗺 Night City from 18:00, Day City from 06:00 (your MAP setting is not used here). 💾 A checkpoint is saved at every 06:00 / 18:00: CONTINUE ♾ starts from there.`]); }
 
