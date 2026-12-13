@@ -1164,6 +1164,31 @@ html.hero-art #roster .hc.nd-resting {
   outline: 2px dashed #c5c9d4;
   outline-offset: -3px;
 }
+
+/* v1.61.2 rest fade: gray cover recedes upward with a crisp line (height only, no animation loop) */
+html.hero-art #roster .hc.nd-rfade::before,
+html.hero-art .sheet.bfix .bdock .chip.nd-rfade::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: var(--rest, 100%);
+  box-sizing: border-box;
+  background: rgba(86, 92, 106, .5);
+  -webkit-backdrop-filter: grayscale(1) brightness(.72);
+  backdrop-filter: grayscale(1) brightness(.72);
+  border-bottom: 2px solid rgba(255, 255, 255, calc(.95 * var(--rl, 1)));
+  box-shadow: 0 2px 4px rgba(0, 0, 0, calc(.5 * var(--rl, 1)));
+  pointer-events: none;
+  z-index: 1;
+  transition: height .3s linear;
+}
+html.reduce-fx.hero-art #roster .hc.nd-rfade::before,
+html.reduce-fx.hero-art .sheet.bfix .bdock .chip.nd-rfade::before { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  html.hero-art #roster .hc.nd-rfade::before,
+  html.hero-art .sheet.bfix .bdock .chip.nd-rfade::before { transition: none; }
+}
+html.hero-art #roster .hc.nd-rfade .ring { display: none; }
 /* v1.60.0 Night Mayor plots */
 .nm-warn,.nm-res{display:flex;gap:8px;align-items:center}
 .nm-face{border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 2px #9b5cff,0 0 8px #9b5cff88;vertical-align:middle;object-fit:cover}
@@ -1824,7 +1849,7 @@ html[data-look="comic"] #screen .pro-card p{color:#111}
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.61.1';
+<script>window.ND_VERSION='nd-v1.61.2';
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -1924,6 +1949,7 @@ const CONFIG = {
   nightMayor: { missions: true, at: [0.22, 0.52, 0.80], jitter: 0.04, cityHit: 9, cityFloor: 30, finaleToken: true, cityPenalty: true, fireAtToken: true, bossFirst: 60, bossGap: 12, resume: 1.5, wanderCross: 30, fireHold: 25, fireLeave: 3 }, // v1.61.0 (Craig t294u): Story Shift 8 token / timetable / FAILURE (finaleToken), City start penalty (cityPenalty, cityFloor), Hard fires under the token (fireAtToken). All off = v1.60.0. // v1.60.0 (Craig t293u): 3 Night Mayor plot calls per Story shift 1-7 (own seeded stream). Off = v1.59.0 decks. cityHit / cityFloor are only shown in v1.60.0; the Shift 8 penalty applies in v1.61.0.
   prologue: { enabled: true, live: [1, 2, 3, 4, 5, 6, 7, 8], shifts: true }, // v1.59.0 (Craig t284u-t292u): Story only. Dispatcher name screen + the per-shift prologue framework; only Prologue 1 is live (live lists which prologue numbers play). Off = v1.58.0 flow (no name screen, no prologue).
   titleArt: true, // v1.58.0 (Craig t273u-t281u): animated title art, one concept per look (City on Call, Splash panels, Billboard, Radar boot, Night Route), random heroes each visit (no Comptroller), button dock. Off = v1.57.0 title.
+  restFade: true, // v1.61.2 (Craig t300u/t301u): resting heroes show a gray cover that recedes upward with a crisp line (full colour returns bottom-up) on the HUD roster and the briefing tray, instead of the clipped ring. Off = v1.61.1 ring + dashed gray card. Display only.
   heroArt: true, // v1.56.0 (Craig t261u): approved portraits on the hero info screen + face tokens in place of emoji / map glyphs. Off = v1.55.0 icons and info layout.
   v149: { hudColor: true }, // v1.49.0 (Craig t222u-t226u): one hacking counter everywhere in the Kill Switch style: colour emoji ⚡ ⛏️ 🗝️, 📁x/y instead of FILES, red ❤️ hearts (lost = same heart dimmed grey), ❤️∞ unlimited, REBOOT −1❤️; off = v1.48.0
   v148: { squeeze: true }, // v1.48.0 (Craig t220u/t221u): Knuckles' Squeeze In slot is his alone: never an empty slot for other powers, no ghosts, no slot bonus, only he can fill it by any route, drawn 70% size
@@ -6592,6 +6618,10 @@ function drawMap(t) {
 function mapHit(px, py) { if (!UI.S) return null; if (UI.S.nmF && typeof nmTokenHit === 'function') { const k = nmTokenHit(px, py); if (k === 'token') { nmTokenNote(UI.S); return null; } if (k) return k; } /* v1.61.0: the token wins over any pin it overlaps */ const R = pinRadius() + 10; let best = null, bd = 1e9; for (const cl of UI.S.calls) { if (cl.stage === 'closed' || (cl.reviewed && cl.returnDone)) continue; const [x, y] = mapPos(cl.pos.u, cl.pos.v); const d = Math.hypot(px - x, py - y); if (d < R && d < bd) { bd = d; best = cl; } } return best; }
 
 /* ---------- roster & queue & top ---------- */
+/* v1.61.2: rest fade (display only). Gray cover height = share of rest still to go; downed keeps the plain full gray card. */
+function restFadeOn() { return heroArtOn() && CONFIG.restFade !== false; }
+function restLeft(hh) { return hh.state === 'resting' ? clamp(1 - hh.stateTimer / (hh.stateDur || 1), 0, 1) : 0; }
+function restFadeVars(hh) { const r = restLeft(hh); return `--rest:${(r * 100).toFixed(1)}%;--rl:${r >= 0.995 ? 0 : 1}`; }
 function buildRoster() {
   const r = $('roster'); r.innerHTML = '';
   UI.camp.roster.forEach((id, i) => { const hh = UI.camp.heroes[id]; const c = h('button', 'hc'); c.dataset.id = id;
@@ -6605,7 +6635,7 @@ function updateRoster() {
     const st = c.querySelector('.stt'); st.textContent = stateLabel(hh) + (hh.morale > 0 ? ' 😊' : hh.morale < 0 ? ' 😠' : ''); st.style.color = STATE_COL[hh.state];
     { let sk = c.querySelector('.sickmk'); if (hh.sick && !sk) { sk = h('span', 'sickmk', '🤢'); sk.setAttribute('aria-label', 'sick'); c.appendChild(sk); } if (sk) { sk.classList.toggle('hidden', !hh.sick); c.classList.toggle('sick', !!hh.sick); } } // v1.42.0 Hard Shift 4 (created only once someone is sick)
     c.classList.toggle('injured', hh.injuries > 0 && hh.state !== 'downed'); c.classList.toggle('downed', hh.state === 'downed'); c.classList.toggle('await', hh.state === 'awaitingReview');
-    c.classList.toggle('nd-resting', heroArtOn() && (hh.state === 'resting' || hh.state === 'downed'));
+    const rf = restFadeOn(); c.classList.toggle('nd-resting', heroArtOn() && (hh.state === 'downed' || (!rf && hh.state === 'resting'))); c.classList.toggle('nd-rfade', rf && hh.state === 'resting'); if (rf && hh.state === 'resting') { const r = restLeft(hh); c.style.setProperty('--rest', (r * 100).toFixed(1) + '%'); c.style.setProperty('--rl', r >= 0.995 ? 0 : 1); } else { c.style.removeProperty('--rest'); c.style.removeProperty('--rl'); }
     c.classList.toggle('nd-busy', heroArtOn() && (hh.state === 'working' || hh.state === 'traveling' || hh.state === 'returning'));
     c.querySelector('.badge').textContent = hh.state === 'downed' ? '✚' : hh.state === 'awaitingReview' ? '❗' : hh.injuries ? '🩹' : (hh.form === 'night' && hasPower(hh, 'swap') && !(heroArtOn() && hh.id === 'echo') ? '🌙' : '');
     c.querySelector('.badge').style.color = hh.state === 'downed' ? '#ff4d5e' : '';
@@ -6621,7 +6651,7 @@ function updateRoster() {
     const lv = c.querySelector('.lv'); lv.textContent = hh.id === 'solstice' ? 'LV MAX' : hh.noXP ? 'FIXED' : isMaxed(hh) ? 'LV MAX' : 'LV ' + heroLevel(hh); lv.classList.toggle('max', isMaxed(hh) && !hh.noXP);
     const xb = c.querySelector('.xpb i'); xb.style.width = (100 * xpFrac(hh)) + '%'; xb.parentNode.classList.toggle('max', isMaxed(hh)); xb.parentNode.style.visibility = hh.noXP ? 'hidden' : '';
     const sp = c.querySelector('.spc'); sp.classList.toggle('hidden', !hh.unspentPoints); sp.textContent = '★' + hh.unspentPoints;
-    const ring = c.querySelector('.ring'); ring.style.background = hh.state === 'resting' ? `conic-gradient(#4cd97b ${360 * (1 - hh.stateTimer / hh.stateDur)}deg, transparent 0)` : 'none'; ring.style.mask = ring.style.webkitMask = 'radial-gradient(circle, transparent 60%, #000 62%)';
+    const ring = c.querySelector('.ring'); ring.style.background = hh.state === 'resting' && !restFadeOn() ? `conic-gradient(#4cd97b ${360 * (1 - hh.stateTimer / hh.stateDur)}deg, transparent 0)` : 'none'; ring.style.mask = ring.style.webkitMask = 'radial-gradient(circle, transparent 60%, #000 62%)';
     const pb = c.querySelector('.pb i'); const busy = ['traveling', 'working', 'returning'].includes(hh.state); pb.parentNode.style.visibility = busy ? 'visible' : 'hidden'; if (busy) { pb.style.width = (100 * clamp(hh.stateTimer / (hh.stateDur || 1), 0, 1)) + '%'; pb.style.background = hh.state === 'returning' ? '#3ef0ff' : '#4fb3ff'; } }
 }
 function pulsePower(id) { const c = $('roster') && $('roster').querySelector(`.hc[data-id="${id}"]`); if (!c) return; c.classList.remove('pfx-pulse'); void c.offsetWidth; c.classList.add('pfx-pulse'); clearTimeout(c._pt); c._pt = setTimeout(() => c.classList.remove('pfx-pulse'), 1600); }
@@ -6977,7 +7007,7 @@ function openBriefing(c) {
         const volTag = id === c.volunteer ? `<div class="voltag">💧 Volunteered (${volunteerBoostText(hh, c)}) — tap to remove</div>` : '';
         return `<div class="slot full ${id === c.autoHero ? 'lock' : ''} ${id === c.volunteer ? 'vol' : ''}${sq148 ? ' squeeze sq148' : ''}" data-slot="${i}" style="border-color:${hh.color}"><span class="x">✕</span><button class="hinfo inslot" data-info="${id}" aria-label="Hero info: ${esc(hh.codename)}" title="Hero info">i</button><div class="e">${heroFaceHTML(hh, 28, { cls: "e", offHTML: hh.emoji })}</div><div class="n">${esc(hh.codename)}</div>${heroArtOn() ? '' : `<div style="font:10px ui-monospace,monospace">${st ? st.join('·') : (info.sabotage && info.sabotage.hero === id ? '🗡 will be pulled off' : '')}</div>${volTag}<div class="xpest">${info.forced ? '<span class="bad">FAIL · 0 XP</span>' : est[id] ? (est[id].maxed ? 'MAX · XP wasted' : '≈' + est[id].gain + (showOdds || xpFixed ? '' : '+') + ' XP' + (pm[id] > 0 ? ' 😊' : pm[id] < 0 ? ' 😠' : '')) : ''}</div>`}</div>`; }).join('');
       const tray = camp.roster.map((id, i) => { const hh = camp.heroes[id]; const used = c.assigned.includes(id); const tb = trainingBlockText(camp, c, id); const lk = canDispatchHero(camp, id) ? heroLockCall(camp, S, id, c) : null; const ok = canDispatchHero(camp, id) && !lk && !(tpl.banned && tpl.banned[id]) && !tb; const tbIcon = tpl.training && tpl.training.kind === 'route' ? '🛣' : '🎓';
-        return `<span class="chipwrap"><button class="chip ${afList(tpl).some(x => x.heroId === id) ? 'afrisk' : ''} ${used ? 'used' : ''} ${c.requestHero === id ? 'req' : ''} ${hh.state === 'downed' ? 'ko' : hh.injuries ? 'inj' : ''} ${tb && canDispatchHero(camp, id) ? 'noreq' : ''}${heroArtOn() && (hh.state === 'resting' || hh.state === 'downed') ? ' nd-resting' : ''}${heroArtOn() && (hh.state === 'working' || hh.state === 'traveling' || hh.state === 'returning') ? ' nd-busy' : ''}" data-hero="${id}" ${tb && canDispatchHero(camp, id) && !used ? `aria-disabled="true" aria-label="${esc(hh.codename)}: can't take this training call (${tb})." title="Can't take this training call (${tb})"` : ok && !used ? '' : 'disabled'} ${tb && canDispatchHero(camp, id) ? '' : lk ? `aria-label="${esc(hh.codename)}: locked onto ${esc(lk.tpl.title)}" title="Locked onto ${esc(lk.tpl.title)}: send them there"` : hh.state === 'downed' ? `aria-label="${esc(hh.codename)}: downed, can't be sent until revived or next shift" title="Downed: can't be sent until revived or next shift"` : hh.injuries ? `aria-label="${esc(hh.codename)}: injured, minus 1 all stats"` : ''} style="border-color:${ok ? hh.color + '88' : ''}"><span class="e">${heroFaceHTML(hh, 24, { cls: "e", offHTML: hh.emoji })}</span><span class="n">${heroArtOn() ? esc(hh.codename) : hotkeyLabel(i) + '·' + esc(hh.codename)}</span>${heroArtOn() ? ((tb && canDispatchHero(camp, id) ? `<small class="tbr">${tbIcon}</small>` : (lk ? `<small class="tbr">🔒</small>` : '')) + (hh.sick ? '<span class="sickmk" aria-label="sick">🤢</span>' : '')) : (tb && canDispatchHero(camp, id) ? `<small class="tbr">${tbIcon} ${tb}</small>` : `${lk ? `<small class="tbr">🔒 Locked</small>` : `<small style="color:${STATE_COL[hh.state]}">${hh.state === 'downed' ? '✚ DOWNED' : (hh.injuries ? '🩹 −1 · ' : '') + stateLabel(hh)}</small>`}`)}</button><button class="hinfo" data-info="${id}" aria-label="Hero info: ${esc(hh.codename)}" title="Hero info">i</button></span>`; }).join('');
+        return `<span class="chipwrap"><button class="chip ${afList(tpl).some(x => x.heroId === id) ? 'afrisk' : ''} ${used ? 'used' : ''} ${c.requestHero === id ? 'req' : ''} ${hh.state === 'downed' ? 'ko' : hh.injuries ? 'inj' : ''} ${tb && canDispatchHero(camp, id) ? 'noreq' : ''}${heroArtOn() && (hh.state === 'downed' || (!restFadeOn() && hh.state === 'resting')) ? ' nd-resting' : ''}${restFadeOn() && hh.state === 'resting' ? ' nd-rfade' : ''}${heroArtOn() && (hh.state === 'working' || hh.state === 'traveling' || hh.state === 'returning') ? ' nd-busy' : ''}" data-hero="${id}" ${tb && canDispatchHero(camp, id) && !used ? `aria-disabled="true" aria-label="${esc(hh.codename)}: can't take this training call (${tb})." title="Can't take this training call (${tb})"` : ok && !used ? '' : 'disabled'} ${tb && canDispatchHero(camp, id) ? '' : lk ? `aria-label="${esc(hh.codename)}: locked onto ${esc(lk.tpl.title)}" title="Locked onto ${esc(lk.tpl.title)}: send them there"` : hh.state === 'downed' ? `aria-label="${esc(hh.codename)}: downed, can't be sent until revived or next shift" title="Downed: can't be sent until revived or next shift"` : hh.injuries ? `aria-label="${esc(hh.codename)}: injured, minus 1 all stats"` : ''} style="border-color:${ok ? hh.color + '88' : ''}${restFadeOn() && hh.state === 'resting' ? ';' + restFadeVars(hh) : ''}"><span class="e">${heroFaceHTML(hh, 24, { cls: "e", offHTML: hh.emoji })}</span><span class="n">${heroArtOn() ? esc(hh.codename) : hotkeyLabel(i) + '·' + esc(hh.codename)}</span>${heroArtOn() ? ((tb && canDispatchHero(camp, id) ? `<small class="tbr">${tbIcon}</small>` : (lk ? `<small class="tbr">🔒</small>` : '')) + (hh.sick ? '<span class="sickmk" aria-label="sick">🤢</span>' : '')) : (tb && canDispatchHero(camp, id) ? `<small class="tbr">${tbIcon} ${tb}</small>` : `${lk ? `<small class="tbr">🔒 Locked</small>` : `<small style="color:${STATE_COL[hh.state]}">${hh.state === 'downed' ? '✚ DOWNED' : (hh.injuries ? '🩹 −1 · ' : '') + stateLabel(hh)}</small>`}`)}</button><button class="hinfo" data-info="${id}" aria-label="Hero info: ${esc(hh.codename)}" title="Hero info">i</button></span>`; }).join('');
       const any = c.assigned.some(Boolean); const pv = any ? powerPreview(camp, S, c, info) : [];
       const chanceBox = !any ? '' : !showOdds && !(tpl.disruption && tpl.disruption.always && !info.forced) ? '' : tpl.disruption && tpl.disruption.always && !info.forced ? `<div class="chance mid decided"><div class="ch-head"><span>Outcome</span><b class="ch-pct">Radio check ✋</b></div><div class="ch-sub">Disruption likely: ${disruptionStatList(tpl)} · your team: ${disruptionStatList(tpl, info.team)}</div></div>` : chanceHTML(info, UI.showBreak);
       if (pv.length) links += `<div class="note pfx-prev"><b>⚡ Powers that will trigger</b>${pv.map(e => `<div class="pfx-li">${esc(e.msg)}</div>`).join('')}</div>`;
