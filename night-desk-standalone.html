@@ -1883,6 +1883,27 @@ html[data-look="crt"] .acfx,html[data-look="crt"].ac-on .pfx-banner{border-radiu
 @media (prefers-reduced-motion:reduce){.face-tok.efx-flip .face-img,.efx-flash{animation:none!important}.efx-flash{opacity:1;background:none;inset:-3px}}
 html.reduce-fx .face-tok.efx-flip .face-img,html.reduce-fx .efx-flash{animation:none!important}
 html.reduce-fx .efx-flash{opacity:1;background:none;inset:-3px}
+
+/* v1.64.0 progression locks + reset */
+.dt-btn.locked,.start-modes .btn.locked,.btn.inf-btn.locked{opacity:.6;filter:grayscale(.7);border-style:dashed!important;cursor:not-allowed;box-shadow:none!important}
+.dt-btn.locked.on{outline:none}
+.btn.locked small{color:#ffd23f!important;opacity:1;font-weight:700}
+.prog-hint{font-size:12px;color:#ffd23f;margin-top:6px;text-align:center;font-weight:700}
+.prog-unlock{border:2px solid #ffd23f!important;text-align:center;background:linear-gradient(180deg,rgba(255,210,63,.16),rgba(255,210,63,.04))!important}
+.prog-unlock .pu-h{font:900 24px/1.2 system-ui,sans-serif;color:#ffd23f;letter-spacing:2px;text-shadow:0 0 12px rgba(255,210,63,.6)}
+.prog-unlock .pu-list{list-style:none;margin:8px 0 4px;padding:0;font-weight:800;font-size:15px;line-height:1.7}
+.prog-unlock .pu-sub{font-size:12px;color:var(--dim)}
+.prog-unlock.pu-pop{animation:pupop .7s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pupop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+html.reduce-fx .prog-unlock.pu-pop{animation:none}
+@media (prefers-reduced-motion:reduce){.prog-unlock.pu-pop{animation:none}}
+.btn.danger{background:#8a1426!important;border:2px solid #ff4d5e!important;color:#fff!important}
+.prog-reset-in{width:100%;margin-top:8px;font-size:18px;text-transform:uppercase;letter-spacing:3px;text-align:center}
+html[data-look="comic"] .prog-hint{color:#b8860b}
+html[data-look="comic"] .prog-unlock .pu-h{color:#d4a017;text-shadow:2px 2px 0 #111}
+html[data-look="comic"] .btn.locked small{color:#b8860b!important}
+html[data-look="crt"] .prog-unlock,html[data-look="crt"] .btn.danger{border-radius:0!important}
+
 </style></head><body>
 <div id="app">
   <div id="game" class="hidden">
@@ -1923,7 +1944,7 @@ html.reduce-fx .efx-flash{opacity:1;background:none;inset:-3px}
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.63.3';window.ND_STANDALONE=true;
+<script>window.ND_VERSION='nd-v1.64.0';window.ND_STANDALONE=true;
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -2026,6 +2047,7 @@ const CONFIG = {
   hardHackTimeMult: 0.75, // v1.63.1 (Craig t309u-t311u): Hard only: every hack's base map timer x0.75 (rounded). Hero-power / rank time bonuses are added AFTER and are never scaled. 1 = off.
   highScores: true, // v1.63.0 (Craig t304u-t306u): High Scores: 6 Campaign tables (Easy/Normal/Hard x Story/Random) + 1 Infinite table, top 20 each, in their own storage (nightdesk.highscores.v1). Auto-play runs never recorded. Off = v1.62.0.
   energyDrink: true, // v1.62.0 (Craig t302u/t303u): 🥤 Energy Drink Desk Tool: wakes one resting hero at once (also from the briefing Tools panel). Available from Shift 1 in every mode and difficulty, 1 per shift (Infinite: refills at every 06:00 / 18:00). Off = v1.61.2 tools only. The auto-play AI never uses it.
+  progression: true, // v1.64.0 (Craig t316u/t317u): new players start with Easy Story only; finishing runs unlocks Random/Normal, Hard, then Infinite (progress.js). Settings has RESET AND ERASE ALL GAME DATA.
   autoPowerCues: true, // v1.63.2 (Craig t312u/t313u): powers that fire on their own show a hero-coloured, power-themed cue (pin, map token, roster card, result/briefing card). Display only.
   restFade: true, // v1.61.2 (Craig t300u/t301u): resting heroes show a gray cover that recedes upward with a crisp line (full colour returns bottom-up) on the HUD roster and the briefing tray, instead of the clipped ring. Off = v1.61.1 ring + dashed gray card. Display only.
   heroArt: true, // v1.56.0 (Craig t261u): approved portraits on the hero info screen + face tokens in place of emoji / map glyphs. Off = v1.55.0 icons and info layout.
@@ -6408,10 +6430,11 @@ function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.c
 const Store = {
   ok: (() => { try { localStorage.setItem('_nd', '1'); localStorage.removeItem('_nd'); return true; } catch (e) { return false; } })(), mem: {},
   get(k) { try { return this.ok ? localStorage.getItem(k) : (this.mem[k] ?? null); } catch (e) { return this.mem[k] ?? null; } },
-  set(k, v) { try { if (this.ok) localStorage.setItem(k, v); else this.mem[k] = v; } catch (e) { this.mem[k] = v; } },
+  set(k, v) { if (this.off) return; /* v1.64.0: reset in progress */ try { if (this.ok) localStorage.setItem(k, v); else this.mem[k] = v; } catch (e) { this.mem[k] = v; } },
   del(k) { try { if (this.ok) localStorage.removeItem(k); delete this.mem[k]; } catch (e) { } },
 };
 const SAVE_KEY = 'nightdesk.save.v1', SET_KEY = 'nightdesk.settings.v1', BAG_KEY = 'nightdesk.missionBag.v1';
+if (typeof progInit === 'function') progInit(); /* v1.64.0: decide new vs existing player before anything writes a key */
 const UI = { camp: null, S: null, screen: 'title', modals: [], userPaused: false, debug: false, auto: false, autoAcc: 0, hack: null, snapshot: null, tutorial: {}, shiftOverPending: false,
   settings: Object.assign({ sound: true, unlimitedHack: false, haptics: true }, JSON.parse(Store.get(SET_KEY) || '{}')),
   missionBag: null };
@@ -8064,19 +8087,21 @@ function callModeLabel(ms) { return ms === 'legacy' ? 'Random Calls Mode' : 'Sto
 function callModeIcon(ms) { return ms === 'legacy' ? '🎲' : '📘'; }
 function callModePill(ms) { return `<span class="pill callmode-pill">${callModeIcon(ms)} ${callModeLabel(ms)}</span>`; }
 function startModeButtons(disabled) {
-  const dis = disabled ? ' disabled' : '';
+  const dis = disabled ? ' disabled' : ''; const rl = typeof progModeOpen === 'function' && !progModeOpen('legacy'); /* v1.64.0 lock */
   return `<div class="start-modes" role="group" aria-label="Choose campaign call mode">
     <button class="btn pri start-story" data-a="start-story"${dis}><span class="sm-ico">📘</span><span class="sm-txt"><b>START STORY CAMPAIGN</b><small>Scripted nights · training calls · Night Mayor finale</small></span></button>
-    <button class="btn start-random" data-a="start-random"${dis}><span class="sm-ico">🎲</span><span class="sm-txt"><b>START RANDOM CAMPAIGN</b><small>Classic random calls · linked pairs · Rogue finale</small></span></button>
+    <button class="btn start-random${rl ? ' locked' : ''}" data-a="start-random"${dis}${rl ? ' aria-disabled="true"' : ''}><span class="sm-ico">${rl ? '🔒' : '🎲'}</span><span class="sm-txt"><b>START RANDOM CAMPAIGN</b><small>${rl ? '🔒 ' + PROG_HINT.random : 'Classic random calls · linked pairs · Rogue finale'}</small></span></button>
   </div>`;
 }
 /* v1.40.0 campaign difficulty toggle (segmented: one button per CONFIG.difficultyOrder entry, so Hard just adds a key). Remembered in settings.lastDifficulty. */
 function diffPill(d) { const k = normDifficulty(d); if (k === 'normal') return ''; const D = CONFIG.difficulties[k]; return `<span class="pill diff-pill diff-${k}">${D.icon} ${D.label.toUpperCase()}</span>`; }
-function diffToggleHTML(pool) { const cur = normDifficulty(UI.settings.lastDifficulty), rook = (pool || []).includes('rook');
+function diffToggleHTML(pool) { let cur = normDifficulty(UI.settings.lastDifficulty); const rook = (pool || []).includes('rook');
+  const pg = typeof progDiffOpen === 'function'; if (pg && !progDiffOpen(cur)) { cur = progBestDiff(cur); UI.settings.lastDifficulty = cur; saveSettings(); } /* v1.64.0: new players start on Easy */
+  const lk = k => pg && !progDiffOpen(k), nextLk = CONFIG.difficultyOrder.find(lk);
   return `<div class="diff-tog" role="group" aria-label="Campaign difficulty" data-rook="${rook ? 1 : 0}"><div class="dt-lbl">DIFFICULTY</div><div class="dt-seg">${CONFIG.difficultyOrder.map(k => { const D = CONFIG.difficulties[k];
-    return `<button class="dt-btn ${k === cur ? 'on' : ''}" data-diff="${k}" aria-pressed="${k === cur}">${D.icon} ${D.label.toUpperCase()}</button>`; }).join('')}</div>
+    return lk(k) ? `<button class="dt-btn locked" data-diff="${k}" aria-pressed="false" aria-disabled="true" title="${PROG_HINT[k]}">🔒 ${D.label.toUpperCase()}</button>` : `<button class="dt-btn ${k === cur ? 'on' : ''}" data-diff="${k}" aria-pressed="${k === cur}">${D.icon} ${D.label.toUpperCase()}</button>`; }).join('')}</div>${nextLk ? `<div class="prog-hint">🔒 ${CONFIG.difficulties[nextLk].label}: ${PROG_HINT[nextLk]}</div>` : ''}
     <div class="dt-desc">${esc(CONFIG.difficulties[cur].desc)}</div><div class="dt-rook${cur === 'easy' && rook ? '' : ' hidden'}">♜ Rook is in this crew: his power has no effect in Easy.</div></div>`; }
-function bindDiffToggle(root) { root.querySelectorAll('.diff-tog [data-diff]').forEach(b => b.onclick = () => { Sfx.click(); const k = normDifficulty(b.dataset.diff); UI.settings.lastDifficulty = k; saveSettings();
+function bindDiffToggle(root) { root.querySelectorAll('.diff-tog [data-diff]').forEach(b => b.onclick = () => { if (b.classList.contains('locked')) { progLockedTap(b.dataset.diff); return; } Sfx.click(); const k = normDifficulty(b.dataset.diff); UI.settings.lastDifficulty = k; saveSettings();
   const box = b.closest('.diff-tog'); box.querySelectorAll('[data-diff]').forEach(x => { const on = x.dataset.diff === k; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
   box.querySelector('.dt-desc').textContent = CONFIG.difficulties[k].desc; box.querySelector('.dt-rook').classList.toggle('hidden', !(k === 'easy' && box.dataset.rook === '1')); }); }
 function showNewCampaign(seed, mode, hadSave) {
@@ -8109,6 +8134,7 @@ function showNewCampaign(seed, mode, hadSave) {
 function startCampaignWith(seed, opts, mode, hadSave, missionSet) {
   // v1.22.0: missionSet chosen by the start button (Story=v1.8 / Random=legacy); locked on the save for every shift
   const ms = missionSet === 'legacy' ? 'legacy' : 'v1.8'; const dk = normDifficulty(UI.settings.lastDifficulty);
+  if (typeof progStartOK === 'function' && !progStartOK(dk, ms)) return; /* v1.64.0: locked difficulty / call mode */
   const go = () => {
     UI.camp = newCampaign(seed, Object.assign({ missionSet: ms, missionBag: cloneMissionBag(UI.missionBag || loadMissionBag()), difficulty: dk }, opts)); // v1.40.0
     UI.camp.callModeLocked = true;
@@ -8324,7 +8350,7 @@ function showEnd() {
   showScreen(`<div class="logo" style="font-size:32px;margin-top:2vh">CAMPAIGN COMPLETE</div><div class="card"><div class="grade ${fg}">${fg}</div><p class="tag">Final agency rank ${camp.rank}: ${CONFIG.rankNames[camp.rank - 1]}</p>${diffPill(campDiffKey(camp)) ? `<p class="tag end-diff">${diffPill(campDiffKey(camp))}</p>` : ''}
    <table class="sum"><tr><td>Total score</td><td>${t.score}</td></tr><tr><td>Successes</td><td>${t.success}</td></tr><tr><td>Failures</td><td>${t.fail}</td></tr><tr><td>Missed</td><td>${t.missed}</td></tr><tr><td>Perfect Picks</td><td>${t.perfect}</td></tr><tr><td>Hacks</td><td>${t.hacks}</td></tr><tr><td>Injuries</td><td>${t.injuries || 0}</td></tr><tr><td>XP</td><td>${t.xp}</td></tr><tr><td>Shift grades</td><td>${camp.grades.join(' ')}</td></tr></table>${camp.finale && camp.finale.rogue && camp.finale.bossId && heroDef(camp.finale.bossId) ? `<p class="txt rogue-end">☠ Shift 8 rogue: <b>${esc(heroDef(camp.finale.bossId).codename)}</b> ${camp.finale.won ? 'stood down.' : 'got away.'} ${esc((camp.rogue && camp.rogue.motive) || '')}</p>` : ''}</div>
    <div class="email">From: R. Halvorsen\nSubject: Review period complete\n\n${fg === 'S' || fg === 'A' ? 'The board voted to keep the agency open. They also voted to put your photo in the lobby. It is slightly crooked. That is on purpose.' : fg === 'B' ? 'The agency survives another quarter. That is a win in this economy.' : 'We are... still open? Somehow? I will take it. Please read the manual next time.'}</div>
-   <button class="btn pri" data-a="new">NEW CAMPAIGN</button><button class="btn ghost" data-a="title">TITLE</button>`, s => { s.querySelector('[data-a=new]').onclick = () => { UI.camp = newCampaign(0); saveCamp(); routeCamp(); }; s.querySelector('[data-a=title]').onclick = showTitle; if (typeof hsCampEnd === 'function') hsCampEnd(camp, s); /* v1.63.0 High Scores */ });
+   <button class="btn pri" data-a="new">NEW CAMPAIGN</button><button class="btn ghost" data-a="title">TITLE</button>`, s => { s.querySelector('[data-a=new]').onclick = () => { UI.camp = newCampaign(0); saveCamp(); routeCamp(); }; s.querySelector('[data-a=title]').onclick = showTitle; if (typeof hsCampEnd === 'function') hsCampEnd(camp, s); /* v1.63.0 High Scores */ if (typeof progCampEnd === 'function') progCampEnd(camp, s); /* v1.64.0 unlocks */ });
 }
 
 /* ---------- bus wiring ---------- */
@@ -9790,11 +9816,12 @@ function showSettings(keepScroll) {
    <div class="card set-sec" data-sec="play"><h3>🎮 Gameplay &amp; accessibility</h3>${togRow('unlimitedHack', '♾ Unlimited hacking attempts', UI.settings.unlimitedHack)}${togRow('hardGreyHack', '💀 Hard: greyscale on hacking consoles', UI.settings.hardGreyHack !== false)}${togRow('haptics', '📳 Vibration', UI.settings.haptics !== false)}</div>
    ${typeof proSettingsHTML === 'function' ? proSettingsHTML() : ''}
    <div class="card set-sec" data-sec="help"><h3>❓ Help</h3><div class="row"><button class="btn" data-a="help">HOW TO PLAY</button></div></div>
+   ${typeof progResetHTML === 'function' ? progResetHTML() : ''}
    <div class="card set-sec" data-sec="about"><h3>ℹ️ About</h3><div class="tglrow"><span id="setVerLbl">Night Desk ${esc(ndVersionLabel())} · works offline</span></div>
     <div class="row set-about"><button class="btn small ghost" data-a="credits">CREDITS</button><button class="btn small ghost hidden" data-a="install">📲 INSTALL APP</button></div>
     <p class="txt set-small">An original game. All characters are fictional.</p></div>
    <button class="btn ghost" data-a="back">BACK</button>`, s => {
-    s.firstElementChild.classList.add('settings150');
+    s.firstElementChild.classList.add('settings150'); if (typeof progResetBind === 'function') progResetBind(s);
     const reopen = () => { if (UI.settingsOpen && UI.screen === 'menu' && $('screen').querySelector('.settings150')) showSettings(true); };
     const sub = open => { Sfx.init(); Sfx.click(); open(); const m = UI.modals[0]; if (m) { const prev = m.onClose; m.onClose = () => { if (prev) prev(); setTimeout(reopen, 0); }; } };
     if (typeof proSettingsBind === 'function') proSettingsBind(s, sub); // v1.59.0 Dispatcher name + Story log
@@ -9836,17 +9863,18 @@ function campSaveSummary(save) {
 }
 function showTitle151(save) {
   const cp = typeof infLoadCheckpoint === 'function' ? infLoadCheckpoint() : null;
-  const infLine = cp ? 'Saved run: ' + infCpLabel(cp) : 'One endless shift · always random';
+  const infLk = typeof progInfOpen === 'function' && !progInfOpen(); /* v1.64.0 lock */
+  const infLine = infLk ? '🔒 ' + PROG_HINT.inf : cp ? 'Saved run: ' + infCpLabel(cp) : 'One endless shift · always random';
   showScreen(`<div class="logo">NIGHT<span>DESK</span></div><div class="tag">Dispatch reformed ex-villains. Save the city. Survive the shift.</div>
    <button class="btn pri" data-a="camp">📘 CAMPAIGN MODE<small>${esc(campTitleLine(save))}</small></button>
-   <button class="btn inf-btn" data-a="infmode">♾ INFINITE DISPATCH MODE<small>${esc(infLine)}</small></button>
+   <button class="btn inf-btn${infLk ? ' locked' : ''}" data-a="infmode"${infLk ? ' aria-disabled="true"' : ''}>${infLk ? '🔒' : '♾'} INFINITE DISPATCH MODE<small>${esc(infLine)}</small></button>
    <div class="row title150-row"><button class="btn" data-a="codex">🦸 HEROES</button><button class="btn" data-a="settings">⚙️ SETTINGS</button></div>
    ${UI.saveError ? `<div class="note warn">⚠ Your saved campaign could not be read, so it was set aside (a copy is kept). Start a new campaign.</div>` : UI.migrated ? `<div class="note good">✔ Your save was upgraded to v1.5 (backup saved). Your crew and progress are kept. New campaigns can now be Hero Selection, Random Heroes or Original Crew.</div>` : ''}
    <div class="verrow"><div class="tag ver" id="verLbl">Version ${esc(ndVersionLabel())}</div></div>`, s => {
     s.firstElementChild.classList.add('title151');
     if (CONFIG.titleArt && typeof titleArtMount === 'function') titleArtMount(s.firstElementChild); // v1.58.0 title art
     s.querySelector('[data-a=camp]').onclick = () => { Sfx.init(); Sfx.click(); showCampaignMode(); };
-    s.querySelector('[data-a=infmode]').onclick = () => { Sfx.init(); Sfx.click(); showInfiniteMode(); };
+    s.querySelector('[data-a=infmode]').onclick = () => { Sfx.init(); if (infLk && !progInfOpen()) { progLockedTap('inf'); return; } Sfx.click(); showInfiniteMode(); };
     s.querySelector('[data-a=codex]').onclick = () => { Sfx.init(); Sfx.click(); openCodex(); };
     s.querySelector('[data-a=settings]').onclick = () => { Sfx.init(); Sfx.click(); showSettings(); };
   });
@@ -9868,6 +9896,7 @@ function showCampaignMode() {
   });
 }
 function showInfiniteMode() {
+  if (typeof progInfOpen === 'function' && !progInfOpen()) { progLockedTap('inf'); showTitle(); return; } /* v1.64.0 */
   UI.inSetup = true; const cp = infLoadCheckpoint(), b = infBest();
   const best = b ? `<div class="tag inf-best">♾ Best run: ${infBestDur(b)} · ${infStageLabel(b.stage)} · score ${b.score}</div>` : '';
   showScreen(`<div class="logo inf-logo mode-logo">♾ INFINITE DISPATCH</div>
@@ -10494,5 +10523,72 @@ function acDrawToken(g, cl, hh, x, y, pin, p) { if (!acOn() || cl.stage === 'wor
   for (let i = 1; i <= 2; i++) { g.globalAlpha = i === 1 ? 0.45 : 0.22; g.fillStyle = col; g.beginPath(); g.arc(x - dx * 9 * i, y - dy * 9 * i, 10 - i, 0, 6.2832); g.fill(); }
   g.strokeStyle = col; for (const sl of [[-7, 26, 2.5], [0, 34, 3], [7, 26, 2.5]]) { const o = sl[0], len = sl[1]; const fl = still ? 1 : 0.8 + 0.2 * Math.sin(now * 18 + o); g.globalAlpha = 0.9; g.lineWidth = sl[2]; g.beginPath(); g.moveTo(x - dx * 12 + nx * o, y - dy * 12 + ny * o); g.lineTo(x - dx * (12 + len * fl) + nx * o, y - dy * (12 + len * fl) + ny * o); g.stroke(); }
   g.restore(); }
+
+/* v1.64.0 (Craig t316u/t317u): PROGRESSION LOCKS + RESET ALL GAME DATA. Behind CONFIG.progression.
+   UI gating only: engine, odds, decks, scoring and High Scores are untouched (fingerprints unchanged).
+   Ladder: brand-new device = Easy Story only -> finish Easy Story: Random calls + Normal (Story and Random) -> finish Normal with A/S (Story or Random): Hard (both) -> finish Hard with A/S: Infinite Dispatch.
+   Unlocks live in their own key and only ever grow. Auto-play runs never count. Developer mode bypasses every lock.
+   Existing players: on the first launch of v1.64.0, any earlier Night Desk data on the device (saves, high scores, settings, looks...) keeps every mode open.
+   Settings > RESET AND ERASE ALL GAME DATA: Yes/No, then type RESET (any case). Wrong word = back to title, nothing erased. Right word = every nightdesk.* key except the developer flag is removed and the game reloads brand new. */
+var PROG_STATE;
+function progKey() { return 'nightdesk.progress.v1'; }
+function progOn() { return typeof CONFIG !== 'undefined' && CONFIG.progression !== false && !(typeof window !== 'undefined' && window.__NDT_NOPRO && !window.__NDT_PROG); }
+function progRead() { try { const r = Store.get(progKey()); const p = r ? JSON.parse(r) : null; return p && typeof p === 'object' ? p : null; } catch (e) { return null; } }
+function progSave(p) { try { Store.set(progKey(), JSON.stringify(p)); } catch (e) { } }
+/* any Night Desk data from before v1.64.0 on this device (the developer flag alone does not count) */
+function progEarlierUse() { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('nightdesk.') === 0 && k !== 'nightdesk.dev.v1' && k !== progKey()) return true; } } catch (e) { }
+  try { return Object.keys(Store.mem || {}).some(k => k.indexOf('nightdesk.') === 0 && k !== 'nightdesk.dev.v1' && k !== progKey()); } catch (e) { return false; } }
+function progInit() { if (PROG_STATE) return PROG_STATE; let p = progRead();
+  if (!p) { const old = progEarlierUse(); p = { v: 1, random: old, normal: old, hard: old, inf: old, grand: old ? 'existing' : 'new', at: Date.now() }; progSave(p); }
+  PROG_STATE = p; return p; }
+function progP() { return PROG_STATE || progInit(); }
+function progDev() { try { return typeof devMode === 'function' && devMode(); } catch (e) { return false; } }
+function progFree() { return !progOn() || progDev(); }
+function progDiffOpen(d) { if (progFree()) return true; const p = progP(); return d === 'easy' || (d === 'normal' && !!p.normal) || (d === 'hard' && !!p.hard); }
+function progModeOpen(ms) { if (progFree()) return true; return ms !== 'legacy' || !!progP().random; }
+function progInfOpen() { if (progFree()) return true; return !!progP().inf; }
+const PROG_HINT = { normal: 'Complete Easy Story to unlock', random: 'Complete Easy Story to unlock', hard: 'Finish Normal with an A to unlock', inf: 'Finish Hard with an A to unlock' };
+function progBestDiff(d) { if (progDiffOpen(d)) return d; return ['hard', 'normal', 'easy'].find(progDiffOpen) || 'easy'; }
+/* start refuses a locked difficulty / call mode */
+function progStartOK(dk, ms) { if (!progDiffOpen(dk)) { toast('🔒 ' + PROG_HINT[dk]); return false; } if (!progModeOpen(ms)) { toast('🔒 Random calls: ' + PROG_HINT.random); return false; } return true; }
+function progLockedTap(k) { try { Sfx.click(); } catch (e) { } toast('🔒 ' + (PROG_HINT[k] || 'Locked')); }
+const PROG_LABEL = { random: '🎲 Random Calls campaigns', normal: '⚖ Normal difficulty (Story and Random)', hard: '💀 Hard difficulty (Story and Random)', inf: '♾ Infinite Dispatch mode' };
+function progGrade(camp) { if (typeof hsCampGrade === 'function') return hsCampGrade(camp); const g = (camp && camp.grades) || []; const gp = g.reduce((a, x) => a + (CONFIG.gradePoints[x] || 0), 0) / Math.max(1, g.length); return gp >= 3.5 ? 'S' : gp >= 2.5 ? 'A' : gp >= 1.5 ? 'B' : gp >= 0.5 ? 'C' : 'D'; }
+/* CAMPAIGN COMPLETE: record what this finished run earns (once per campaign) and show the UNLOCKED! card */
+function progCampEnd(camp, root) {
+  if (!progOn() || !camp || camp.inf) return [];
+  let fresh = false;
+  if (!camp.progDone) { camp.progDone = 1; const nw = [];
+    if (!camp.autoUsed) { const p = progP(), d = campDiffKey(camp), story = camp.missionSet !== 'legacy', g = progGrade(camp), good = g === 'S' || g === 'A';
+      if (d === 'easy' && story) { if (!p.random) { p.random = true; nw.push('random'); } if (!p.normal) { p.normal = true; nw.push('normal'); } }
+      if (d === 'normal' && good && !p.hard) { p.hard = true; nw.push('hard'); }
+      if (d === 'hard' && good && !p.inf) { p.inf = true; nw.push('inf'); }
+      if (nw.length) progSave(p); }
+    camp.progNew = nw; fresh = nw.length > 0; try { saveCamp(); } catch (e) { } }
+  const nw = camp.progNew || []; if (nw.length && root) progUnlockCard(root, nw, fresh); return nw; }
+function progUnlockCard(root, nw, celebrate) { const sc = root.querySelector('.scr') || root; if (sc.querySelector('.prog-unlock')) return;
+  const el = h('div', 'card prog-unlock'); el.setAttribute('role', 'status');
+  el.innerHTML = '<div class="pu-h">🔓 UNLOCKED!</div><ul class="pu-list">' + nw.map(k => '<li>' + PROG_LABEL[k] + '</li>').join('') + '</ul><p class="txt pu-sub">Unlocked for good on this device.</p>';
+  const card = sc.querySelector('.card'); if (card) card.parentNode.insertBefore(el, card); else sc.appendChild(el);
+  if (celebrate) { const still = typeof reducedMotion === 'function' && reducedMotion(); if (!still) { try { FX.confetti(); } catch (e) { } el.classList.add('pu-pop'); } try { Sfx.fanfare(); } catch (e) { } } }
+/* ---------- Settings: reset and erase all game data ---------- */
+function progResetHTML() { if (!progOn()) return ''; return '<div class="card set-sec" data-sec="reset"><h3>🗑 Reset</h3><p class="txt set-small">Erase every save, high score, unlock and setting on this device and start as a brand-new game.</p><div class="row"><button class="btn danger" data-a="reset">RESET AND ERASE ALL GAME DATA</button></div></div>'; }
+function progResetBind(s) { const b = s.querySelector('[data-a=reset]'); if (b) b.onclick = () => { try { Sfx.init(); Sfx.click(); } catch (e) { } progResetAsk(); }; }
+function progResetAsk() {
+  openModal('reset1', m => { const P = sheetParts(m, '<h2>Reset all game data?</h2>', '<p class="txt">Are you sure? This will reset all game data and erase your high scores and your saves.</p>', '<button class="btn ghost" data-a="no">NO</button><button class="btn danger" data-a="yes">YES</button>');
+    P.F.querySelector('[data-a=no]').onclick = () => closeModal();
+    P.F.querySelector('[data-a=yes]').onclick = () => { closeModal(); setTimeout(progResetFinal, 0); }; }); }
+function progResetFinal() {
+  openModal('reset2', m => { const P = sheetParts(m, '<h2>Final confirmation</h2>', '<p class="txt">Please type the word \'RESET\' to confirm.</p><input class="seed prog-reset-in" id="progResetIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Type RESET to confirm">', '<button class="btn danger" data-a="confirm">CONFIRM</button>');
+    const inp = P.B.querySelector('#progResetIn');
+    const go = () => { const v = String(inp.value || '').trim().toLowerCase(); closeModal(); if (v === 'reset') { progWipe(); return; } UI.settingsOpen = false; showTitle(); };
+    P.F.querySelector('[data-a=confirm]').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+    setTimeout(() => { try { inp.focus(); } catch (e) { } }, 60); }); }
+function progWipeKeys() { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('nightdesk.') === 0 && k !== 'nightdesk.dev.v1') out.push(k); } } catch (e) { } return out; }
+function progWipe(noReload) { Store.off = true; /* nothing may write a key back while the page unloads */
+  progWipeKeys().forEach(k => { try { localStorage.removeItem(k); } catch (e) { } });
+  try { Object.keys(Store.mem || {}).forEach(k => { if (k !== 'nightdesk.dev.v1') delete Store.mem[k]; }); } catch (e) { }
+  try { sessionStorage.removeItem('nd-sw-autoreload'); } catch (e) { }
+  PROG_STATE = null; if (!noReload) location.reload(); }
 
 </script></body></html>
