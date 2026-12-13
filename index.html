@@ -1215,6 +1215,32 @@ html.hero-art #roster .hc .toolbtn.tb2 { left: 3px; right: auto; }
 /* v1.61.0 finale banners: a long radio line stays small and readable */
 #finBanner .nm-fb { display: block; max-width: min(330px, 84vw); margin-top: 6px; font: italic 600 13px/1.35 system-ui, sans-serif; color: #f1e6ff; }
 #finBanner:has(.nm-fb) { font-size: 18px; border-color: #b26bff; color: #e3c6ff; width: max-content; max-width: 90vw; }
+/* v1.63.0 High Scores (CONFIG.highScores) */
+.hs-sec{display:flex;flex-direction:column;gap:6px;margin:6px 0 2px}
+.hs-h{font:800 14px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:center;color:var(--yel)}
+.hs-btns{display:flex;gap:8px}
+.hs-btns .btn{flex:1;min-width:0;padding-left:4px;padding-right:4px}
+.scr.hs163 .hs-logo{font-size:26px}
+.hs-tabs{display:flex;gap:8px;margin:2px 0}
+.hs-tabs .btn{flex:1}
+.hs-tab:not(.on){opacity:.75}
+.hs-rule{font-size:12px}
+.hs-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;width:100%}
+.scr.hs163 .hs-row{margin:0;padding:8px 10px;text-align:left}
+.hs-top{display:flex;align-items:center;gap:8px;min-width:0}
+.hs-rank{flex:0 0 auto;min-width:26px;height:26px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;font:900 14px ui-monospace,monospace;background:rgba(255,255,255,.1)}
+.hs-row[data-rank="1"] .hs-rank{background:var(--yel);color:#111}
+.hs-name{flex:1 1 auto;min-width:0;font-weight:800;font-size:15px;overflow-wrap:anywhere;line-height:1.15}
+.hs-grade.grade{flex:0 0 auto;font-size:26px;line-height:1;text-shadow:none}
+.hs-time{flex:0 0 auto;font:800 13px ui-monospace,monospace;color:var(--cyan)}
+.hs-stats{font-size:12px;color:var(--dim);margin:3px 0 5px}
+.hs-faces{display:flex;flex-wrap:wrap;gap:2px}
+.hs-face{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center}
+.hs-emo{font-size:18px;line-height:1}
+.hs-new{text-align:center;font-weight:800}
+html[data-look="comic"] .hs-stats{color:#333}
+html[data-look="comic"] .hs-rank{background:#fff;border:2px solid #111;color:#111}
+html[data-look="comic"] .hs-h{color:#111}
 
 /* ================= v1.9.0 LOOKS (visual only) ================= */
 @font-face{font-family:"ND Bangers";src:url(fonts/bangers.woff2) format("woff2");font-display:swap}
@@ -1852,7 +1878,7 @@ html[data-look="comic"] #screen .pro-card p{color:#111}
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.62.0';
+<script>window.ND_VERSION='nd-v1.63.0';
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -1952,6 +1978,7 @@ const CONFIG = {
   nightMayor: { missions: true, at: [0.22, 0.52, 0.80], jitter: 0.04, cityHit: 9, cityFloor: 30, finaleToken: true, cityPenalty: true, fireAtToken: true, bossFirst: 60, bossGap: 12, resume: 1.5, wanderCross: 30, fireHold: 25, fireLeave: 3 }, // v1.61.0 (Craig t294u): Story Shift 8 token / timetable / FAILURE (finaleToken), City start penalty (cityPenalty, cityFloor), Hard fires under the token (fireAtToken). All off = v1.60.0. // v1.60.0 (Craig t293u): 3 Night Mayor plot calls per Story shift 1-7 (own seeded stream). Off = v1.59.0 decks. cityHit / cityFloor are only shown in v1.60.0; the Shift 8 penalty applies in v1.61.0.
   prologue: { enabled: true, live: [1, 2, 3, 4, 5, 6, 7, 8], shifts: true }, // v1.59.0 (Craig t284u-t292u): Story only. Dispatcher name screen + the per-shift prologue framework; only Prologue 1 is live (live lists which prologue numbers play). Off = v1.58.0 flow (no name screen, no prologue).
   titleArt: true, // v1.58.0 (Craig t273u-t281u): animated title art, one concept per look (City on Call, Splash panels, Billboard, Radar boot, Night Route), random heroes each visit (no Comptroller), button dock. Off = v1.57.0 title.
+  highScores: true, // v1.63.0 (Craig t304u-t306u): High Scores: 6 Campaign tables (Easy/Normal/Hard x Story/Random) + 1 Infinite table, top 20 each, in their own storage (nightdesk.highscores.v1). Auto-play runs never recorded. Off = v1.62.0.
   energyDrink: true, // v1.62.0 (Craig t302u/t303u): 🥤 Energy Drink Desk Tool: wakes one resting hero at once (also from the briefing Tools panel). Available from Shift 1 in every mode and difficulty, 1 per shift (Infinite: refills at every 06:00 / 18:00). Off = v1.61.2 tools only. The auto-play AI never uses it.
   restFade: true, // v1.61.2 (Craig t300u/t301u): resting heroes show a gray cover that recedes upward with a crisp line (full colour returns bottom-up) on the HUD roster and the briefing tray, instead of the clipped ring. Off = v1.61.1 ring + dashed gray card. Display only.
   heroArt: true, // v1.56.0 (Craig t261u): approved portraits on the hero info screen + face tokens in place of emoji / map glyphs. Off = v1.55.0 icons and info layout.
@@ -8219,7 +8246,7 @@ function showEnd() {
   showScreen(`<div class="logo" style="font-size:32px;margin-top:2vh">CAMPAIGN COMPLETE</div><div class="card"><div class="grade ${fg}">${fg}</div><p class="tag">Final agency rank ${camp.rank}: ${CONFIG.rankNames[camp.rank - 1]}</p>${diffPill(campDiffKey(camp)) ? `<p class="tag end-diff">${diffPill(campDiffKey(camp))}</p>` : ''}
    <table class="sum"><tr><td>Total score</td><td>${t.score}</td></tr><tr><td>Successes</td><td>${t.success}</td></tr><tr><td>Failures</td><td>${t.fail}</td></tr><tr><td>Missed</td><td>${t.missed}</td></tr><tr><td>Perfect Picks</td><td>${t.perfect}</td></tr><tr><td>Hacks</td><td>${t.hacks}</td></tr><tr><td>Injuries</td><td>${t.injuries || 0}</td></tr><tr><td>XP</td><td>${t.xp}</td></tr><tr><td>Shift grades</td><td>${camp.grades.join(' ')}</td></tr></table>${camp.finale && camp.finale.rogue && camp.finale.bossId && heroDef(camp.finale.bossId) ? `<p class="txt rogue-end">☠ Shift 8 rogue: <b>${esc(heroDef(camp.finale.bossId).codename)}</b> ${camp.finale.won ? 'stood down.' : 'got away.'} ${esc((camp.rogue && camp.rogue.motive) || '')}</p>` : ''}</div>
    <div class="email">From: R. Halvorsen\nSubject: Review period complete\n\n${fg === 'S' || fg === 'A' ? 'The board voted to keep the agency open. They also voted to put your photo in the lobby. It is slightly crooked. That is on purpose.' : fg === 'B' ? 'The agency survives another quarter. That is a win in this economy.' : 'We are... still open? Somehow? I will take it. Please read the manual next time.'}</div>
-   <button class="btn pri" data-a="new">NEW CAMPAIGN</button><button class="btn ghost" data-a="title">TITLE</button>`, s => { s.querySelector('[data-a=new]').onclick = () => { UI.camp = newCampaign(0); saveCamp(); routeCamp(); }; s.querySelector('[data-a=title]').onclick = showTitle; });
+   <button class="btn pri" data-a="new">NEW CAMPAIGN</button><button class="btn ghost" data-a="title">TITLE</button>`, s => { s.querySelector('[data-a=new]').onclick = () => { UI.camp = newCampaign(0); saveCamp(); routeCamp(); }; s.querySelector('[data-a=title]').onclick = showTitle; if (typeof hsCampEnd === 'function') hsCampEnd(camp, s); /* v1.63.0 High Scores */ });
 }
 
 /* ---------- bus wiring ---------- */
@@ -8303,7 +8330,7 @@ function frame(now) {
       if (!isPaused()) {
         const sp = UI.hack && UI.hack.repair ? 1 : S.speed; // v1.41.0: the Hard repair console runs the shift at 1x
         tick(UI.camp, S, dt * sp);
-        if (UI.auto) { UI.autoAcc += dt * sp; if (UI.autoAcc >= CONFIG.autoReviewDelay) { UI.autoAcc = 0; aiStep(UI.camp, S, {}); } }
+        if (UI.auto) { if (typeof hsMarkAuto === 'function') hsMarkAuto(); UI.autoAcc += dt * sp; if (UI.autoAcc >= CONFIG.autoReviewDelay) { UI.autoAcc = 0; aiStep(UI.camp, S, {}); } }
         for (const c of S.calls) if (c.stage === 'pending') { const rem = c.expiresAt - S.t; if (rem <= CONFIG.alarmSeconds) { const k = Math.ceil(rem); if (c._al !== k) { c._al = k; Sfx.alarm(); } } }
       }
       if (!UI.hack) drawMap(now / 1000);
@@ -8369,7 +8396,7 @@ window.ND = {
   get camp() { return UI.camp; }, get S() { return UI.S; }, UI, CONFIG,
   autoPlay(on) { UI.auto = on !== false; return UI.auto; },
   autoplayShift() { // instantly finishes the current shift with the greedy AI, then shows the summary
-    const S = UI.S; if (!S) return null; closeModal(); if (UI.hack) endHack(false, true); let acc = 0;
+    const S = UI.S; if (!S) return null; if (typeof hsMarkAuto === 'function') hsMarkAuto(); closeModal(); if (UI.hack) endHack(false, true); let acc = 0;
     while (!S.over) { tick(UI.camp, S, 0.25); acc += 0.25; if (acc >= 0.5) { acc = 0; aiStep(UI.camp, S, {}); } }
     return { ...S.stats, score: shiftScore(S), grade: gradeFor(S) };
   },
@@ -9421,7 +9448,7 @@ function showInfOver() { const camp = UI.camp, S = UI.S, r = (camp && camp.inf &
    ${b ? `<p class="tag">♾ Best run: ${infBestDur(b)} · Stage ${b.stage + 1} · score ${b.score}</p>` : ''}</div>
    <button class="btn pri inf-btn" data-a="again">♾ NEW ${infModeName().toUpperCase()}</button><button class="btn ghost" data-a="title">TITLE</button>`, s => {
     s.querySelector('[data-a=again]').onclick = () => { UI.S = null; UI.camp = null; showInfCrew(); };
-    s.querySelector('[data-a=title]').onclick = () => { UI.S = null; UI.camp = null; showTitle(); }; }); }
+    s.querySelector('[data-a=title]').onclick = () => { UI.S = null; UI.camp = null; showTitle(); }; if (typeof hsInfEnd === 'function') hsInfEnd(camp, r, s); /* v1.63.0 High Scores */ }); }
 
 /* ---- How to play ---- */
 function infHelpHTML(sec) { const I = CONFIG.infinite, losses = Math.ceil(I.cityMax / I.cityHit);
@@ -9755,8 +9782,8 @@ function showCampaignMode() {
      <p class="tag mode-note">Starting a new campaign replaces this save. You'll be asked first.</p>`
     : `<div class="card"><h3>No saved campaign yet</h3><p class="txt">Start one to pick your crew, Story or Random calls and difficulty.</p></div>
      <button class="btn pri" data-a="new">NEW CAMPAIGN</button>`}
-   <button class="btn ghost" data-a="back">BACK</button>`, s => {
-    s.firstElementChild.classList.add('mode151', 'camp151');
+   ${typeof hsCampSectionHTML === 'function' ? hsCampSectionHTML() : ''}<button class="btn ghost" data-a="back">BACK</button>`, s => {
+    s.firstElementChild.classList.add('mode151', 'camp151'); if (typeof hsCampSectionBind === 'function') hsCampSectionBind(s);
     const c = s.querySelector('[data-a=cont]'); if (c) c.onclick = () => { Sfx.init(); UI.camp = save; routeCamp(); };
     const n = s.querySelector('[data-a=new]'); if (n) n.onclick = () => { Sfx.init(); showNewCampaign((Math.random() * 1e9) >>> 0, false, !!save); };
     s.querySelector('[data-a=back]').onclick = () => { Sfx.click(); showTitle(); };
@@ -9772,8 +9799,8 @@ function showInfiniteMode() {
      <p class="tag mode-note">A new run replaces the saved run. You'll be asked first.</p>`
     : `<div class="card"><h3>No saved run</h3><p class="txt">Pick 10 heroes and survive as long as you can. The game saves at each new stage.</p></div>
      <button class="btn pri inf-btn" data-a="inf">♾ NEW RUN</button>`}
-   ${best}<button class="btn ghost" data-a="back">BACK</button>`, s => {
-    s.firstElementChild.classList.add('mode151', 'inf151');
+   ${best}${typeof hsInfButtonHTML === 'function' ? hsInfButtonHTML() : ''}<button class="btn ghost" data-a="back">BACK</button>`, s => {
+    s.firstElementChild.classList.add('mode151', 'inf151'); if (typeof hsInfButtonBind === 'function') hsInfButtonBind(s);
     const c = s.querySelector('[data-a=infcont]'); if (c) c.onclick = () => { Sfx.init(); const x = infLoadCheckpoint(); if (x) infBegin(x, true); else showInfiniteMode(); };
     const n = s.querySelector('[data-a=inf]'); if (n) n.onclick = () => { Sfx.init(); Sfx.click(); const x = infLoadCheckpoint();
       if (x) confirmBox('New ' + infModeName() + '?', `Your saved Infinite run (${esc(infCpLabel(x))}) will be replaced when the new run starts. Your campaign save is not touched.`, 'NEW RUN', () => showInfCrew('random'));
@@ -10226,5 +10253,106 @@ function nmFailureShow(S, done) { S.nmF.failShown = true; const LV = lookLive(),
   document.body.appendChild(el); try { Sfx.thud(); Sfx.tone(60, 2.2, 'sawtooth', 0.06, 0.2, 40); } catch (e) { }
   let fin = false; const end = () => { if (fin) return; fin = true; el.remove(); done(); };
   const hold = LV ? 7000 : 4500; setTimeout(end, hold); setTimeout(() => { el.addEventListener('click', end); }, LV ? 2600 : 1200); }
+
+/* v1.63.0 HIGH SCORES (Craig t304u/t305u/t306u, spec page 3227befc). Behind CONFIG.highScores. Display + its own storage only:
+   nothing here touches the engine, the seeded RNG streams or the shift decks, so shifts, odds and fingerprints are unchanged.
+   7 top-20 tables in one localStorage key (HS_KEY), never cleared by a new campaign or Infinite run:
+     Campaign: easy / normal / hard x story / random. Ranked by overall campaign grade (S>A>B>C>D), then total score (higher), then injuries (fewer).
+     Infinite: one table. Ranked by in-game time survived (longer), then score (higher), then injuries (fewer).
+   Full ties keep the earlier run on top, so a run that only ties the 20th entry does not get in.
+   Story names come from the Dispatcher name; Random Calls and Infinite ask for a name only when the run makes the top 20.
+   Blank or skipped name -> "Night Desk Dispatcher". A run where the hidden Auto-play helper was used at any point (camp.autoUsed) is never recorded. */
+const HS_KEY = 'nightdesk.highscores.v1', HS_MAX = 20, HS_FALLBACK = 'Night Desk Dispatcher', HS_DIFFS = ['easy', 'normal', 'hard'], HS_MODES = ['story', 'random'];
+function hsOn() { return !!(typeof CONFIG !== 'undefined' && CONFIG.highScores); }
+function hsEmpty() { const camp = {}; for (const d of HS_DIFFS) camp[d] = { story: [], random: [] }; return { v: 1, camp, inf: [], lastCampMode: null }; }
+function hsNorm(o) { const e = hsEmpty(); if (!o || typeof o !== 'object') return e;
+  for (const d of HS_DIFFS) for (const m of HS_MODES) { const l = o.camp && o.camp[d] && o.camp[d][m]; if (Array.isArray(l)) e.camp[d][m] = l.filter(x => x && typeof x === 'object').slice(0, HS_MAX); }
+  if (Array.isArray(o.inf)) e.inf = o.inf.filter(x => x && typeof x === 'object').slice(0, HS_MAX);
+  e.lastCampMode = HS_MODES.includes(o.lastCampMode) ? o.lastCampMode : null; return e; }
+function hsLoad() { try { const raw = typeof Store !== 'undefined' ? Store.get(HS_KEY) : null; return hsNorm(raw ? JSON.parse(raw) : null); } catch (e) { return hsEmpty(); } }
+function hsSave(d) { try { if (typeof Store !== 'undefined') Store.set(HS_KEY, JSON.stringify(d)); } catch (e) { } }
+const HS_GP = { S: 4, A: 3, B: 2, C: 1, D: 0 };
+function hsCmpCamp(a, b) { return ((HS_GP[b.grade] | 0) - (HS_GP[a.grade] | 0)) || ((b.score || 0) - (a.score || 0)) || ((a.inj || 0) - (b.inj || 0)) || ((a.at || 0) - (b.at || 0)); }
+function hsCmpInf(a, b) { return ((b.t || 0) - (a.t || 0)) || ((b.score || 0) - (a.score || 0)) || ((a.inj || 0) - (b.inj || 0)) || ((a.at || 0) - (b.at || 0)); }
+function hsQualifies(list, e, cmp) { if (!Array.isArray(list) || list.length < HS_MAX) return true; const s = list.slice().sort(cmp); return cmp(e, s[HS_MAX - 1]) < 0; }
+function hsRankOf(list, e, cmp) { return list.filter(x => cmp(x, e) < 0).length + 1; } // where e would land (1-based)
+function hsInsert(list, e, cmp) { const l = list.concat([e]).sort(cmp).slice(0, HS_MAX); const i = l.indexOf(e); return { list: l, rank: i < 0 ? 0 : i + 1 }; }
+function hsCleanName(raw) { const s = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim(); if (!s) return HS_FALLBACK; return (typeof proCleanName === 'function' ? proCleanName(s) : s.slice(0, 14)) || HS_FALLBACK; }
+/* the same overall grade as CAMPAIGN COMPLETE (showEnd): average of the shift grades */
+function hsCampGrade(camp) { const g = (camp && camp.grades) || []; const gp = g.reduce((a, x) => a + (CONFIG.gradePoints[x] || 0), 0) / Math.max(1, g.length); return gp >= 3.5 ? 'S' : gp >= 2.5 ? 'A' : gp >= 1.5 ? 'B' : gp >= 0.5 ? 'C' : 'D'; }
+function hsCampMode(camp) { return camp && camp.missionSet === 'legacy' ? 'random' : 'story'; }
+function hsCampTeam(camp) { const r = (camp && camp.roster && camp.roster.length ? camp.roster : (camp && camp.pool) || []); const out = []; for (const id of r) if (id !== 'comptroller' && heroDef(id) && !out.includes(id)) out.push(id); return out; }
+function hsCampEntry(camp) { const t = camp.totals || {}; return { grade: hsCampGrade(camp), score: t.score || 0, inj: t.injuries || 0, team: hsCampTeam(camp), at: Date.now(), seed: camp.seed, diff: campDiffKey(camp), mode: hsCampMode(camp), name: '' }; }
+function hsInfEntry(camp, r) { return { t: Math.round((r && r.t) || 0), stage: (r && r.stage) | 0, score: (r && r.score) || 0, inj: (r && r.injuries) || 0, team: ((camp && camp.pool) || []).filter(id => heroDef(id)), at: Date.now(), name: '' }; }
+/* Auto-play: flag the run the moment the helper drives it (also patches the shift-start snapshot so a mid-shift save keeps the flag) */
+function hsMarkAuto() { if (!hsOn() || typeof UI === 'undefined' || !UI.camp || UI.camp.autoUsed) return; UI.camp.autoUsed = 1;
+  if (UI.snapshot) { try { const sn = JSON.parse(UI.snapshot); sn.autoUsed = 1; UI.snapshot = JSON.stringify(sn); if (!UI.camp.inf) Store.set(SAVE_KEY, UI.snapshot); } catch (e) { } } }
+function hsDiffLabel(d) { const D = CONFIG.difficulties[d] || CONFIG.difficulties.normal; return D.icon + ' ' + D.label; }
+function hsModeLabel(m) { return m === 'random' ? '🎲 Random' : '📘 Story'; }
+
+/* ---- end of a campaign / Infinite run ---- */
+function hsNewNote(root, text) { if (!root) return; const sc = root.querySelector('.scr') || root; let n = sc.querySelector('.hs-new'); if (!n) { n = h('div', 'note good hs-new'); const card = sc.querySelector('.card'); if (card) card.parentNode.insertBefore(n, card); else sc.appendChild(n); } n.innerHTML = text; }
+function hsCampEnd(camp, root) {
+  if (!hsOn() || !camp || camp.inf) return null;
+  const note = () => { if (camp.hsRank) hsNewNote(root, '🏆 New high score! #' + camp.hsRank + ' on ' + esc(hsDiffLabel(campDiffKey(camp))) + ' · ' + esc(hsModeLabel(hsCampMode(camp)))); };
+  if (camp.hsDone) { note(); return camp.hsDone; }
+  const d = hsLoad(), e = hsCampEntry(camp); d.lastCampMode = e.mode;
+  if (camp.autoUsed) { hsSave(d); camp.hsDone = 'auto'; saveCamp(); return 'auto'; }
+  const list = d.camp[e.diff][e.mode];
+  if (!hsQualifies(list, e, hsCmpCamp)) { hsSave(d); camp.hsDone = 'no'; saveCamp(); return 'no'; }
+  const commit = name => { const dd = hsLoad(); dd.lastCampMode = e.mode; e.name = hsCleanName(name); const r = hsInsert(dd.camp[e.diff][e.mode], e, hsCmpCamp); dd.camp[e.diff][e.mode] = r.list; hsSave(dd); camp.hsDone = 'yes'; camp.hsRank = r.rank; saveCamp(); note(); };
+  if (e.mode === 'story') { commit(camp.dispatcher && camp.dispatcher.name); return 'yes'; }
+  hsSave(d); hsNamePrompt(hsRankOf(list, e, hsCmpCamp), hsDiffLabel(e.diff) + ' · ' + hsModeLabel(e.mode), commit); return 'prompt';
+}
+function hsInfEnd(camp, r, root) {
+  if (!hsOn() || !camp || !camp.inf) return null; const inf = camp.inf;
+  const note = () => { if (inf.hsRank) hsNewNote(root, '🏆 New high score! #' + inf.hsRank + ' on ' + esc(infModeName()) + ' High Scores'); };
+  if (inf.hsDone) { note(); return inf.hsDone; }
+  if (camp.autoUsed) { inf.hsDone = 'auto'; return 'auto'; }
+  const d = hsLoad(), e = hsInfEntry(camp, r);
+  if (!hsQualifies(d.inf, e, hsCmpInf)) { inf.hsDone = 'no'; return 'no'; }
+  hsNamePrompt(hsRankOf(d.inf, e, hsCmpInf), infModeName(), name => { const dd = hsLoad(); e.name = hsCleanName(name); const x = hsInsert(dd.inf, e, hsCmpInf); dd.inf = x.list; hsSave(dd); inf.hsDone = 'yes'; inf.hsRank = x.rank; note(); });
+  return 'prompt';
+}
+function hsNamePrompt(rank, where, done) {
+  openModal('hsname', m => { const last = (UI.settings && UI.settings.hsLastName) || '';
+    const P = sheetParts(m, '<h2>🏆 New high score!</h2>', '<p class="txt">You made the top 20: <b>#' + rank + '</b> on ' + esc(where) + '. Enter your name for the board.</p><input class="seed pro-in hs-in" id="hsIn" type="text" maxlength="14" inputmode="text" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" aria-label="High score name" placeholder="' + HS_FALLBACK + '"><div class="pro-err" id="hsErr" role="alert"></div><small class="pro-hint">Up to 14 characters: letters, numbers, spaces, - \' and . only. Leave it blank to save as ' + HS_FALLBACK + '.</small>',
+      '<button class="btn ghost" data-a="skip">SKIP</button><button class="btn pri" data-a="ok">SAVE</button>');
+    const inp = P.B.querySelector('#hsIn'), err = P.B.querySelector('#hsErr'); inp.value = last; let fin = false;
+    const finish = name => { if (fin) return; fin = true; m.onClose = null; closeModal(); try { Sfx.chime(); } catch (e) { } done(name); };
+    const ok = () => { const raw = inp.value.replace(/\s+/g, ' ').trim(); if (raw) { const p = typeof proNameProblem === 'function' ? proNameProblem(raw) : ''; if (p) { err.textContent = p; inp.classList.add('bad'); return; } UI.settings.hsLastName = hsCleanName(raw); try { saveSettings(); } catch (e) { } } finish(raw); };
+    P.F.querySelector('[data-a=ok]').onclick = ok; P.F.querySelector('[data-a=skip]').onclick = () => finish('');
+    inp.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); ok(); } }; inp.oninput = () => { err.textContent = ''; inp.classList.remove('bad'); };
+    m.onClose = () => { if (!fin) { fin = true; done(''); } }; // closed any other way: saved as Night Desk Dispatcher
+    setTimeout(() => { try { inp.focus(); } catch (e) { } }, 60); });
+}
+
+/* ---- mode screens + the High Scores screen ---- */
+function hsCampSectionHTML() { if (!hsOn()) return ''; return '<div class="hs-sec"><div class="hs-h">🏆 High Scores</div><div class="hs-btns">' + HS_DIFFS.map(d => '<button class="btn hs-diff" data-hs="' + d + '">' + esc(hsDiffLabel(d)) + '</button>').join('') + '</div></div>'; }
+function hsCampSectionBind(s) { s.querySelectorAll('[data-hs]').forEach(b => b.onclick = () => { try { Sfx.init(); Sfx.click(); } catch (e) { } showHighScores('camp', b.dataset.hs); }); }
+function hsInfButtonHTML() { return hsOn() ? '<button class="btn inf-btn hs-infbtn" data-a="hsinf">🏆 HIGH SCORES</button>' : ''; }
+function hsInfButtonBind(s) { const b = s.querySelector('[data-a=hsinf]'); if (b) b.onclick = () => { try { Sfx.init(); Sfx.click(); } catch (e) { } showHighScores('inf'); }; }
+function hsFacesHTML(team) { return '<div class="hs-faces">' + (team || []).map(id => { const d = heroDef(id); if (!d) return ''; return '<span class="hs-face" title="' + esc(d.codename) + '">' + heroFaceHTML(d, 26, { offHTML: '<span class="hs-emo">' + d.emoji + '</span>' }) + '</span>'; }).join('') + '</div>'; }
+function hsDate(at) { try { return new Date(at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); } catch (e) { return ''; } }
+function hsRowHTML(e, i, kind) { const n = (e.score || 0).toLocaleString('en-US');
+  const right = kind === 'inf' ? '<span class="hs-time">' + esc(infDur(e.t || 0)) + '</span>' : '<span class="hs-grade grade ' + esc(e.grade) + '">' + esc(e.grade) + '</span>';
+  const stats = (kind === 'inf' ? esc(infStageLabel(e.stage | 0)) + ' · ' : '') + 'Score ' + n + ' · 🩹 ' + (e.inj | 0) + ' injur' + ((e.inj | 0) === 1 ? 'y' : 'ies') + (e.at ? ' · ' + esc(hsDate(e.at)) : '');
+  return '<li class="card hs-row" data-rank="' + (i + 1) + '"><div class="hs-top"><b class="hs-rank">' + (i + 1) + '</b><span class="hs-name">' + esc(e.name || HS_FALLBACK) + '</span>' + right + '</div><div class="hs-stats">' + stats + '</div>' + hsFacesHTML(e.team) + '</li>'; }
+function showHighScores(kind, diff, mode) {
+  UI.inSetup = true; const d = hsLoad();
+  if (kind === 'camp') { diff = HS_DIFFS.includes(diff) ? diff : 'normal'; mode = HS_MODES.includes(mode) ? mode : (d.lastCampMode || 'story'); }
+  const list = kind === 'inf' ? d.inf.slice().sort(hsCmpInf) : d.camp[diff][mode].slice().sort(hsCmpCamp);
+  const head = kind === 'inf' ? '<div class="logo inf-logo mode-logo hs-logo">🏆 HIGH SCORES</div><div class="tag hs-sub">♾ ' + esc(infModeName()) + '</div>'
+    : '<div class="logo mode-logo hs-logo">🏆 HIGH SCORES</div><div class="tag hs-sub">📘 Campaign · ' + esc(hsDiffLabel(diff)) + '</div><div class="hs-tabs" role="tablist">' + HS_MODES.map(m => '<button class="btn small hs-tab' + (m === mode ? ' on pri' : '') + '" role="tab" aria-selected="' + (m === mode) + '" data-ms="' + m + '">' + hsModeLabel(m) + '</button>').join('') + '</div>';
+  const rule = kind === 'inf' ? 'Ranked by time survived, then score, then fewest injuries' : 'Ranked by campaign grade, then score, then fewest injuries';
+  const body = list.length ? '<ol class="hs-list">' + list.map((e, i) => hsRowHTML(e, i, kind)).join('') + '</ol>'
+    : '<div class="card hs-none"><h3>No high scores yet</h3><p class="txt">' + (kind === 'inf' ? 'Finish an ' + esc(infModeName()) + ' run to set the first one.' : 'Finish a ' + (mode === 'random' ? 'Random Calls' : 'Story') + ' campaign on ' + esc(CONFIG.difficulties[diff].label) + ' to set the first one.') + '</p></div>';
+  showScreen(head + '<div class="tag hs-rule">' + rule + ' · top ' + HS_MAX + '</div>' + body + '<button class="btn ghost" data-a="back">BACK</button>', s => {
+    s.firstElementChild.classList.add('mode151', 'hs163', kind === 'inf' ? 'hs-inf' : 'hs-camp');
+    s.querySelectorAll('[data-ms]').forEach(b => b.onclick = () => { try { Sfx.click(); } catch (e) { } showHighScores('camp', diff, b.dataset.ms); });
+    s.querySelector('[data-a=back]').onclick = () => { try { Sfx.click(); } catch (e) { } if (kind === 'inf') showInfiniteMode(); else showCampaignMode(); };
+  });
+}
+if (typeof module !== 'undefined') module.exports = { hsCmpCamp, hsCmpInf, hsQualifies, hsInsert, hsRankOf, hsCleanName, hsCampGrade, hsNorm, HS_MAX, HS_FALLBACK };
 
 </script></body></html>
