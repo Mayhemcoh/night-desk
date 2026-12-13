@@ -1838,6 +1838,40 @@ html[data-look="clean"] .pro-card{box-shadow:0 10px 24px rgba(0,0,0,.55);border-
 html[data-look="clean"] .pro-pill{border-color:transparent;color:#eef2ff}
 html #screen .pro-card p,html[data-look] #screen .pro-card p{color:var(--lk-title,#d8e1ff)}
 html[data-look="comic"] #screen .pro-card p{color:#111}
+
+
+/* v1.63.2 auto-power visual cues (CONFIG.autoPowerCues): hero-coloured, never blocks taps */
+html.ac-on .hc.pfx-pulse .por{animation:acglow 1.5s ease-out}
+@keyframes acglow{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px var(--pc,#ffd23f),0 0 16px var(--pc,#ffd23f)}}
+.acfx{position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;z-index:6}
+.acfx-glow{box-shadow:0 0 0 3px var(--pc),0 0 18px var(--pc);animation:acfade 1.4s ease-out forwards}
+.acfx-shield{border:3px solid var(--pc);box-shadow:0 0 0 1px #fff,0 0 16px var(--pc),inset 0 0 0 2px rgba(255,255,255,.7),inset 0 0 22px var(--pc);background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.75) 48%,transparent 60%) no-repeat;background-size:250% 100%;animation:acshield 1.5s ease-out forwards}
+@keyframes acshield{0%{opacity:0;transform:scale(1.15);background-position:120% 0}20%{opacity:1;transform:scale(1)}70%{opacity:1;background-position:-80% 0}100%{opacity:0;background-position:-80% 0}}
+.acfx-heal{background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.55) 0,var(--pc) 30%,transparent 78%);box-shadow:0 0 0 3px var(--pc),0 0 0 4px #fff,0 0 24px var(--pc);animation:acheal 1.7s ease-out forwards}
+.acfx-heal i{position:absolute;width:17px;height:17px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 3px var(--pc));animation:acspark 1.1s ease-out both}
+.acfx-heal i:nth-child(1){left:8%;top:12%}.acfx-heal i:nth-child(2){right:8%;top:6%;animation-delay:.15s;width:13px;height:13px}.acfx-heal i:nth-child(3){left:44%;top:-4%;animation-delay:.3s}
+.acfx-heal i:nth-child(4){left:4%;top:52%;animation-delay:.45s;width:13px;height:13px}.acfx-heal i:nth-child(5){right:4%;top:46%;animation-delay:.2s}.acfx-heal i:nth-child(6){left:40%;top:62%;animation-delay:.55s;width:13px;height:13px}
+@keyframes acheal{0%{opacity:0}12%{opacity:1}75%{opacity:.8}100%{opacity:0}}
+@keyframes acspark{0%{opacity:0;transform:scale(.2) rotate(0)}40%{opacity:1;transform:scale(1.25) rotate(45deg)}100%{opacity:0;transform:scale(.6) translateY(-10px) rotate(90deg)}}
+.acfx-rest{overflow:hidden;box-shadow:0 0 0 2px var(--pc);background:repeating-linear-gradient(0deg,transparent 0 9px,var(--pc) 9px 12px);background-size:100% 200%;animation:acrest 1.5s linear forwards}
+@keyframes acrest{0%{opacity:0;background-position:0 0}15%{opacity:.55}85%{opacity:.55}100%{opacity:0;background-position:0 -100%}}
+.acfx-wind{overflow:hidden;box-shadow:0 0 0 3px var(--pc),0 0 14px var(--pc);background:linear-gradient(90deg,transparent,var(--pc) 45%,transparent 55%) 0 30%/70% 4px no-repeat,linear-gradient(90deg,transparent,var(--pc) 45%,transparent 55%) 0 55%/90% 6px no-repeat,linear-gradient(90deg,transparent,var(--pc) 45%,transparent 55%) 0 78%/60% 4px no-repeat;animation:acwind 1.3s ease-out forwards}
+@keyframes acwind{0%{opacity:0;background-position:-120% 30%,-160% 55%,-140% 78%}20%{opacity:1}100%{opacity:0;background-position:260% 30%,240% 55%,280% 78%}}
+@keyframes acfade{0%{opacity:0}20%{opacity:1}75%{opacity:1}100%{opacity:0}}
+.acfx.still{animation:none!important;opacity:1}.acfx.still i{animation:none!important;opacity:1}
+.acfx-rest.still,.acfx-wind.still{background:none;box-shadow:0 0 0 3px var(--pc),inset 0 0 0 999px rgba(255,255,255,.08)}
+.acfx-shield.still{background:none}
+@media (prefers-reduced-motion:reduce){.acfx,.acfx i,html.ac-on .hc.pfx-pulse .por{animation:none!important}.acfx{opacity:1}}
+html.ac-on .pfx-banner{border-color:var(--pc,#ffd23f)!important;background:#1a1f33;background:color-mix(in srgb,var(--pc,#ffd23f) 16%,#141a30);position:relative;animation:pfxin .5s ease-out both,acban 1.2s ease-out .45s both}
+html.ac-on .pfx-banner .pfx-ico{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--pc,#ffd23f);color:#0b1020;font-size:12px;vertical-align:middle}
+@keyframes acban{0%{box-shadow:0 0 0 0 var(--pc,#ffd23f)}35%{box-shadow:0 0 0 3px var(--pc,#ffd23f),0 0 18px var(--pc,#ffd23f)}100%{box-shadow:none}}
+html.ac-on .pfx-prev .pfx-li{border-left:4px solid var(--pc,#ffd23f);padding-left:6px;border-radius:2px}
+html.ac-on .slot.vol{animation:acvol 1.2s ease-out 2}
+@keyframes acvol{0%,100%{box-shadow:none}40%{box-shadow:0 0 0 3px var(--pc,#4fc3f7),0 0 16px var(--pc,#4fc3f7)}}
+html.ac-on.reduce-fx .pfx-banner{animation:none;box-shadow:0 0 0 2px var(--pc,#ffd23f)}html.ac-on.reduce-fx .slot.vol{animation:none;box-shadow:0 0 0 3px var(--pc,#4fc3f7)}
+@media (prefers-reduced-motion:reduce){html.ac-on .pfx-banner{animation:none;box-shadow:0 0 0 2px var(--pc,#ffd23f)}html.ac-on .slot.vol{animation:none}}
+html[data-look="comic"].ac-on .pfx-banner{color:#111;background:#fff8e7;background:color-mix(in srgb,var(--pc,#ffd23f) 30%,#fff8e7)}
+html[data-look="crt"] .acfx,html[data-look="crt"].ac-on .pfx-banner{border-radius:0}
 </style></head><body>
 <div id="app">
   <div id="game" class="hidden">
@@ -1878,7 +1912,7 @@ html[data-look="comic"] #screen .pro-card p{color:#111}
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.63.1';window.ND_STANDALONE=true;
+<script>window.ND_VERSION='nd-v1.63.2';window.ND_STANDALONE=true;
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -1981,6 +2015,7 @@ const CONFIG = {
   hardHackTimeMult: 0.75, // v1.63.1 (Craig t309u-t311u): Hard only: every hack's base map timer x0.75 (rounded). Hero-power / rank time bonuses are added AFTER and are never scaled. 1 = off.
   highScores: true, // v1.63.0 (Craig t304u-t306u): High Scores: 6 Campaign tables (Easy/Normal/Hard x Story/Random) + 1 Infinite table, top 20 each, in their own storage (nightdesk.highscores.v1). Auto-play runs never recorded. Off = v1.62.0.
   energyDrink: true, // v1.62.0 (Craig t302u/t303u): 🥤 Energy Drink Desk Tool: wakes one resting hero at once (also from the briefing Tools panel). Available from Shift 1 in every mode and difficulty, 1 per shift (Infinite: refills at every 06:00 / 18:00). Off = v1.61.2 tools only. The auto-play AI never uses it.
+  autoPowerCues: true, // v1.63.2 (Craig t312u/t313u): powers that fire on their own show a hero-coloured, power-themed cue (pin, map token, roster card, result/briefing card). Display only.
   restFade: true, // v1.61.2 (Craig t300u/t301u): resting heroes show a gray cover that recedes upward with a crisp line (full colour returns bottom-up) on the HUD roster and the briefing tray, instead of the clipped ring. Off = v1.61.1 ring + dashed gray card. Display only.
   heroArt: true, // v1.56.0 (Craig t261u): approved portraits on the hero info screen + face tokens in place of emoji / map glyphs. Off = v1.55.0 icons and info layout.
   v149: { hudColor: true }, // v1.49.0 (Craig t222u-t226u): one hacking counter everywhere in the Kill Switch style: colour emoji ⚡ ⛏️ 🗝️, 📁x/y instead of FILES, red ❤️ hearts (lost = same heart dimmed grey), ❤️∞ unlimited, REBOOT −1❤️; off = v1.48.0
@@ -5857,7 +5892,7 @@ function v154RestMult(camp, S, call, h, dur) {
   if (h.v154 && h.v154.toasted) { dur *= 2; h.v154.toasted = false; }
   if (h.v154 && h.v154.anchorRest) { dur *= 1.5; h.v154.anchorRest = false; }
   if (S && call && v154HasPassive(h, 'tideRest') && (call.team || []).includes(h.id)) dur *= 0.5;
-  if (S && S.v154 && S.v154.kindWordTeam && S.v154.kindWordTeam.includes(h.id)) dur *= 0.8;
+  if (S && S.v154 && S.v154.kindWordTeam && S.v154.kindWordTeam.includes(h.id)) { dur *= 0.8; if (typeof Bus !== 'undefined' && camp && camp.heroes) { const kw = S.v154.kindWordTeam.map(id => camp.heroes[id]).find(x => x && v154HasPassive(x, 'kindWord')); if (kw) Bus.emit('autoCue', { kind: 'rest', hero: kw.id, target: h.id }); } } // v1.63.2: visual-only cue event
   if (S && call && S.v154 && S.v154.bench === call.district) dur *= 0.6;
   if (S && call && S.v154 && S.v154.moss === call.district) dur *= 0.8;
   if (S && v154Mark(S, 'pit', h.id)) { dur *= 0.5; v154SetMark(S, 'pit', h.id, undefined); }
@@ -6624,6 +6659,7 @@ function drawMap(t) {
     g.strokeStyle = T.route; g.lineWidth = 2; g.beginPath(); const a = mapPos(HQ.u, HQ.v), b = mapPos(pin.u, HQ.v), e = mapPos(pin.u, pin.v); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(e[0], e[1]); g.stroke();
     cl.team.forEach((id, i) => { const hh = camp.heroes[id]; let [x, y] = pathPoint(pin, p); const off = (i - (cl.team.length - 1) / 2) * 13; if (cl.stage === 'work') { const an = t * 1.5 + i * 2; x += Math.cos(an) * (R + 8); y += Math.sin(an) * (R + 8); } else { x += off * 0.5; y += off * 0.5; }
       if (LV && cl.stage !== 'work') { const q = clamp(cl.stage === 'travel' ? p - 0.06 : p + 0.06, 0, 1); let [tx, ty] = pathPoint(pin, q); tx += off * 0.5; ty += off * 0.5; g.strokeStyle = T.trail; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(tx, ty); g.lineTo(x, y); g.stroke(); g.lineCap = 'butt'; }
+      if (typeof acDrawToken === 'function') acDrawToken(g, cl, hh, x, y, pin, p); // v1.63.2 speed streaks
       drawHeroMapToken(g, x, y, hh); });
   }
   // linked competing pairs: dashed line between the two pins
@@ -6639,7 +6675,7 @@ function drawMap(t) {
     else { col = T.busy; icon = cl.stage === 'travel' ? '➜' : cl.stage === 'work' ? '⚙' : '↩'; frac = cl.stage === 'work' ? cl.stageT / cl.work : null; if (cl.stage === 'work') label = Math.ceil(Math.max(0, cl.work - cl.stageT)) + 's'; }
     const pulse = urgent ? 1 + 0.15 * Math.sin(t * 14) : LV && cl.stage === 'pending' ? 1 + 0.05 * Math.sin(t * 3 + cl.uid) : 1; const r = (R + (tpl.nm ? 2 : 0)) * pulse; let x0 = x; // v1.60.0: plot pins are 2 px bigger if (LV && cl.disruption && !cl.disruption.resolved) x = x0 + 2.5 * Math.sin(t * 22);
     if (urgent) { g.fillStyle = T.glow; g.beginPath(); g.arc(x, y, r + 10, 0, 7); g.fill(); }
-    g.fillStyle = T.back; g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.fill();
+    g.fillStyle = (typeof acPinBack === 'function' && acPinBack(cl)) || T.back; g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.fill(); // v1.63.2: stretched-timer pin turns the hero's colour
     if (frac !== null) { g.strokeStyle = urgent ? T.disrupt : col; g.lineWidth = 4; g.beginPath(); g.arc(x, y, r + 3, -Math.PI / 2, -Math.PI / 2 + 6.283 * clamp(frac, 0, 1)); g.stroke(); }
     g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 10; g.beginPath(); g.arc(x, y, r - 2, 0, 7); g.fill(); g.shadowBlur = 0;
     if (!(tpl.nm && cl.stage === 'pending' && typeof nmDrawFace === 'function' && nmDrawFace(g, x, y, r - 4))) { g.fillStyle = T.icon; g.font = `800 ${Math.round(r * 0.95)}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(icon, x, y + 1); } // v1.60.0: Night Mayor face inside the pin disc
@@ -6647,6 +6683,7 @@ function drawMap(t) {
     if (!label && S.ot && cl.stage === 'pending' && otOptional(cl)) { g.font = '800 11px ui-monospace,monospace'; const ol = 'OPTIONAL', tw = g.measureText(ol).width + 10; g.fillStyle = 'rgba(0,0,0,0.78)'; g.fillRect(x - tw / 2, y - r - 22, tw, 16); g.strokeStyle = '#ffb03a'; g.lineWidth = 1; g.strokeRect(x - tw / 2 + 0.5, y - r - 21.5, tw - 1, 15); g.fillStyle = '#ffb03a'; g.fillText(ol, x, y - r - 13); } // v1.45.0 N4
     if (label) { g.font = '800 11px ui-monospace,monospace'; const tw = g.measureText(label).width + 10; const workLbl = cl.stage === 'work'; g.fillStyle = workLbl ? 'rgba(0,0,0,0.75)' : T.review; g.fillRect(x - tw / 2, y - r - 22, tw, 16); g.fillStyle = workLbl ? '#3ef0ff' : '#000'; g.fillText(label, x, y - r - 13); }
     else if (cl.stage === 'pending' && rosterPreviewMeta(UI.camp)) { const tags = (tpl.tags || []).slice(0, 2).join('/') || (tpl.type || 'call'); const meta = `👥${cl.slots} · ${tags}`; g.font = '700 9px ui-monospace,monospace'; const tw = g.measureText(meta).width + 8; g.fillStyle = 'rgba(0,0,0,0.7)'; g.fillRect(x - tw / 2, y + r + 2, tw, 13); g.fillStyle = '#5eead4'; g.fillText(meta, x, y + r + 9); }
+    if (typeof acDrawPin === 'function') acDrawPin(g, cl, x, y, r); // v1.63.2 auto-power cues (display only)
     if (cl.willDisrupt === false && tpl.disruption && S.idx >= 2 && cl.stage === 'pending') { }
   }
   if (S.nmF && typeof nmTokenDraw === 'function') nmTokenDraw(g, S, t, R, T); // v1.61.0 Story Shift 8 finale token (on top of the pins)
@@ -7045,12 +7082,12 @@ function openBriefing(c) {
         links += `<div class="note warn inj-warn">⚠ ${esc(hh.codename)} is injured${v.penalty ? ' (−1 all)' : ' (no penalty)'}.${v.noDown ? '' : ' Another injury will down them.'}</div>`; }
       const slots = c.assigned.map((id, i) => { const excl = isExclusiveSqueezeSlot(camp, c, i); const sq148 = excl && v148('squeeze'); if (!id) { const ghost = sq148 ? '' : emptySlotGhostHTML(camp, c.assigned, i, sel === i); if (ghost) return ghost; return `<div class="slot ${sel === i ? 'sel' : ''} ${excl ? 'squeeze' : ''}${sq148 ? ' sq148' : ''}" data-slot="${i}"><div style="font-size:22px">＋</div>${excl ? 'Squeeze' : 'Slot ' + (i + 1)}</div>`; } const hh = camp.heroes[id]; const st = info.per[i];
         const volTag = id === c.volunteer ? `<div class="voltag">💧 Volunteered (${volunteerBoostText(hh, c)}) — tap to remove</div>` : '';
-        return `<div class="slot full ${id === c.autoHero ? 'lock' : ''} ${id === c.volunteer ? 'vol' : ''}${sq148 ? ' squeeze sq148' : ''}" data-slot="${i}" style="border-color:${hh.color}"><span class="x">✕</span><button class="hinfo inslot" data-info="${id}" aria-label="Hero info: ${esc(hh.codename)}" title="Hero info">i</button><div class="e">${heroFaceHTML(hh, 28, { cls: "e", offHTML: hh.emoji })}</div><div class="n">${esc(hh.codename)}</div>${heroArtOn() ? '' : `<div style="font:10px ui-monospace,monospace">${st ? st.join('·') : (info.sabotage && info.sabotage.hero === id ? '🗡 will be pulled off' : '')}</div>${volTag}<div class="xpest">${info.forced ? '<span class="bad">FAIL · 0 XP</span>' : est[id] ? (est[id].maxed ? 'MAX · XP wasted' : '≈' + est[id].gain + (showOdds || xpFixed ? '' : '+') + ' XP' + (pm[id] > 0 ? ' 😊' : pm[id] < 0 ? ' 😠' : '')) : ''}</div>`}</div>`; }).join('');
+        return `<div class="slot full ${id === c.autoHero ? 'lock' : ''} ${id === c.volunteer ? 'vol' : ''}${sq148 ? ' squeeze sq148' : ''}" data-slot="${i}" style="border-color:${hh.color};--pc:${hh.color}"><span class="x">✕</span><button class="hinfo inslot" data-info="${id}" aria-label="Hero info: ${esc(hh.codename)}" title="Hero info">i</button><div class="e">${heroFaceHTML(hh, 28, { cls: "e", offHTML: hh.emoji })}</div><div class="n">${esc(hh.codename)}</div>${heroArtOn() ? '' : `<div style="font:10px ui-monospace,monospace">${st ? st.join('·') : (info.sabotage && info.sabotage.hero === id ? '🗡 will be pulled off' : '')}</div>${volTag}<div class="xpest">${info.forced ? '<span class="bad">FAIL · 0 XP</span>' : est[id] ? (est[id].maxed ? 'MAX · XP wasted' : '≈' + est[id].gain + (showOdds || xpFixed ? '' : '+') + ' XP' + (pm[id] > 0 ? ' 😊' : pm[id] < 0 ? ' 😠' : '')) : ''}</div>`}</div>`; }).join('');
       const tray = camp.roster.map((id, i) => { const hh = camp.heroes[id]; const used = c.assigned.includes(id); const tb = trainingBlockText(camp, c, id); const lk = canDispatchHero(camp, id) ? heroLockCall(camp, S, id, c) : null; const ok = canDispatchHero(camp, id) && !lk && !(tpl.banned && tpl.banned[id]) && !tb; const tbIcon = tpl.training && tpl.training.kind === 'route' ? '🛣' : '🎓';
         return `<span class="chipwrap"><button class="chip ${afList(tpl).some(x => x.heroId === id) ? 'afrisk' : ''} ${used ? 'used' : ''} ${c.requestHero === id ? 'req' : ''} ${hh.state === 'downed' ? 'ko' : hh.injuries ? 'inj' : ''} ${tb && canDispatchHero(camp, id) ? 'noreq' : ''}${heroArtOn() && (hh.state === 'downed' || (!restFadeOn() && hh.state === 'resting')) ? ' nd-resting' : ''}${restFadeOn() && hh.state === 'resting' ? ' nd-rfade' : ''}${heroArtOn() && (hh.state === 'working' || hh.state === 'traveling' || hh.state === 'returning') ? ' nd-busy' : ''}" data-hero="${id}" ${tb && canDispatchHero(camp, id) && !used ? `aria-disabled="true" aria-label="${esc(hh.codename)}: can't take this training call (${tb})." title="Can't take this training call (${tb})"` : ok && !used ? '' : 'disabled'} ${tb && canDispatchHero(camp, id) ? '' : lk ? `aria-label="${esc(hh.codename)}: locked onto ${esc(lk.tpl.title)}" title="Locked onto ${esc(lk.tpl.title)}: send them there"` : hh.state === 'downed' ? `aria-label="${esc(hh.codename)}: downed, can't be sent until revived or next shift" title="Downed: can't be sent until revived or next shift"` : hh.injuries ? `aria-label="${esc(hh.codename)}: injured, minus 1 all stats"` : ''} style="border-color:${ok ? hh.color + '88' : ''}${restFadeOn() && hh.state === 'resting' ? ';' + restFadeVars(hh) : ''}"><span class="e">${heroFaceHTML(hh, 24, { cls: "e", offHTML: hh.emoji })}</span><span class="n">${heroArtOn() ? esc(hh.codename) : hotkeyLabel(i) + '·' + esc(hh.codename)}</span>${heroArtOn() ? ((tb && canDispatchHero(camp, id) ? `<small class="tbr">${tbIcon}</small>` : (lk ? `<small class="tbr">🔒</small>` : '')) + (hh.sick ? '<span class="sickmk" aria-label="sick">🤢</span>' : '')) : (tb && canDispatchHero(camp, id) ? `<small class="tbr">${tbIcon} ${tb}</small>` : `${lk ? `<small class="tbr">🔒 Locked</small>` : `<small style="color:${STATE_COL[hh.state]}">${hh.state === 'downed' ? '✚ DOWNED' : (hh.injuries ? '🩹 −1 · ' : '') + stateLabel(hh)}</small>`}`)}</button><button class="hinfo" data-info="${id}" aria-label="Hero info: ${esc(hh.codename)}" title="Hero info">i</button></span>`; }).join('');
       const any = c.assigned.some(Boolean); const pv = any ? powerPreview(camp, S, c, info) : [];
       const chanceBox = !any ? '' : !showOdds && !(tpl.disruption && tpl.disruption.always && !info.forced) ? '' : tpl.disruption && tpl.disruption.always && !info.forced ? `<div class="chance mid decided"><div class="ch-head"><span>Outcome</span><b class="ch-pct">Radio check ✋</b></div><div class="ch-sub">Disruption likely: ${disruptionStatList(tpl)} · your team: ${disruptionStatList(tpl, info.team)}</div></div>` : chanceHTML(info, UI.showBreak);
-      if (pv.length) links += `<div class="note pfx-prev"><b>⚡ Powers that will trigger</b>${pv.map(e => `<div class="pfx-li">${esc(e.msg)}</div>`).join('')}</div>`;
+      if (pv.length) links += `<div class="note pfx-prev"><b>⚡ Powers that will trigger</b>${pv.map(e => `<div class="pfx-li" style="--pc:${(camp.heroes[e.hero] || {}).color || '#ffd23f'}">${esc(e.msg)}</div>`).join('')}</div>`;
       const dbg = UI.debug ? `<div class="dbgbox">chance=${(info.chance * 100).toFixed(1)}% coverage=${(info.coverage * 100).toFixed(1)}% (perStat ${(info.perStat * 100).toFixed(1)}%)\ncap=${info.cap} synergy=+${info.synergy.toFixed(2)} conflict=-${info.conflict.toFixed(2)} morale=${info.morale.toFixed(2)}\nreq=${info.req.join('/')} team=${info.team.join('/')} forced=${info.forced ? 'YES' : 'no'} disrupt=${c.willDisrupt}</div>` : '';
       const keepTop = (m.sheet.querySelector('.bscroll') || {}).scrollTop || 0, keepLeft = (m.sheet.querySelector('.bdock .tray') || {}).scrollLeft || 0; m.sheet.classList.add('bfix');
       const workEst = workTimeFor(camp, c, c.assigned.filter(Boolean));
@@ -7281,7 +7318,7 @@ function openReview(c) {
         if (R.success && opt && opt.risky && (applied.injured.length || applied.downed.length)) {
           html += `<div class="note warn risky-inj" role="status">⚠ ${esc(opt.label)} is a risky option: each hero had a ${Math.round(CONFIG.injuryRiskyCompeting * 100)}% chance to be injured even though the call succeeded.</div>`; } }
       for (const e of (S.injuryLog || []).filter(e => e.callUid === c.uid && (e.kind === 'shielded' || e.kind === 'immune'))) { const hh = camp.heroes[e.id]; html += e.kind === 'shielded' ? `<div class="note good">🛡 ${esc(hh.codename)} was shielded by ${esc(camp.heroes[e.by].codename)}.</div>` : `<div class="note good">🪨 ${esc(hh.codename)} is immune (${esc(POWERS[e.by] ? POWERS[e.by].name : 'immune')}).</div>`; }
-      if (applied.powerEvents && applied.powerEvents.length) { html += `<div class="pfx-list">${applied.powerEvents.map(e => `<div class="pfx-banner" data-hero="${e.hero}" style="border-color:${camp.heroes[e.hero].color}"><span class="pfx-ico">⚡</span>${esc(e.msg)}</div>`).join('')}</div>`; }
+      if (applied.powerEvents && applied.powerEvents.length) { html += `<div class="pfx-list">${applied.powerEvents.map(e => `<div class="pfx-banner" data-hero="${e.hero}" style="border-color:${camp.heroes[e.hero].color};--pc:${camp.heroes[e.hero].color}"><span class="pfx-ico">⚡</span>${esc(e.msg)}</div>`).join('')}</div>`; }
       if (applied.bonus) html += `<div class="note good">★ Bonus threshold met: double XP!</div>`;
       if (applied.perfect) html += `<div class="note good">⭐ Perfect Pick: ${esc(camp.heroes[applied.perfect].codename)} (+${Math.round(CONFIG.perfectXpBonus * 100)}% XP)</div>`;
       const xps = Object.entries(applied.xp); if (xps.length) html += `<div class="note good"><b>XP</b> (pool ${applied.xpCalc.pool}${applied.xpCalc.riskMult > 1.001 ? ` · risk ×${applied.xpCalc.riskMult.toFixed(2)}` : ''})${xps.map(([id]) => xpRowHTML(camp.heroes[id], applied.xpCalc.perHero[id])).join('')}</div>`;
@@ -9491,7 +9528,7 @@ function lookLoad() { let v = null; try { v = JSON.parse(localStorage.getItem(LO
 function lookSave() { try { localStorage.setItem(LOOK_KEY, JSON.stringify({ look: LookState.look, reduceEffects: LookState.reduceEffects })); } catch (e) { } }
 function applyLook(id, rfx) { if (id !== undefined) LookState.look = LOOKS.some(l => l.id === id) ? id : 'current'; if (rfx !== undefined) LookState.reduceEffects = !!rfx;
   const r = document.documentElement; if (LookState.look === 'current') r.removeAttribute('data-look'); else r.setAttribute('data-look', LookState.look);
-  r.classList.toggle('reduce-fx', LookState.reduceEffects); LookState._theme = LookState._hack = null; if (typeof mapStyleInvalidate === 'function') mapStyleInvalidate(); }
+  r.classList.toggle('reduce-fx', LookState.reduceEffects); r.classList.toggle('ac-on', typeof CONFIG === 'undefined' || CONFIG.autoPowerCues !== false); LookState._theme = LookState._hack = null; if (typeof mapStyleInvalidate === 'function') mapStyleInvalidate(); }
 function lookTheme() { if (LookState._theme) return LookState._theme; const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue('--' + n).trim();
   return LookState._theme = { bg: v('map-bg'), road: v('map-road'), dash: v('map-dash'), dline: v('map-dline'), bld: v('map-bld'), winA: v('map-win-a'), winB: v('map-win-b'), label: v('map-label'), hq: v('map-hq'), hqfill: v('map-hqfill'),
     route: v('map-route'), tint: v('map-tint') || 'transparent', hard: v('pin-hard'), normal: v('pin-normal'), easy: v('pin-easy'), hack: v('pin-hack'), disrupt: v('pin-disrupt'), review: v('pin-review'), busy: v('pin-busy'),
@@ -10358,5 +10395,67 @@ function showHighScores(kind, diff, mode) {
   });
 }
 if (typeof module !== 'undefined') module.exports = { hsCmpCamp, hsCmpInf, hsQualifies, hsInsert, hsRankOf, hsCleanName, hsCampGrade, hsNorm, HS_MAX, HS_FALLBACK };
+
+/* v1.63.2 (Craig t312u/t313u): auto-power visual cues. DISPLAY ONLY: reads game state, never writes it; no RNG, timers, stats or odds are touched.
+   Families: mission pin + timer, hero protection + rest (+ heal sparkle in the healer's colour), speed + travel (map face-token streaks), odds/XP/reroll/reveal (hero-coloured flash on result + briefing cards). Switch: CONFIG.autoPowerCues. */
+function acOn() { return typeof CONFIG !== 'undefined' && CONFIG.autoPowerCues !== false; }
+const AC = { pin: {}, tok: {}, seen: {} };
+const acNow = () => performance.now() / 1000;
+const acStill = () => (typeof reducedMotion === 'function' && reducedMotion());
+function acCol(id) { const h = UI.camp && UI.camp.heroes && UI.camp.heroes[id]; return (h && h.color) || '#ffd23f'; }
+function acCall(uid) { return UI.S && uid != null ? UI.S.calls.find(c => c.uid === uid) : null; }
+function acCard(id) { return $('roster') && $('roster').querySelector('.hc[data-id="' + id + '"]'); }
+function acCardFx(id, type, col, ms) { if (!acOn()) return; const c = acCard(id); if (!c) return; c.style.setProperty('--pc', col || acCol(id));
+  const old = c.querySelector('.acfx-' + type); if (old) old.remove(); const s = document.createElement('span'); s.className = 'acfx acfx-' + type + (acStill() ? ' still' : ''); s.setAttribute('aria-hidden', 'true'); s.style.setProperty('--pc', col || acCol(id));
+  if (type === 'heal') s.innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i>'; c.appendChild(s); setTimeout(() => s.remove(), ms || 1600); }
+function acPinPulse(uid, col, kind) { if (uid == null) return; AC.pin[uid] = Object.assign(AC.pin[uid] || {}, { col, t0: acNow(), kind: kind || 'pulse' }); }
+const AC_TEAM_SHIELD = { radiantlight: 1, floodlight2: 1 };
+function acOnPower(e) { if (!acOn() || UI.sim || !UI.camp || !UI.S || !e || !e.hero) return; const col = acCol(e.hero); const c0 = acCard(e.hero); if (c0) c0.style.setProperty('--pc', col);
+  const call = acCall(e.callUid); const k = e.kind;
+  if (k === 'active') return; // player-clicked: unchanged
+  if (k === 'time') { if (call && call.stage === 'pending') { acPinPulse(call.uid, col, 'time'); if (call.pairUid) acPinPulse(call.pairUid, col, 'time'); } else acCardFx(e.hero, 'wind', col, 1400); return; }
+  if (k === 'injury' || k === 'immune' || k === 'noDown' || k === 'shield') { acCardFx(e.hero, 'shield', col, 1500); if (call && AC_TEAM_SHIELD[e.power]) (call.team || []).forEach(id => id !== e.hero && acCardFx(id, 'shield', col, 1500)); return; }
+  if (k === 'heal') { acCardFx(e.hero, 'glow', col, 1400); return; }
+  if (k === 'rest') { acCardFx(e.hero, 'rest', col, 1500); return; }
+  if (k === 'travel' || k === 'solo') { AC.tok[e.hero] = { uid: e.callUid, col }; acCardFx(e.hero, 'wind', col, 1300); return; }
+  acCardFx(e.hero, 'glow', col, 1400); if (call) acPinPulse(call.uid, col, 'pulse'); }
+Bus.on('power', acOnPower);
+Bus.on('healed', d => { if (!acOn() || UI.sim || !UI.camp || !d) return; const col = d.by && UI.camp.heroes[d.by] ? acCol(d.by) : '#5be37d'; setTimeout(() => acCardFx(d.id, 'heal', col, 1700), 60); });
+Bus.on('revived', d => { if (!acOn() || UI.sim || !UI.camp || !d) return; setTimeout(() => acCardFx(d.id, 'heal', '#5be37d', 1700), 60); });
+Bus.on('volunteered', d => { if (!acOn() || UI.sim || !UI.S || !d || !d.call) return; const col = acCol('drizzle'); acPinPulse(d.call.uid, col, 'pulse'); acCardFx('drizzle', 'glow', col, 1400); });
+Bus.on('autoCue', d => { if (!acOn() || UI.sim || !UI.S || !d) return; if (d.kind === 'rest') { acCardFx(d.target, 'rest', acCol(d.hero), 1500); acCardFx(d.hero, 'glow', acCol(d.hero), 1400); } });
+/* which hero stretched this pin (survives a reload: falls back to whoever used Long Range Illusion / Head Time this shift) */
+function acExtCol(cl) { const p = AC.pin[cl.uid]; if (p && p.kind === 'time' && p.col) return p.col; const ex = UI.camp && UI.camp.roster.map(id => UI.camp.heroes[id]).find(h => h && h.extendUsed && hasPower(h, 'extendExpiry')); return ex ? ex.color : null; }
+function acPinBack(cl) { if (!acOn() || !cl || cl.stage !== 'pending' || !cl.extended) return null; return acExtCol(cl); }
+function acV154(S) { return typeof v154on === 'function' && v154on() && S && S.v154; }
+function acPassHero(id) { const S = UI.S; if (!S || !UI.camp) return null; const h = UI.camp.roster.map(x => UI.camp.heroes[x]).find(h => h && typeof v154HasPassive === 'function' && v154HasPassive(h, id)); return h || null; }
+function acRing(g, x, y, rad, col, w, a, dash) { g.save(); g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = w; if (dash) g.setLineDash(dash); g.beginPath(); g.arc(x, y, rad, 0, 6.2832); g.stroke(); g.restore(); }
+function acRipple(g, x, y, r, col, t0, dur) { const k = (acNow() - t0) / dur; if (k < 0 || k > 1) return false; if (acStill()) { acRing(g, x, y, r + 9, col, 3, 0.9); return true; } for (let i = 0; i < 2; i++) { const q = k - i * 0.25; if (q < 0 || q > 1) continue; acRing(g, x, y, r + 5 + q * 24, col, 3.5 * (1 - q) + 0.5, 0.9 * (1 - q)); } return true; }
+function acDrawPin(g, cl, x, y, r) { if (!acOn() || !UI.S) return; const S = UI.S, now = acNow(), still = acStill(); const p = AC.pin[cl.uid];
+  if (cl.stage === 'pending' && cl.extended) { const col = acExtCol(cl) || '#b9a7ff'; const a = still ? 0.85 : 0.6 + 0.3 * Math.sin(now * 4); g.save(); g.shadowColor = col; g.shadowBlur = still ? 8 : 14; acRing(g, x, y, r + 8, col, 3, a); g.restore();
+    g.save(); g.strokeStyle = col; g.lineWidth = 2.5; g.lineCap = 'round'; const bx = x - r * 0.85, by = y - r * 0.85, br = Math.max(6, r * 0.42); g.fillStyle = '#0b1020'; g.beginPath(); g.arc(bx, by, br + 1.5, 0, 6.2832); g.fill(); g.beginPath(); g.arc(bx, by, br, 0, 6.2832); g.stroke(); g.beginPath(); g.moveTo(bx, by); g.lineTo(bx, by - br * 0.7); g.moveTo(bx, by); g.lineTo(bx + br * 0.55, by + br * 0.1); g.stroke(); g.restore(); }
+  const st = acV154(S);
+  if (st && cl.stage === 'pending') {
+    if (st.warmCrowd != null && cl.district === st.warmCrowd) { const h = acPassHero('warmCrowd'); const col = h ? h.color : '#ff9f43'; g.save(); if (!still) { g.translate(x, y); g.rotate(now * 0.8); g.translate(-x, -y); } acRing(g, x, y, r + 11, col, 2.5, 0.9, [5, 4]); g.restore(); }
+    if (st.springNet != null && cl.district === st.springNet) { const h = acPassHero('springNet'); const col = h ? h.color : '#9be564'; acRing(g, x, y, r + 14, col, 1.5, 0.9, [2, 3]); g.save(); g.globalAlpha = 0.85; g.strokeStyle = col; g.lineWidth = 1.5; for (let i = 0; i < 6; i++) { const an = i * 1.047 + (still ? 0 : now * 0.3); g.beginPath(); g.moveTo(x + Math.cos(an) * (r + 10), y + Math.sin(an) * (r + 10)); g.lineTo(x + Math.cos(an) * (r + 18), y + Math.sin(an) * (r + 18)); g.stroke(); } g.restore(); }
+    if (typeof v154Mark === 'function' && v154Mark(S, 'lure', cl.uid)) { const h = UI.camp.heroes[v154Mark(S, 'lure', cl.uid)]; if (h) acRing(g, x, y, r + 11, h.color, 2, 0.75, [3, 5]); }
+  }
+  if (st && (cl.stage === 'travel' || cl.stage === 'work') && typeof v154Mark === 'function') {
+    const on = (m, pass, fb) => { if (!v154Mark(S, m, cl.uid)) return; const h = acPassHero(pass); const col = h ? h.color : fb; const key = m + cl.uid; if (!AC.seen[key]) { AC.seen[key] = 1; AC.pin[cl.uid] = { col, t0: now, kind: 'pulse' }; } acRing(g, x, y, r + 9, col, 2.5, 0.8, m === 'springNetOn' ? [2, 3] : [5, 4]); };
+    on('warmCrowdOn', 'warmCrowd', '#ff9f43'); on('springNetOn', 'springNet', '#9be564');
+  }
+  if (cl.stage === 'work' && cl.team) { const dv = cl.team.map(id => UI.camp.heroes[id]).find(h => h && typeof v154HasPassive === 'function' && v154HasPassive(h, 'dive')); if (dv) { const f = still ? 0.5 : 0.5 + 0.5 * Math.sin(now * 9); g.save(); g.strokeStyle = dv.color; g.lineWidth = 3; g.lineCap = 'round'; g.globalAlpha = 0.95; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x + s * (r + 4), y); g.quadraticCurveTo(x + s * (r + 12), y - 8 - 6 * f, x + s * (r + 20), y - 2 - 8 * f); g.stroke(); g.beginPath(); g.moveTo(x + s * (r + 5), y + 4); g.quadraticCurveTo(x + s * (r + 11), y - 2 - 4 * f, x + s * (r + 17), y + 3 - 6 * f); g.stroke(); } g.restore(); } }
+  if (p && !acRipple(g, x, y, r, p.col, p.t0, p.kind === 'time' ? 1.6 : 1.3) && p.kind !== 'time') delete AC.pin[cl.uid]; }
+function acPowerFast(h) { for (const p of h.powers || []) { const P = POWERS[p]; if (!P || (typeof powerFormOk === 'function' && !powerFormOk(h, P))) continue; if (P.travelMult && P.travelMult < 1) { if (P.formGateTravel && h.form !== P.formGateTravel) continue; if (P.travelNeedsStreak && (h.streak || 0) < P.travelNeedsStreak) continue; return true; } if (P.flies && (!P.formGateTravel || h.form === P.formGateTravel)) return true; } return false; }
+function acTokFast(cl, hh) { const ev = AC.tok[hh.id]; if (ev && ev.uid === cl.uid) return true; if (acPowerFast(hh)) return true;
+  const so = (hh.powers || []).some(p => POWERS[p] && POWERS[p].solo); if (so && cl.team.length === 1) return true;
+  if (typeof v154HasPassive === 'function') { const dr = cl.team.map(id => UI.camp.heroes[id]).filter(h => h && v154HasPassive(h, 'designatedDriver')); if (dr.length) { const mk2 = dr.some(h => (h.powers || []).includes('jumpstart2')); if (mk2 || dr.length === cl.team.length) return true; } }
+  return false; }
+function acDrawToken(g, cl, hh, x, y, pin, p) { if (!acOn() || cl.stage === 'work' || !acTokFast(cl, hh)) return; const still = acStill(), now = acNow();
+  const back = cl.stage === 'travel' ? -1 : 1; const bp = pathPoint(pin, clamp(p + back * 0.05, 0, 1)); let dx = x - bp[0], dy = y - bp[1]; const L = Math.hypot(dx, dy); if (L < 0.5) return; dx /= L; dy /= L; const nx = -dy, ny = dx; const col = (AC.tok[hh.id] && AC.tok[hh.id].col) || hh.color;
+  g.save(); g.lineCap = 'round';
+  for (let i = 1; i <= 2; i++) { g.globalAlpha = i === 1 ? 0.45 : 0.22; g.fillStyle = col; g.beginPath(); g.arc(x - dx * 9 * i, y - dy * 9 * i, 10 - i, 0, 6.2832); g.fill(); }
+  g.strokeStyle = col; for (const sl of [[-7, 26, 2.5], [0, 34, 3], [7, 26, 2.5]]) { const o = sl[0], len = sl[1]; const fl = still ? 1 : 0.8 + 0.2 * Math.sin(now * 18 + o); g.globalAlpha = 0.9; g.lineWidth = sl[2]; g.beginPath(); g.moveTo(x - dx * 12 + nx * o, y - dy * 12 + ny * o); g.lineTo(x - dx * (12 + len * fl) + nx * o, y - dy * (12 + len * fl) + ny * o); g.stroke(); }
+  g.restore(); }
 
 </script></body></html>
