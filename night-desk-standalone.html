@@ -1904,6 +1904,91 @@ html[data-look="comic"] .prog-unlock .pu-h{color:#d4a017;text-shadow:2px 2px 0 #
 html[data-look="comic"] .btn.locked small{color:#b8860b!important}
 html[data-look="crt"] .prog-unlock,html[data-look="crt"] .btn.danger{border-radius:0!important}
 
+
+/* v1.65.0 ACHIEVEMENTS */
+.title150-row.ach-row3{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px}
+.title150-row.ach-row3 .btn{padding-left:4px;padding-right:4px;min-width:0;white-space:nowrap;font-size:13px}
+.ach-tbtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.ach-tbtn .ach-tb-l{font-size:13px;white-space:nowrap;letter-spacing:.2px}.ach-tbtn .ach-tb-n{font-size:11px;opacity:.85;margin-top:2px}
+.ach-new{position:absolute;top:-7px;right:-4px;background:#ff3ea5;color:#fff;font:800 9px/1 Inter,Arial,sans-serif;font-style:normal;padding:3px 5px;border-radius:8px;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+.ach-scr{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;background:radial-gradient(ellipse at top,#1a1240,#070a14 70%);padding:calc(var(--sat,0px) + 8px) calc(var(--sar,0px) + 8px) calc(var(--sab,0px) + 6px) calc(var(--sal,0px) + 8px);color:var(--txt,#e8ecff)}
+.ach-top{display:flex;align-items:center;gap:8px}.ach-h{flex:1;display:flex;flex-direction:column;min-width:0}.ach-h b{font:800 17px/1.1 Inter,Arial,sans-serif;letter-spacing:1px}.ach-ttl{font-size:11px;color:var(--yel-txt,#ffd23f)}
+.ach-ham{display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:3px 9px 3px 6px;font:800 14px Inter,Arial,sans-serif}
+.ach-help{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:inherit;font:800 16px Inter,Arial,sans-serif;cursor:pointer}
+.ach-prog{display:flex;align-items:center;gap:10px;margin:8px 2px 4px}.ach-cnt{font:800 14px ui-monospace,monospace;min-width:76px}.ach-bar{flex:1;height:8px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}.ach-bar i{display:block;height:100%;background:linear-gradient(90deg,#b87333,#e0ad2a,#d6ecff);border-radius:5px}
+.ach-final{display:flex;align-items:center;gap:10px;justify-content:center;margin:2px 0 4px;cursor:pointer}.ach-final-m{width:90px;height:90px}.ach-final b{display:block;font:800 15px Inter,Arial,sans-serif;color:#d6ecff}.ach-final small{color:var(--dim,#9aa3c7);font-size:11px}
+.ach-note{margin:4px 0}
+.ach-vp{position:relative;flex:1;overflow:hidden;touch-action:none;border-radius:12px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.07);cursor:grab}
+.ach-grid{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.ach-slot{position:absolute;width:60px;display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none}
+.ach-slot .ach-b{width:60px;height:60px;pointer-events:none}.ach-slot .ach-b svg{display:block}
+.ach-l{margin-top:2px;width:72px;text-align:center;font:700 9.5px/1.15 Inter,Arial,sans-serif;color:#cfd6f2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;pointer-events:none}
+.ach-slot.st-locked .ach-l,.ach-slot.st-secret .ach-l{color:#8b95b5}.ach-slot.st-hidden{opacity:.75}
+.ach-slot.st-locked,.ach-slot.st-secret,.ach-slot.st-earned,.ach-tile{cursor:pointer}
+.ach-slot.is-new .ach-b{animation:achNew 1.6s ease-in-out 2}
+@keyframes achNew{50%{transform:scale(1.1);filter:drop-shadow(0 0 8px #ff3ea5)}}
+.ach-tile.t-broken{cursor:default}.ach-tile.t-ready .ach-b{filter:drop-shadow(0 0 4px rgba(154,166,207,.45))}
+.ach-tip{text-align:center;font-size:11px;color:var(--dim,#9aa3c7);margin-top:5px}
+.ach-gt{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);max-width:86%;background:rgba(10,14,30,.94);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:9px 12px;font-size:13px;text-align:center;z-index:2;pointer-events:none}
+.ach-pop{text-align:center}.ach-pop-b{width:120px;height:120px;margin:4px auto 8px}.ach-pop-b.fin{width:150px;height:150px}.ach-when,.ach-dim{color:var(--dim,#9aa3c7);font-size:13px}.ach-hint{font-style:italic;color:var(--yel-txt,#ffd23f)}
+.ach-pill-ok{color:#5be37d}
+.ach-helpl{padding-left:18px;margin:0}.ach-helpl li{margin:6px 0;line-height:1.35}.ach-help-ham{list-style:none;margin-left:-18px!important;display:flex;gap:8px;align-items:center}.ach-help-ham>span:first-child{flex:0 0 46px;width:46px;height:46px}
+.ach-hcard{text-align:center}.ach-hcard-ic{margin:4px auto 6px;width:64px}.ach-hfirst{background:rgba(255,255,255,.06);border-radius:10px;padding:8px 10px}
+/* breaking a tile (about 1.4 s) */
+.ach-breaking .ach-b{position:relative;animation:achShake .5s linear 1}
+.ach-tile-ham{position:absolute;right:-14px;top:-18px;animation:achSwing .55s ease-in 1 forwards;transform-origin:80% 80%}
+.ach-tile-burst,.ach-egg-burst{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;opacity:0}
+.ach-tile-burst{animation:achBurst .55s ease-out .55s 1 forwards;box-shadow:0 0 0 0 #9aa6cf,14px -10px 0 2px #3a4262,-16px -6px 0 2px #2a3148,12px 14px 0 2px #232a44,-10px 15px 0 2px #6d789c,2px -18px 0 2px #3a4262}
+.ach-rubble .ach-b{animation:achFadeIn .35s ease-out 1}
+@keyframes achShake{0%,100%{transform:none}20%{transform:translateX(-2px) rotate(-2deg)}40%{transform:translateX(2px) rotate(2deg)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+@keyframes achSwing{0%{transform:rotate(-50deg)}70%{transform:rotate(18deg)}100%{transform:rotate(10deg);opacity:0}}
+@keyframes achBurst{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(2.4)}}
+@keyframes achFadeIn{from{opacity:.2;transform:scale(1.08)}to{opacity:1;transform:none}}
+/* eggs */
+.ach-egg{position:relative;background:none;border:0;padding:7px;margin:0;cursor:pointer;line-height:0;-webkit-tap-highlight-color:transparent;min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+.ach-egg .ach-crk{opacity:0}.ach-egg-svg{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
+.ach-egg-title{position:fixed;z-index:6;transform:translate(-50%,-100%)}
+.ach-egg-map{position:absolute;z-index:3;transform:translate(-50%,-80%)}.ach-egg-map .ach-egg{padding:4px;min-width:32px;min-height:32px}.ach-egg-map .ach-egg-svg{width:18px;height:22px}
+.ach-cred-egg{text-align:right;margin-top:6px}.ach-cred-egg .ach-egg-svg{width:18px;height:22px;opacity:.85}
+.ach-card-front{position:relative;z-index:2}
+.ach-rev-egg{position:relative;z-index:1;margin:-22px 0 -6px 18px;height:30px}.ach-rev-egg .ach-egg{transform:rotate(-14deg)}
+.ach-snacks{position:relative;height:0}.ach-snacks .ach-snack{position:absolute;right:30px;top:2px;font-size:20px;z-index:1}.ach-snacks .ach-egg{position:absolute;right:0;top:-6px;z-index:2;padding:4px}.ach-snacks .ach-egg-svg{width:16px;height:19px}
+.ach-egg-break .ach-egg-svg{animation:achWob .5s ease-in-out 1,achPop .35s ease-in .82s 1 forwards}.ach-egg-break .ach-crk{animation:achCrk .3s linear .5s 1 forwards}
+.ach-egg-ham{position:absolute;left:50%;top:50%;margin:-15px;opacity:0;animation:achHam .4s ease-out .8s 1 forwards}
+.ach-egg-burst{animation:achBurst .4s ease-out .8s 1 forwards;box-shadow:0 0 0 0 #fff,12px -9px 0 2px #f3c6d8,-12px -6px 0 2px #5aa9e6,10px 11px 0 2px #f2b134,-9px 12px 0 2px #7bd389}
+@keyframes achWob{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}50%{transform:rotate(12deg)}75%{transform:rotate(-8deg)}}
+@keyframes achCrk{to{opacity:1}}@keyframes achPop{to{transform:scale(1.35);opacity:0}}
+@keyframes achHam{0%{opacity:0;transform:scale(.3) translateY(6px)}100%{opacity:1;transform:scale(1.15) translateY(-14px)}}
+/* unlock banner */
+.ach-banner{position:fixed;left:50%;top:calc(var(--sat,0px) + 10px);transform:translateX(-50%);z-index:45;pointer-events:none;display:flex;align-items:center;gap:10px;background:rgba(14,18,40,.96);border:1px solid rgba(255,210,63,.55);border-radius:16px;padding:8px 14px 8px 8px;box-shadow:0 8px 28px rgba(0,0,0,.5);max-width:92vw;animation:achBnIn .35s ease-out 1}
+.ach-banner.out{opacity:0;transition:opacity .25s}.ach-banner.calm{animation:none}
+.ach-bn-b{width:48px;height:48px;flex:0 0 48px}.ach-bn-t{display:flex;flex-direction:column;min-width:0}.ach-bn-t small{font:800 10px Inter,Arial,sans-serif;letter-spacing:1px;color:var(--yel-txt,#ffd23f)}.ach-bn-t b{font:800 15px Inter,Arial,sans-serif;color:#fff}.ach-bn-t em{font-style:normal;font-size:11px;color:#9aa6cf}.ach-bn-t em.ach-bn-ms{color:#5be37d}
+@keyframes achBnIn{from{transform:translate(-50%,-30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+/* finale */
+.ach-fin{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(4,6,16,.84);overflow:hidden;animation:achFadeIn .5s ease-out 1}
+.ach-rays{position:absolute;left:50%;top:42%;width:1400px;height:1400px;margin:-700px;background:repeating-conic-gradient(from 0deg,rgba(255,215,90,.20) 0deg 7deg,transparent 7deg 18deg);border-radius:50%;animation:achSpin 18s linear infinite;-webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%)}
+.ach-fin-card{position:relative;text-align:center;max-width:340px;padding:18px 18px 16px;border-radius:20px;background:rgba(14,18,40,.92);border:1px solid rgba(214,236,255,.5);box-shadow:0 0 60px rgba(154,108,255,.35)}
+.ach-fin-card small{font:800 11px Inter,Arial,sans-serif;letter-spacing:2px;color:#ffd23f}.ach-fin-card h2{font:900 22px Inter,Arial,sans-serif;letter-spacing:1px;margin:6px 0;color:#d6ecff}
+.ach-fin-medal{width:170px;height:170px;margin:6px auto 2px;animation:achGrow 1.4s cubic-bezier(.2,1.3,.4,1) 1 both}
+.ach-fin-title{color:#5be37d;font-size:14px}
+.ach-fin.calm{animation:achFadeIn .6s ease-out 1}.ach-fin.calm .ach-rays{animation:none;opacity:.5}.ach-fin.calm .ach-fin-medal{animation:achFadeIn .8s ease-out 1}
+@keyframes achSpin{to{transform:rotate(360deg)}}@keyframes achGrow{0%{transform:scale(.1) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}
+/* Looks: badges adapt */
+html[data-look=comic] .ach-slot.st-earned .ach-b,html[data-look=comic] .ach-pop-b,html[data-look=comic] .ach-bn-b,html[data-look=comic] .ach-final-m,html[data-look=comic] .ach-fin-medal{filter:drop-shadow(1.5px 0 0 #111) drop-shadow(-1.5px 0 0 #111) drop-shadow(0 1.5px 0 #111) drop-shadow(0 -1.5px 0 #111) drop-shadow(3px 3px 0 rgba(0,0,0,.6))}
+html[data-look=comic] .ach-vp{background:radial-gradient(rgba(0,0,0,.13) 1px,transparent 1.6px) 0 0/7px 7px,#fff4d6;border:3px solid #111}
+html[data-look=comic] .ach-scr{background:radial-gradient(rgba(0,0,0,.08) 1px,transparent 1.6px) 0 0/8px 8px,#fbe7b5;color:#111}
+html[data-look=comic] .ach-l{color:#111}html[data-look=comic] .ach-slot.st-locked .ach-l,html[data-look=comic] .ach-slot.st-secret .ach-l{color:#555}
+html[data-look=comic] .ach-tip,html[data-look=comic] .ach-final small{color:#333}html[data-look=comic] .ach-ham,html[data-look=comic] .ach-help{border:2px solid #111;background:#fff;color:#111}
+html[data-look=neon] .ach-slot.st-earned .ach-b,html[data-look=neon] .ach-pop-b,html[data-look=neon] .ach-bn-b,html[data-look=neon] .ach-final-m,html[data-look=neon] .ach-fin-medal{filter:drop-shadow(0 0 3px #ff3ea5) drop-shadow(0 0 6px rgba(0,229,255,.7))}
+html[data-look=neon] .ach-vp{border-color:rgba(0,229,255,.45);box-shadow:inset 0 0 24px rgba(255,62,165,.18)}
+html[data-look=crt] .ach-slot .ach-b,html[data-look=crt] .ach-pop-b,html[data-look=crt] .ach-bn-b,html[data-look=crt] .ach-final-m,html[data-look=crt] .ach-fin-medal{filter:grayscale(1) sepia(1) saturate(4.5) hue-rotate(-12deg) brightness(.95)}
+html[data-look=crt] .ach-l,html[data-look=crt] .ach-h b,html[data-look=crt] .ach-cnt{color:#ffb000;font-family:VT323,ui-monospace,monospace}html[data-look=crt] .ach-l{font-size:12px}
+html[data-look=crt] .ach-scr{background:#0c0700}html[data-look=crt] .ach-vp{border-color:rgba(255,176,0,.35);background:repeating-linear-gradient(0deg,rgba(255,176,0,.04) 0 1px,transparent 1px 3px)}
+html[data-look=crt] .ach-bar i{background:#ffb000}
+html[data-look=clean] .ach-slot.st-earned .ach-b,html[data-look=clean] .ach-pop-b,html[data-look=clean] .ach-bn-b,html[data-look=clean] .ach-final-m,html[data-look=clean] .ach-fin-medal{filter:saturate(.8) contrast(1.05) drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+html[data-look=clean] .ach-vp{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.12)}
+/* Reduce effects: nothing moves */
+html.reduce-fx .ach-slot.is-new .ach-b,html.reduce-fx .ach-rays,html.reduce-fx .ach-banner,html.reduce-fx .ach-fin,html.reduce-fx .ach-fin-medal,html.reduce-fx .ach-breaking .ach-b{animation:none!important}
 </style></head><body>
 <div id="app">
   <div id="game" class="hidden">
@@ -1944,7 +2029,7 @@ html[data-look="crt"] .prog-unlock,html[data-look="crt"] .btn.danger{border-radi
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.64.1';window.ND_STANDALONE=true;
+<script>window.ND_VERSION='nd-v1.65.0';window.ND_STANDALONE=true;
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -2047,6 +2132,7 @@ const CONFIG = {
   hardHackTimeMult: 0.75, // v1.63.1 (Craig t309u-t311u): Hard only: every hack's base map timer x0.75 (rounded). Hero-power / rank time bonuses are added AFTER and are never scaled. 1 = off.
   highScores: true, // v1.63.0 (Craig t304u-t306u): High Scores: 6 Campaign tables (Easy/Normal/Hard x Story/Random) + 1 Infinite table, top 20 each, in their own storage (nightdesk.highscores.v1). Auto-play runs never recorded. Off = v1.62.0.
   energyDrink: true, // v1.62.0 (Craig t302u/t303u): 🥤 Energy Drink Desk Tool: wakes one resting hero at once (also from the briefing Tools panel). Available from Shift 1 in every mode and difficulty, 1 per shift (Infinite: refills at every 06:00 / 18:00). Off = v1.61.2 tools only. The auto-play AI never uses it.
+  achievements: true, // v1.65.0 (Craig t322u-t326u): Achievements grid (152: 151 on a fixed 12x13 grid + Employee of the Century), eggs, hammers, cracked stone tiles (achievements*.js). Display + own storage only.
   progression: true, // v1.64.0 (Craig t316u/t317u): new players start with Easy Story only; finishing runs unlocks Random/Normal, Hard, then Infinite (progress.js). Settings has RESET AND ERASE ALL GAME DATA.
   autoPowerCues: true, // v1.63.2 (Craig t312u/t313u): powers that fire on their own show a hero-coloured, power-themed cue (pin, map token, roster card, result/briefing card). Display only.
   restFade: true, // v1.61.2 (Craig t300u/t301u): resting heroes show a gray cover that recedes upward with a crisp line (full colour returns bottom-up) on the HUD roster and the briefing tray, instead of the clipped ring. Off = v1.61.1 ring + dashed gray card. Display only.
@@ -10594,5 +10680,613 @@ function progWipe(noReload) { Store.off = true; /* nothing may write a key back 
   try { Object.keys(Store.mem || {}).forEach(k => { if (k !== 'nightdesk.dev.v1') delete Store.mem[k]; }); } catch (e) { }
   try { sessionStorage.removeItem('nd-sw-autoreload'); } catch (e) { }
   PROG_STATE = null; if (!noReload) location.reload(); }
+
+/* v1.65.0 ACHIEVEMENTS: badge and medal art (generated by /workspace/nd-badges/export-browser.js from gen.js; do not edit by hand).
+   Fixed grid layout, the same in every game and version forever (layout.json, seed 20261213). */
+const ACH_LAYOUT = {"cols":12,"rows":13,"slots":["T1",20,69,85,121,57,151,107,52,54,135,"T2",45,115,76,109,64,59,34,129,24,87,92,58,35,102,134,62,22,144,33,18,103,98,75,16,70,142,80,101,114,133,130,60,49,36,46,140,116,79,30,128,37,66,71,44,94,68,86,147,47,105,9,51,146,125,111,23,143,97,67,137,127,17,90,93,40,21,"T5",148,53,3,99,55,15,8,132,29,110,14,19,81,118,1,48,120,149,43,131,141,27,122,25,95,108,28,84,41,96,42,2,4,74,26,104,117,100,139,6,78,39,88,61,77,83,150,126,138,145,38,12,31,11,113,73,5,65,32,56,7,123,82,13,124,"T3",63,72,119,10,89,136,106,50,91,112,"T4"]};
+const ACH_DEFS = [[1,"Clocking In","Start your first shift.","","easy","First Steps",0,0],[2,"Tap, Pick, Press","Send your first DISPATCH.","","easy","First Steps",0,0],[3,"It Works!","Win your first call.","","easy","First Steps",0,0],[4,"Voicemail","Let a call time out (Missed).","","easy","First Steps",0,1],[5,"Rookie Numbers","Win 25 calls in total.","","easy","First Steps",0,0],[6,"Call Waiting","Win 100 calls in total.","","easy","First Steps",0,0],[7,"End of Night One","Finish Shift 1 and see the shift summary.","","easy","First Steps",0,0],[8,"Hello, Dispatcher","Start a Story campaign under your own Dispatcher name.","","easy","First Steps",0,0],[9,"Cold Open","Watch Prologue 1 all the way to its last line.","","easy","First Steps",0,0],[10,"Seed Money","Start a campaign with a typed Seed.","Some people like to pick their own luck.","easy","First Steps",1,0],[11,"Toaster Heist","Get Brightwire's Overclock to a 3-win streak.","","easy","Heroes",0,0],[12,"Mirror, Mirror","Win a call where Mirrorlark’s Double Take made a half-copy.","","easy","Heroes",0,0],[13,"Do Not Touch My Snacks","Win 10 calls with Slab on the team.","","easy","Heroes",0,1],[14,"Lone Wolf","Win a call sending Hush alone (Solo Act).","","easy","Heroes",0,0],[15,"Time on Credit","Heal a teammate with Velvet Hex’s Borrowed Time.","","easy","Heroes",0,0],[16,"Jekyll and Night Shift","Win a call as Echo in Day form, then another in Night form.","","easy","Heroes",0,0],[17,"Hard Head, Hard Hat","Win a call with Knuckles McGee while he is injured.","","easy","Heroes",0,1],[18,"Pas de Win","Win 10 calls with Pas de Chat on the team.","","easy","Heroes",0,0],[19,"Hold the Water","Use Tidewall’s Floodgate on a pending call.","","easy","Heroes",0,0],[20,"Shortcut, Shortcut, Shortcut","Use Quickstep’s Shortcut on a call you then win.","","easy","Heroes",0,0],[21,"Follow the Money","Win a Wits 5+ call where Ledger’s Audit Trail fired.","","easy","Heroes",0,0],[22,"Lights, Camera, Dispatch","Use Marquee’s Spotlight on a teammate or herself.","","easy","Heroes",0,0],[23,"Hammer Time!","Reach Ironmonger’s full +3 Might (3 wins in a row).","","easy","Heroes",0,0],[24,"Tight Squeeze","Win with Copperhead on a team of two or fewer (Coil fired).","","easy","Heroes",0,0],[25,"Borrowed Wheels","Win a call with Hotwire and at least one teammate on it (Designated Driver).","","easy","Heroes",0,0],[26,"Deeply Rooted","Win 10 calls with Gravemoss on the team.","","easy","Heroes",0,0],[27,"Let There Be Light","Win a call where Halogen’s Floodlight gave +1 Agility.","","easy","Heroes",0,0],[28,"Duct Tape Genius","Win a call where Brass Tack’s Toolbelt fired.","","easy","Heroes",0,0],[29,"Soft Voice, Big Win","Use Murmur’s Soft Voice on a call you win.","","easy","Heroes",0,0],[30,"Eyes on the Board","Finish a shift with Rook on the crew.","","easy","Heroes",0,0],[31,"Rooftop Hop-On","Use Kitefall’s Rooftop Hop to arrive instantly.","","easy","Heroes",0,0],[32,"Because I Said So","Win 10 calls with Matron on the team.","","easy","Heroes",0,1],[33,"Where Did the Time Go?","Win 10 calls with Sundial on the team.","","easy","Heroes",0,0],[34,"Gotcha!","Spring one of Snare’s traps on a team arriving.","","easy","Heroes",0,0],[35,"AHOY, Matey!","Use Foghorn’s Ahoy to pause a call timer.","","easy","Heroes",0,0],[36,"Teacher's Pet","Train any hero on a Training Day.","","easy","Powers & Training",0,0],[37,"Plot Twist","Reveal a hero’s hidden power.","","easy","Powers & Training",0,0],[38,"Level Up!","Get any hero to LV 2.","","easy","Powers & Training",0,0],[39,"Point Taken","Spend a skill point on a stat.","","easy","Powers & Training",0,0],[40,"Button Masher","Use Active powers 10 times in total.","","easy","Powers & Training",0,0],[41,"Wild Card","Earn and spend a wildcard stat point from a promotion.","","easy","Powers & Training",0,0],[42,"Trainee Material","Get any hero to LV 3.","","easy","Powers & Training",0,0],[43,"Halfway Hero","Get any hero to LV 5.","","easy","Powers & Training",0,0],[44,"Night Shift Regular","Finish Shift 3 of any campaign.","","easy","Campaign",0,0],[45,"Halfway There","Finish Shift 4 of any campaign.","","easy","Campaign",0,0],[46,"First Light","Bring one district back online in Blackout Shift 5.","","easy","Campaign",0,0],[47,"Overtime Pay","Play on into Overtime past the end of a shift.","","easy","Campaign",0,0],[48,"Lucky Seven","Finish Shift 7 of any campaign.","","easy","Campaign",0,0],[49,"Corporate Is Watching","Reach Shift 8, the finale shift.","","easy","Campaign",0,0],[50,"Easy Does It","Finish an Easy Story campaign (any grade).","","easy","Campaign",0,0],[51,"Roll the Dice","Finish a Random Calls campaign (any difficulty).","","easy","Campaign",0,0],[52,"Three Ways to Pick","Start campaigns using all three hero modes (Selection, Random, Original Crew).","","easy","Campaign",0,0],[53,"Participation Trophy","Earn a D grade on a shift.","Somebody has to be last.","easy","Grades & Rank",1,1],[54,"B-Side","Earn a B grade on a shift.","","easy","Grades & Rank",0,0],[55,"Straight-A... Almost","Earn an A grade on a shift.","","easy","Grades & Rank",0,0],[56,"Bullseye","Make a Perfect Pick (the best possible hero for a call).","","easy","Grades & Rank",0,0],[57,"Promoted!","Reach agency rank 2 (Desk Jockey) and unlock the Med Kit.","","easy","Grades & Rank",0,0],[58,"Climbing the Ladder","Reach agency rank 4 and unlock Jump Start.","","easy","Grades & Rank",0,0],[59,"Four Digits","Score 1,000 points in a single shift.","","easy","Grades & Rank",0,0],[60,"Who Is That?","See your first Night Mayor plot call.","","easy","Night Mayor",0,0],[61,"Click. The Radio Goes Quiet.","Stop a Night Mayor plot.","","easy","Night Mayor",0,0],[62,"Plot Hole","Stop 10 Night Mayor plots in total.","","easy","Night Mayor",0,1],[63,"Thank You for Listening","Let a Night Mayor plot go through.","","easy","Night Mayor",0,1],[64,"The Mayor Is On Air","Start the Shift 8 finale.","","easy","Night Mayor",0,0],[65,"Never-Ending Story","Start an Infinite Dispatch run.","","easy","Infinite Dispatch",0,0],[66,"Sunrise Special","Reach 06:00 (the first ramp-up) in Infinite.","","easy","Infinite Dispatch",0,0],[67,"Sunset Again","Reach 18:00 (the second ramp-up) in Infinite.","","easy","Infinite Dispatch",0,0],[68,"Quarter Century","Win 25 calls in one Infinite run.","","easy","Infinite Dispatch",0,0],[69,"Lights Out, City","End an Infinite run when the City falls.","","easy","Infinite Dispatch",0,1],[70,"Console Cowboy","Clear your first hack call.","","easy","Hacks & Desk Tools",0,0],[71,"Dry Run","Finish the Console Training hack.","","easy","Hacks & Desk Tools",0,0],[72,"Bonus Round","Collect a bonus file inside a hack.","","easy","Hacks & Desk Tools",0,0],[73,"Control-Alt-Delete","Use REBOOT in a hack and still clear it.","","easy","Hacks & Desk Tools",0,1],[74,"Desk Doctor","Use the Med Kit to heal a hero.","","easy","Hacks & Desk Tools",0,0],[75,"Back From the Dead","Use Jump Start to revive a Downed hero.","","easy","Hacks & Desk Tools",0,0],[76,"Caffeinated","Use the Energy Drink to wake a resting hero.","","easy","Hacks & Desk Tools",0,1],[77,"Radio Active","Resolve your first Disruption.","","easy","Hacks & Desk Tools",0,0],[78,"Speed Typist","Clear a hack and earn its speed bonus.","","easy","Hacks & Desk Tools",0,0],[79,"Walk It Off","Have a hero get injured for the first time.","","easy","Mishaps",0,0],[80,"Out Cold","Have a hero get Downed.","","easy","Mishaps",0,0],[81,"Ghosted","Let 5 calls expire in one shift.","","easy","Mishaps",0,1],[82,"Please Hold","Have 7 calls pending at once.","","easy","Mishaps",0,1],[83,"Sulky Sidekick","Say no to the same hero’s request twice.","Say no. Twice.","easy","Mishaps",1,1],[84,"Group Therapy","Resolve a hero conflict with neutral wins.","","easy","Mishaps",0,0],[85,"Best Friends","Trigger a synergy pairing bonus.","","easy","Mishaps",0,0],[86,"So Close","Fail a call that showed a 90% or better chance.","The odds were with you. They left early.","easy","Mishaps",1,1],[87,"Oops, All Failures","Fail 3 calls in a row.","Streaks are not always good.","easy","Mishaps",1,1],[88,"Out to Lunch","Have every hero resting or injured at once.","Is anybody home?","easy","Mishaps",1,1],[89,"Makeover","Switch to a different Look.","","easy","Style & Settings",0,0],[90,"Fashion Week","Try all 5 Looks.","","easy","Style & Settings",0,0],[91,"Easy on the Eyes","Turn on Reduce effects.","","easy","Style & Settings",0,0],[92,"Map Quest","Play a shift in each of the 3 city map styles.","","easy","Style & Settings",0,0],[93,"Home Screen Hero","Open Night Desk as an installed app.","Make it feel like an app.","easy","Style & Settings",1,0],[94,"Meet the Crew","Win a call with each of the Original 8 heroes.","","easy","Collection",0,0],[95,"Fan Club","Win calls with 10 different heroes.","","easy","Collection",0,0],[96,"New Faces","See Zenith and Drizzle join the roster in Shift 6.","","easy","Collection",0,0],[97,"Expensive Help","See the Comptroller join your roster.","Corporate sends its best. And an invoice.","easy","Collection",1,1],[98,"Guest Star","See Solstice join your roster.","Someone suits up when it all goes wrong.","easy","Collection",1,0],[99,"Top 20","Get on any High Scores table.","","easy","Collection",0,0],[100,"Hero Browser","Open a hero’s page in the Codex.","","easy","Collection",0,0],[101,"Normal Night","Finish a Normal campaign (Story or Random).","","moderate","Campaign & Grades",0,0],[102,"Hard Hat Required","Finish a Hard campaign (any grade).","","moderate","Campaign & Grades",0,0],[103,"Honor Roll","Finish an Easy Story campaign with an A or S.","","moderate","Campaign & Grades",0,0],[104,"Dean's List","Finish a Normal campaign with an A or S (this opens Hard).","","moderate","Campaign & Grades",0,0],[105,"Dice Master","Finish a Random Calls campaign with an A or S.","","moderate","Campaign & Grades",0,0],[106,"Triple Threat","Finish campaigns on all three difficulties.","","moderate","Campaign & Grades",0,0],[107,"Both Sides of the Coin","Finish a Story campaign and a Random Calls campaign.","","moderate","Campaign & Grades",0,0],[108,"Clean Sheet","Finish a Normal or Hard campaign with zero injuries.","","moderate","Campaign & Grades",0,0],[109,"Perfectionist","Make 10 Perfect Picks in one campaign.","","moderate","Campaign & Grades",0,0],[110,"Rank and File","Reach agency rank 6 (Watch Captain).","","moderate","Campaign & Grades",0,0],[111,"Plot Stopper","Stop 21 Night Mayor plots in total.","","moderate","Night Mayor",0,0],[112,"Full Marks","Stop all 3 plots in one Story shift on Normal or Hard.","","moderate","Night Mayor",0,0],[113,"Off the Air!","Win the Shift 8 finale and take the Night Mayor off the air.","","moderate","Night Mayor",0,0],[114,"Turn It Off and On Again","Repair a Hard Shift 1 outage.","","moderate","Hard Mode Events",0,1],[115,"Wire Wizard","Repair all 3 outages in Hard Shift 1.","","moderate","Hard Mode Events",0,0],[116,"Who Needs You?","Win a call that a hero refused on Hard Shift 2.","","moderate","Hard Mode Events",0,0],[117,"Contagious","Have 3 heroes sick at once in Hard Shift 4.","Not feeling so great.","moderate","Hard Mode Events",1,1],[118,"Rush Hour","Win 5 calls during a Hard Shift 5 rush.","","moderate","Hard Mode Events",0,0],[119,"Rescue Squad","Rescue a hero after a Hard Shift 6 mishap.","","moderate","Hard Mode Events",0,0],[120,"Mk II Material","Upgrade any hero’s base power to its Mk II version.","","moderate","Heroes & Powers",0,0],[121,"Maxed Out","Get any hero to LV 10.","","moderate","Heroes & Powers",0,0],[122,"Original Gangsters","Win 10 calls with each of the Original 8 heroes.","","moderate","Heroes & Powers",0,0],[123,"Train Wreck","Train 10 different heroes in total.","","moderate","Heroes & Powers",0,1],[124,"Collector's Edition","Reach Mk II with 5 different heroes.","","moderate","Heroes & Powers",0,0],[125,"Match Made in HQ","Trigger synergy bonuses with 5 different hero pairs.","","moderate","Heroes & Powers",0,0],[126,"Peace Treaty","Resolve each of the 5 hero conflicts at least once.","","moderate","Heroes & Powers",0,0],[127,"Zenith Has a Good Night","Finish Shift 6 or 7 with Zenith on the roster and no failed or missed calls.","Mood permitting.","moderate","Heroes & Powers",1,0],[128,"Eager Beaver","Win 3 calls Drizzle jumped into on her own (Eager Mop).","","moderate","Heroes & Powers",0,0],[129,"Shields Up","Have Solstice’s Radiant Light shield absorb an injury.","Light can take a hit.","moderate","Heroes & Powers",1,0],[130,"Day Walker","Reach Stage 4 in Infinite Dispatch.","","moderate","Infinite Dispatch",0,0],[131,"Century Club","Win 100 calls in one Infinite run.","","moderate","Infinite Dispatch",0,0],[132,"Marathon","Survive one hour in an Infinite run.","","moderate","Infinite Dispatch",0,0],[133,"Flawless Console","Clear one hack with the speed bonus, every bonus file and no REBOOT.","","moderate","Hacks & Desk Tools",0,0],[134,"Tool Time","Use Med Kit, Jump Start and Energy Drink in the same shift.","","moderate","Hacks & Desk Tools",0,0],[135,"Grid Master","Bring all 4 districts back online in Story Shift 5.","","moderate","Hacks & Desk Tools",0,0],[136,"Dumpster Fire","Finish a shift with a D grade and 5 or more failed calls.","It is fine. Everything is fine.","moderate","Funny & Fragile",1,1],[137,"Against All Odds","Win a call that showed a 20% chance or lower.","","moderate","Funny & Fragile",0,0],[138,"Photo Finish","Send a hero with 3 seconds or less left on the call timer and win.","Cutting it close.","moderate","Funny & Fragile",1,0],[139,"Triple Seven","Finish a shift with exactly 777 points.","Feeling lucky?","moderate","Funny & Fragile",1,1],[140,"Coffee Break","Keep the game paused for 10 minutes in total.","Nobody said you had to rush.","moderate","Funny & Fragile",1,1],[141,"Legend of the Desk","Reach agency rank 9, the top rank.","","hard","Hard",0,0],[142,"Hard Times, Hard Grades","Finish a Hard Story campaign with an S grade.","","hard","Hard",0,0],[143,"Not a Scratch","Finish a Hard campaign with zero injuries.","","hard","Hard",0,0],[144,"Every Plot, Every Night","Stop all 21 Night Mayor plots in one Story campaign.","","hard","Hard",0,0],[145,"The Night Is Forever","Reach Stage 8 in Infinite Dispatch.","","hard","Hard",0,0],[146,"Insomniac","Survive 3 hours in one Infinite run.","Some people never go home.","hard","Hard",1,0],[147,"Gotta Hire 'Em All","Win a call with all 25 draftable heroes plus Zenith, Drizzle and Solstice.","","hard","Hard",0,0],[148,"Mk II Army","Finish a campaign with all 8 of your drafted heroes on Mk II.","","hard","Hard",0,0],[149,"Straight S Student","Earn an S on every one of the 8 shifts of a Normal or Hard campaign.","","hard","Hard",0,0],[150,"Hold the Line","Win the Hard Shift 8 finale with the City at 80 or higher.","Save the City. Most of it.","hard","Hard",1,0],[151,"Waskally Wabbit","Find all 5 hidden eggs and break all 5 cracked stone tiles.","There's been a Rabbit with a basket running around the office","moderate","Easter Eggs",1,0],[152,"Employee of the Century","Unlock all 151 other achievements, secrets included.","","finale","Final",0,0]].map(r => ({ n: r[0], title: r[1], task: r[2], hint: r[3], tier: r[4], cat: r[5], secret: !!r[6], joke: !!r[7] }));
+const ACH_ART = (function () {
+/* Night Desk achievement badges: one generator for all 151 designs (report pitch, reusable in the v1.65.0 build).
+   node gen.js  -> svg/NNN.svg (earned art), designs.json (number, title, tier, category, shape, metal, color, motif, emblem key, description)
+   Exports: ACH, badgeSVG(n, {state:'earned'|'locked'|'hidden'|'secret', look}) */
+const ACHJSON = [{"id":"easy","heading":"Easy tier: 100 achievements","cap":"Fairly easy. Most players earn these in their first few campaigns.","cats":[{"name":"First Steps","rows":[[1,"Clocking In","Start your first shift.",""],[2,"Tap, Pick, Press","Send your first DISPATCH.",""],[3,"It Works!","Win your first call.",""],[4,"Voicemail","Let a call time out (Missed).","Joke"],[5,"Rookie Numbers","Win 25 calls in total.",""],[6,"Call Waiting","Win 100 calls in total.",""],[7,"End of Night One","Finish Shift 1 and see the shift summary.",""],[8,"Hello, Dispatcher","Start a Story campaign under your own Dispatcher name.",""],[9,"Cold Open","Watch Prologue 1 all the way to its last line.",""],[10,"Seed Money","Start a campaign with a typed Seed. In game it shows as ??? with the hint: \"Some people like to pick their own luck.\"","Secret"]]},{"name":"Heroes","rows":[[11,"Toaster Heist","Get Brightwire's Overclock to a 3-win streak.",""],[12,"Mirror, Mirror","Win a call where Mirrorlark’s Double Take made a half-copy.",""],[13,"Do Not Touch My Snacks","Win 10 calls with Slab on the team.","Joke"],[14,"Lone Wolf","Win a call sending Hush alone (Solo Act).",""],[15,"Time on Credit","Heal a teammate with Velvet Hex’s Borrowed Time.",""],[16,"Jekyll and Night Shift","Win a call as Echo in Day form, then another in Night form.",""],[17,"Hard Head, Hard Hat","Win a call with Knuckles McGee while he is injured.","Joke"],[18,"Pas de Win","Win 10 calls with Pas de Chat on the team.",""],[19,"Hold the Water","Use Tidewall’s Floodgate on a pending call.",""],[20,"Shortcut, Shortcut, Shortcut","Use Quickstep’s Shortcut on a call you then win.",""],[21,"Follow the Money","Win a Wits 5+ call where Ledger’s Audit Trail fired.",""],[22,"Lights, Camera, Dispatch","Use Marquee’s Spotlight on a teammate or herself.",""],[23,"Hammer Time!","Reach Ironmonger’s full +3 Might (3 wins in a row).",""],[24,"Tight Squeeze","Win with Copperhead on a team of two or fewer (Coil fired).",""],[25,"Borrowed Wheels","Win a call with Hotwire and at least one teammate on it (Designated Driver).",""],[26,"Deeply Rooted","Win 10 calls with Gravemoss on the team.",""],[27,"Let There Be Light","Win a call where Halogen’s Floodlight gave +1 Agility.",""],[28,"Duct Tape Genius","Win a call where Brass Tack’s Toolbelt fired.",""],[29,"Soft Voice, Big Win","Use Murmur’s Soft Voice on a call you win.",""],[30,"Eyes on the Board","Finish a shift with Rook on the crew.",""],[31,"Rooftop Hop-On","Use Kitefall’s Rooftop Hop to arrive instantly.",""],[32,"Because I Said So","Win 10 calls with Matron on the team.","Joke"],[33,"Where Did the Time Go?","Win 10 calls with Sundial on the team.",""],[34,"Gotcha!","Spring one of Snare’s traps on a team arriving.",""],[35,"AHOY, Matey!","Use Foghorn’s Ahoy to pause a call timer.",""]]},{"name":"Powers & Training","rows":[[36,"Teacher's Pet","Train any hero on a Training Day.",""],[37,"Plot Twist","Reveal a hero’s hidden power.",""],[38,"Level Up!","Get any hero to LV 2.",""],[39,"Point Taken","Spend a skill point on a stat.",""],[40,"Button Masher","Use Active powers 10 times in total.",""],[41,"Wild Card","Earn and spend a wildcard stat point from a promotion.",""],[42,"Trainee Material","Get any hero to LV 3.",""],[43,"Halfway Hero","Get any hero to LV 5.",""]]},{"name":"Campaign","rows":[[44,"Night Shift Regular","Finish Shift 3 of any campaign.",""],[45,"Halfway There","Finish Shift 4 of any campaign.",""],[46,"First Light","Bring one district back online in Blackout Shift 5.",""],[47,"Overtime Pay","Play on into Overtime past the end of a shift.",""],[48,"Lucky Seven","Finish Shift 7 of any campaign.",""],[49,"Corporate Is Watching","Reach Shift 8, the finale shift.",""],[50,"Easy Does It","Finish an Easy Story campaign (any grade).",""],[51,"Roll the Dice","Finish a Random Calls campaign (any difficulty).",""],[52,"Three Ways to Pick","Start campaigns using all three hero modes (Selection, Random, Original Crew).",""]]},{"name":"Grades & Rank","rows":[[53,"Participation Trophy","Earn a D grade on a shift. In game it shows as ??? with the hint: \"Somebody has to be last.\"","Joke, Secret"],[54,"B-Side","Earn a B grade on a shift.",""],[55,"Straight-A... Almost","Earn an A grade on a shift.",""],[56,"Bullseye","Make a Perfect Pick (the best possible hero for a call).",""],[57,"Promoted!","Reach agency rank 2 (Desk Jockey) and unlock the Med Kit.",""],[58,"Climbing the Ladder","Reach agency rank 4 and unlock Jump Start.",""],[59,"Four Digits","Score 1,000 points in a single shift.",""]]},{"name":"Night Mayor","rows":[[60,"Who Is That?","See your first Night Mayor plot call.",""],[61,"Click. The Radio Goes Quiet.","Stop a Night Mayor plot.",""],[62,"Plot Hole","Stop 10 Night Mayor plots in total.","Joke"],[63,"Thank You for Listening","Let a Night Mayor plot go through.","Joke"],[64,"The Mayor Is On Air","Start the Shift 8 finale.",""]]},{"name":"Infinite Dispatch","rows":[[65,"Never-Ending Story","Start an Infinite Dispatch run.",""],[66,"Sunrise Special","Reach 06:00 (the first ramp-up) in Infinite.",""],[67,"Sunset Again","Reach 18:00 (the second ramp-up) in Infinite.",""],[68,"Quarter Century","Win 25 calls in one Infinite run.",""],[69,"Lights Out, City","End an Infinite run when the City falls.","Joke"]]},{"name":"Hacks & Desk Tools","rows":[[70,"Console Cowboy","Clear your first hack call.",""],[71,"Dry Run","Finish the Console Training hack.",""],[72,"Bonus Round","Collect a bonus file inside a hack.",""],[73,"Control-Alt-Delete","Use REBOOT in a hack and still clear it.","Joke"],[74,"Desk Doctor","Use the Med Kit to heal a hero.",""],[75,"Back From the Dead","Use Jump Start to revive a Downed hero.",""],[76,"Caffeinated","Use the Energy Drink to wake a resting hero.","Joke"],[77,"Radio Active","Resolve your first Disruption.",""],[78,"Speed Typist","Clear a hack and earn its speed bonus.",""]]},{"name":"Mishaps","rows":[[79,"Walk It Off","Have a hero get injured for the first time.",""],[80,"Out Cold","Have a hero get Downed.",""],[81,"Ghosted","Let 5 calls expire in one shift.","Joke"],[82,"Please Hold","Have 7 calls pending at once.","Joke"],[83,"Sulky Sidekick","Say no to the same hero’s request twice. In game it shows as ??? with the hint: \"Say no. Twice.\"","Joke, Secret"],[84,"Group Therapy","Resolve a hero conflict with neutral wins.",""],[85,"Best Friends","Trigger a synergy pairing bonus.",""],[86,"So Close","Fail a call that showed a 90% or better chance. In game it shows as ??? with the hint: \"The odds were with you. They left early.\"","Joke, Secret"],[87,"Oops, All Failures","Fail 3 calls in a row. In game it shows as ??? with the hint: \"Streaks are not always good.\"","Joke, Secret"],[88,"Out to Lunch","Have every hero resting or injured at once. In game it shows as ??? with the hint: \"Is anybody home?\"","Joke, Secret"]]},{"name":"Style & Settings","rows":[[89,"Makeover","Switch to a different Look.",""],[90,"Fashion Week","Try all 5 Looks.",""],[91,"Easy on the Eyes","Turn on Reduce effects.",""],[92,"Map Quest","Play a shift in each of the 3 city map styles.",""],[93,"Home Screen Hero","Open Night Desk as an installed app. In game it shows as ??? with the hint: \"Make it feel like an app.\"","Secret"]]},{"name":"Collection","rows":[[94,"Meet the Crew","Win a call with each of the Original 8 heroes.",""],[95,"Fan Club","Win calls with 10 different heroes.",""],[96,"New Faces","See Zenith and Drizzle join the roster in Shift 6.",""],[97,"Expensive Help","See the Comptroller join your roster. In game it shows as ??? with the hint: \"Corporate sends its best. And an invoice.\"","Joke, Secret"],[98,"Guest Star","See Solstice join your roster. In game it shows as ??? with the hint: \"Someone suits up when it all goes wrong.\"","Secret"],[99,"Top 20","Get on any High Scores table.",""],[100,"Hero Browser","Open a hero’s page in the Codex.",""]]}]},{"id":"moderate","heading":"Moderate tier: 40 achievements","cap":"Real goals: good grades, higher difficulty, deeper powers.","cats":[{"name":"Campaign & Grades","rows":[[101,"Normal Night","Finish a Normal campaign (Story or Random).",""],[102,"Hard Hat Required","Finish a Hard campaign (any grade).",""],[103,"Honor Roll","Finish an Easy Story campaign with an A or S.",""],[104,"Dean's List","Finish a Normal campaign with an A or S (this opens Hard).",""],[105,"Dice Master","Finish a Random Calls campaign with an A or S.",""],[106,"Triple Threat","Finish campaigns on all three difficulties.",""],[107,"Both Sides of the Coin","Finish a Story campaign and a Random Calls campaign.",""],[108,"Clean Sheet","Finish a Normal or Hard campaign with zero injuries.",""],[109,"Perfectionist","Make 10 Perfect Picks in one campaign.",""],[110,"Rank and File","Reach agency rank 6 (Watch Captain).",""]]},{"name":"Night Mayor","rows":[[111,"Plot Stopper","Stop 21 Night Mayor plots in total.",""],[112,"Full Marks","Stop all 3 plots in one Story shift on Normal or Hard.",""],[113,"Off the Air!","Win the Shift 8 finale and take the Night Mayor off the air.",""]]},{"name":"Hard Mode Events","rows":[[114,"Turn It Off and On Again","Repair a Hard Shift 1 outage.","Joke"],[115,"Wire Wizard","Repair all 3 outages in Hard Shift 1.",""],[116,"Who Needs You?","Win a call that a hero refused on Hard Shift 2.",""],[117,"Contagious","Have 3 heroes sick at once in Hard Shift 4. In game it shows as ??? with the hint: \"Not feeling so great.\"","Joke, Secret"],[118,"Rush Hour","Win 5 calls during a Hard Shift 5 rush.",""],[119,"Rescue Squad","Rescue a hero after a Hard Shift 6 mishap.",""]]},{"name":"Heroes & Powers","rows":[[120,"Mk II Material","Upgrade any hero’s base power to its Mk II version.",""],[121,"Maxed Out","Get any hero to LV 10.",""],[122,"Original Gangsters","Win 10 calls with each of the Original 8 heroes.",""],[123,"Train Wreck","Train 10 different heroes in total.","Joke"],[124,"Collector's Edition","Reach Mk II with 5 different heroes.",""],[125,"Match Made in HQ","Trigger synergy bonuses with 5 different hero pairs.",""],[126,"Peace Treaty","Resolve each of the 5 hero conflicts at least once.",""],[127,"Zenith Has a Good Night","Finish Shift 6 or 7 with Zenith on the roster and no failed or missed calls. In game it shows as ??? with the hint: \"Mood permitting.\"","Secret"],[128,"Eager Beaver","Win 3 calls Drizzle jumped into on her own (Eager Mop).",""],[129,"Shields Up","Have Solstice’s Radiant Light shield absorb an injury. In game it shows as ??? with the hint: \"Light can take a hit.\"","Secret"]]},{"name":"Infinite Dispatch","rows":[[130,"Day Walker","Reach Stage 4 in Infinite Dispatch.",""],[131,"Century Club","Win 100 calls in one Infinite run.",""],[132,"Marathon","Survive one hour in an Infinite run.",""]]},{"name":"Hacks & Desk Tools","rows":[[133,"Flawless Console","Clear one hack with the speed bonus, every bonus file and no REBOOT.",""],[134,"Tool Time","Use Med Kit, Jump Start and Energy Drink in the same shift.",""],[135,"Grid Master","Bring all 4 districts back online in Story Shift 5.",""]]},{"name":"Funny & Fragile","rows":[[136,"Dumpster Fire","Finish a shift with a D grade and 5 or more failed calls. In game it shows as ??? with the hint: \"It is fine. Everything is fine.\"","Joke, Secret"],[137,"Against All Odds","Win a call that showed a 20% chance or lower.",""],[138,"Photo Finish","Send a hero with 3 seconds or less left on the call timer and win. In game it shows as ??? with the hint: \"Cutting it close.\"","Secret"],[139,"Triple Seven","Finish a shift with exactly 777 points. In game it shows as ??? with the hint: \"Feeling lucky?\"","Joke, Secret"],[140,"Coffee Break","Keep the game paused for 10 minutes in total. In game it shows as ??? with the hint: \"Nobody said you had to rush.\"","Joke, Secret"]]},{"name":"Easter Eggs","rows":[[151,"Waskally Wabbit","Find all 5 hidden eggs and break all 5 cracked stone tiles. In game it shows as ??? with the hint: \"There's been a Rabbit with a basket running around the office\"","Secret"]]}]},{"id":"hard","heading":"Hard tier: 10 achievements","cap":"For the people who will not stop. Expect weeks of play.","cats":[{"name":"Hard","rows":[[141,"Legend of the Desk","Reach agency rank 9, the top rank.",""],[142,"Hard Times, Hard Grades","Finish a Hard Story campaign with an S grade.",""],[143,"Not a Scratch","Finish a Hard campaign with zero injuries.",""],[144,"Every Plot, Every Night","Stop all 21 Night Mayor plots in one Story campaign.",""],[145,"The Night Is Forever","Reach Stage 8 in Infinite Dispatch.",""],[146,"Insomniac","Survive 3 hours in one Infinite run. In game it shows as ??? with the hint: \"Some people never go home.\"","Secret"],[147,"Gotta Hire 'Em All","Win a call with all 25 draftable heroes plus Zenith, Drizzle and Solstice.",""],[148,"Mk II Army","Finish a campaign with all 8 of your drafted heroes on Mk II.",""],[149,"Straight S Student","Earn an S on every one of the 8 shifts of a Normal or Hard campaign.",""],[150,"Hold the Line","Win the Hard Shift 8 finale with the City at 80 or higher. In game it shows as ??? with the hint: \"Save the City. Most of it.\"","Secret"]]}]},{"id":"finale","heading":"Final achievement: 1","cap":"","cats":[{"name":"Final","rows":[[152,"Employee of the Century","Unlock all 151 other achievements, secrets included.",""]]}]}];
+const TIER = {
+  easy:     { metal: 'bronze',   rim: ['#f3c79a', '#b87333', '#6e3f17'], edge: '#5a3212', ribbon: ['#8a4b2a', '#c0703a'] },
+  moderate: { metal: 'silver',   rim: ['#fbfcfe', '#b9c2cf', '#6f7a8a'], edge: '#4d5666', ribbon: ['#3d5a9a', '#6f8fd6'] },
+  hard:     { metal: 'gold',     rim: ['#fff3b0', '#e0ad2a', '#8a6210'], edge: '#6b4a08', ribbon: ['#a3262e', '#e04a52'] },
+  finale:   { metal: 'platinum', rim: ['#ffffff', '#d6ecff', '#7f9fd6'], edge: '#5b79b8', ribbon: ['#5b2fc0', '#9a6cff'] } };
+const CAT = { // shape, inner color, medal?
+  'First Steps': ['circle', '#2a9fb0'], 'Heroes': ['shield', '#7a5ce0'], 'Powers & Training': ['diamond', '#c94572'], 'Campaign': ['hex', '#3a72d0', 1],
+  'Grades & Rank': ['hex', '#b8861a', 1], 'Night Mayor': ['oct', '#a8364e'], 'Infinite Dispatch': ['circle', '#1b8fb0'], 'Hacks & Desk Tools': ['square', '#2f8f5d'],
+  'Mishaps': ['circle', '#c8692a'], 'Style & Settings': ['circle', '#b84f98'], 'Collection': ['shield', '#4e68b8'],
+  'Campaign & Grades': ['hex', '#2d5fb8', 1], 'Hard Mode Events': ['oct', '#9c3628'], 'Heroes & Powers': ['shield', '#6b4cc8'], 'Funny & Fragile': ['circle', '#b85a20'],
+  'Hard': ['star', '#7a1f2a', 1], 'Final': ['star8', '#3b2a8a', 1], 'Easter Eggs': ['pentagon', '#2f9e8f'] };
+const W = '#fff7e6', D = '#1b1f33';
+// ---- drawing helpers (100x100 box; emblem lives in about 27..73) ----
+const C = (x, y, r, f = W, x2 = '') => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"' + x2 + '/>';
+const O = (x, y, r, w = 4, s = W) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="' + s + '" stroke-width="' + w + '"/>';
+const R = (x, y, w, h, rx = 0, f = W, x2 = '') => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + rx + '" fill="' + f + '"' + x2 + '/>';
+const P = (d, f = W, x2 = '') => '<path d="' + d + '" fill="' + f + '"' + x2 + '/>';
+const L = (d, w = 4, s = W) => '<path d="' + d + '" fill="none" stroke="' + s + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>';
+const T = (t, size, y = 50 + size * 0.35, f = W, x = 50, wgt = 900) => '<text x="' + x + '" y="' + y + '" font-family="Inter,Arial,sans-serif" font-weight="' + wgt + '" font-size="' + size + '" text-anchor="middle" fill="' + f + '">' + t + '</text>';
+const G = (tf, s) => '<g transform="' + tf + '">' + s + '</g>';
+const star = (cx, cy, n, r1, r2, f = W, rot = -Math.PI / 2) => { cx = +cx; cy = +cy; let p = []; for (let i = 0; i < 2 * n; i++) { const a = rot + i * Math.PI / n, r = i % 2 ? r2 : r1; p.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1)); } return '<polygon points="' + p.join(' ') + '" fill="' + f + '"/>'; };
+const poly = (n, r, rot, cx = 50, cy = 50) => { let p = []; for (let i = 0; i < n; i++) { const a = rot + i * 2 * Math.PI / n; p.push((cx + r * Math.cos(a)).toFixed(2) + ',' + (cy + r * Math.sin(a)).toFixed(2)); } return p.join(' '); };
+// reusable small pictograms
+const phone = (s = W) => P('M37 33q-4 0-3 6q3 18 19 25q6 3 8-1l3-5q1-3-2-4l-6-3q-2-1-4 1l-2 2q-7-4-10-10l2-2q2-2 1-4l-3-6q-1-2-3-1Z', s);
+const eggA = (x, y, r, f = W) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + (r * .8) + '" ry="' + r + '" fill="' + f + '"/>' + '<path d="M' + (x - r * .8) + ' ' + (y + 1) + 'q' + (r * .4) + ' 3 ' + (r * .8) + ' 0t' + (r * .8) + ' 0" stroke="#e0566a" stroke-width="1.6" fill="none"/>';
+const moon = (x = 0, y = 0, f = W) => G('translate(' + x + ' ' + y + ')', P('M58 30a20 20 0 1 0 8 36a16 16 0 1 1-8-36Z', f));
+const tophat = (x = 50, y = 50, s = 1, f = W) => G('translate(' + x + ' ' + y + ') scale(' + s + ')', R(-10, -16, 20, 18, 2, f) + R(-17, 1, 34, 5, 2, f) + R(-10, -4, 20, 3, 0, D));
+const head = (x, y, s = 1, f = W) => G('translate(' + x + ' ' + y + ') scale(' + s + ')', C(0, -6, 5, f) + P('M-8 8q0-9 8-9q8 0 8 9Z', f));
+const bolt = (f = W) => P('M54 28L36 54h12l-4 20L64 46H51Z', f);
+const mug = (f = W) => P('M35 38h24v18q0 8-12 8q-12 0-12-8Z', f) + L('M59 42h4q6 0 6 6q0 6-6 6h-4', 3.5, f);
+const sun = (x = 50, y = 50, r = 8, f = W) => C(x, y, r, f) + L(Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a); return 'M' + (x + c * (r + 4)).toFixed(1) + ' ' + (y + s * (r + 4)).toFixed(1) + 'L' + (x + c * (r + 9)).toFixed(1) + ' ' + (y + s * (r + 9)).toFixed(1); }).join(''), 3, f);
+const shieldP = (f = W) => P('M50 29L66 35V49Q65 62 50 70Q35 62 34 49V35Z', f);
+const laurel = (f = W) => L('M34 66q-10-14-2-32M66 66q10-14 2-32', 3, f) + [0, 1, 2, 3].map(i => C(31 - i * 0.4, 60 - i * 8, 3, f) + C(69 + i * 0.4, 60 - i * 8, 3, f)).join('');
+const skyline = (f = W, y = 70) => P('M28 ' + y + 'V52h7v-8h6v14h5V40h8v18h5v-10h6v6h7v' + (y - 54) + 'Z', f);
+
+/* ---- the 151 designs: [emblem key, description of the emblem, svg] ---- */
+const E = {
+1:['punch-clock','punch clock with a time card', R(36,32,28,34,4)+O(50,45,8,3,D)+L('M50 40v5l4 3',2.5,D)+R(42,58,16,12,1,'#f0c96a')],
+2:['tap-finger','pointing finger tapping a button', C(50,62,9,'#f0c96a')+P('M46 60V36q0-4 4-4q4 0 4 4v12l8 2q4 1 3 6l-2 10H48Z')],
+3:['big-check','bold check mark in a ring', O(50,50,20,3.5)+L('M38 51l9 9l16-18',6)],
+4:['cassette','voicemail cassette tape', R(30,36,40,28,4)+O(41,49,5,3,D)+O(59,49,5,3,D)+R(41,57,18,5,1,D)],
+5:['tally-25','tally marks with a small 25', L('M34 34v26M41 34v26M48 34v26M55 34v26M30 52l30-12',3.5)+T('25',12,70)],
+6:['phone-stack','three stacked phone handsets', G('translate(-6 -8) scale(.7)',phone())+G('translate(14 -2) scale(.7)',phone())+G('translate(4 14) scale(.7)',phone())],
+7:['moon-check','crescent moon with a check star', moon(-4,0)+star(62,40,5,7,3,'#f0c96a')],
+8:['name-tag','HELLO name tag', R(30,36,40,28,5)+R(30,36,40,9,5,'#e0566a')+T('HELLO',7,43.5,W)+L('M37 56h26',3,D)],
+9:['film-clapper','film clapperboard', R(32,44,36,24,2)+P('M32 36l34-6l2 9l-34 6Z')+L('M40 35l4 7M50 33l4 7M60 31l4 7',2.5,D)],
+10:['seed-coin','sprout growing from a coin', C(50,62,10,'#f0c96a')+T('$',11,66,D)+L('M50 52V36',3)+P('M50 42q-12-2-12-10q10 0 12 10Z')+P('M50 38q10-1 12-9q-10-1-12 9Z')],
+11:['toaster','toaster with a lightning bolt slice', R(32,44,36,24,6)+R(38,32,10,14,2,'#f0c96a')+R(52,32,10,14,2,'#f0c96a')+G('translate(30 30) scale(.4)',bolt(D))],
+12:['twin-mirror','two hand mirrors facing each other', G('rotate(-18 50 50)',O(41,45,9,3.5)+L('M41 54v12',3.5))+G('rotate(18 50 50)',O(59,45,9,3.5)+L('M59 54v12',3.5))],
+13:['snack-bag','chip bag with a DO NOT TOUCH sticker', P('M36 32h28l-3 6l3 30H36l3-30Z')+R(38,46,24,10,2,'#e0566a')+T('NO!',7,53.5,W)],
+14:['wolf-head','lone wolf head', P('M34 34l6 12l10-4l10 4l6-12l-2 20q-4 12-14 16q-10-4-14-16Z')+C(44,52,2,D)+C(56,52,2,D)+P('M47 60h6l-3 4Z',D)],
+15:['hourglass-heart','hourglass with a heart in the sand', R(36,30,28,4,2)+R(36,66,28,4,2)+P('M39 34h22q0 10-11 16q11 6 11 16H39q0-10 11-16q-11-6-11-16Z')+P('M50 64c-6-4-6-8-3-8q3 0 3 3q0-3 3-3c3 0 3 4-3 8Z','#e0566a')],
+16:['sun-moon-split','half sun half moon face', P('M50 30a20 20 0 0 0 0 40Z','#f0c96a')+P('M50 30a20 20 0 0 1 0 40Z')+C(43,47,2,D)+C(57,47,2,D)],
+17:['hard-hat','hard hat with a bump star', P('M32 58q0-22 18-22q18 0 18 22Z')+R(28,58,44,6,3)+star(62,34,4,6,2.5,'#f0c96a')],
+18:['ballet-shoe','ballet slipper with ribbon', P('M30 58q2-10 14-12l16-4q10-2 10 8q0 10-12 12H34q-4 0-4-4Z')+L('M46 46q-4-12 4-16M52 44q2-12 10-12',2.5)],
+19:['dam-wave','wave held behind a wall', P('M30 56q6-10 12-4q6 6 12-2q4-6 8-2V68H30Z','#8fd8ff')+R(60,34,8,34,1)],
+20:['triple-arrow','three curving shortcut arrows', L('M32 64q10-24 32-28',3.5)+L('M32 54q8-14 24-16',3.5)+L('M32 44q6-6 14-6',3.5)+P('M60 30l8 6l-9 4Z')],
+21:['ledger-coin','open ledger with a coin trail', P('M30 40q10-3 20 2v26q-10-5-20-2Z')+P('M70 40q-10-3-20 2v26q10-5 20-2Z')+C(62,32,5,'#f0c96a')+C(54,28,3,'#f0c96a')],
+22:['spotlight','stage spotlight beam', P('M36 38l10-6l6 10l-10 6Z')+P('M48 44l20 22H40Z','#fff3b0')+L('M40 46l-6 18',3)],
+23:['sledgehammer','hammer with three impact marks', G('rotate(-30 50 50)',R(36,30,28,12,2)+R(47,40,6,30,2))+L('M30 66l-4 4M34 70l-2 4M38 66l-1 5',2.5)],
+24:['coiled-snake','coiled snake', O(50,52,14,5)+O(50,52,6,4)+C(64,38,5)+C(66,37,1.3,D)+L('M68 40l4 2',2)],
+25:['steering-wheel','steering wheel with speed lines', O(54,50,15,4)+C(54,50,4)+L('M54 54v11M50 48l-12-4M58 48l12-4',3)+L('M26 40h8M24 50h8M26 60h8',2.5)],
+26:['rooted-tree','tree with deep roots', C(50,38,12)+R(48,44,4,14)+L('M50 58q-6 4-14 10M50 58q6 4 14 10M50 58v12',3)],
+27:['lightbulb','glowing light bulb', C(50,44,13)+R(44,56,12,10,2)+L('M45 61h10',2,D)+L('M30 34l4 3M70 34l-4 3M50 24v5',2.5,'#fff3b0')],
+28:['duct-tape','roll of duct tape', O(48,50,15,9,'#c9ced8')+O(48,50,6,2,'#9aa0ad')+P('M58 61l14 4l-2 6l-14-5Z','#c9ced8')],
+29:['speech-heart','speech bubble with a small heart', P('M30 36q0-6 6-6h28q6 0 6 6v18q0 6-6 6H44l-10 8v-8q-4 0-4-6Z')+P('M50 52c-7-5-7-10-3-10q3 0 3 3q0-3 3-3c4 0 4 5-3 10Z','#e0566a')],
+30:['chess-rook','chess rook', P('M38 32h6v5h4v-5h4v5h4v-5h6v10l-4 4v14l4 4v4H38v-4l4-4V46l-4-4Z')],
+31:['kite','kite on a rooftop line', P('M50 28l12 14l-12 18l-12-18Z')+L('M38 42h24M50 28v32',2,D)+L('M50 60q-4 6 2 10',2.5)+skyline(W,72).replace('M28','M24')],
+32:['naughty-chair','time-out chair with a clock', R(38,30,20,22,2)+R(34,52,28,6,1)+L('M37 58v12M59 58v12',4)+O(64,34,6,2.5)],
+33:['sundial','sundial with long shadow', P('M28 60l44 0l-6 8H34Z')+P('M50 60V34l14 26Z')+L('M50 60L30 52',3,'#f0c96a')],
+34:['spring-net','net trap springing shut', P('M30 64q20-40 40 0Z','none',' stroke="'+W+'" stroke-width="3"')+L('M35 54h30M33 60h34M42 64l8-28l8 28M50 36v28',2)],
+35:['foghorn','foghorn with sound rings', P('M30 46h8l18-10v28l-18-10h-8Z')+L('M62 42q4 8 0 16M68 38q7 12 0 24',3)],
+36:['apple-book','apple on a book', R(32,56,36,10,2)+C(50,44,10,'#e0566a')+L('M50 34q2-4 6-4',2.5)],
+37:['question-mark','big question mark with a sparkle', T('?',40,64)+star(66,34,4,6,2.5,'#f0c96a')],
+38:['up-arrow-lv','up arrow with LV', P('M50 28l16 18h-9v12H43V46h-9Z')+T('LV',11,70)],
+39:['plus-point','plus sign on a coin', C(50,50,18,'#f0c96a')+L('M50 40v20M40 50h20',5,D)],
+40:['arcade-button','big arcade button being pressed', P('M30 60q0-6 20-6q20 0 20 6v6H30Z')+P('M38 54q0-14 12-14q12 0 12 14Z','#e0566a')+L('M40 32l4 4M50 28v6M60 32l-4 4',2.5)],
+41:['joker-card','playing card with a star', G('rotate(10 50 50)',R(37,30,26,38,4)+star(50,49,5,9,4,'#e0566a')+T('W',7,38,D,43))],
+42:['training-cone','training cone', P('M44 32h12l10 32H34Z')+R(30,64,40,5,2)+R(41,44,18,5,0,'#e0566a')],
+43:['half-meter','gauge with needle at the halfway mark', P('M28 60a22 22 0 0 1 44 0Z','none',' stroke="'+W+'" stroke-width="4"')+L('M50 60V40',4)+C(50,60,4)],
+44:['night-badge-3','moon with three stars', moon(-6,0)+star(64,36,5,5,2)+star(68,50,5,4,1.8)+star(60,62,5,4,1.8)],
+45:['half-moon-split','half-filled moon timeline', O(50,50,18,3.5)+P('M50 32a18 18 0 0 1 0 36Z')],
+46:['plug-bulb','power plug lighting a district', L('M30 62q10-2 14-12',3)+R(40,40,12,10,2)+L('M44 40v-6M48 40v-6',2.5)+C(62,40,8,'#fff3b0')],
+47:['clock-dollar','clock face with a coin', O(46,48,16,4)+L('M46 40v8h7',3)+C(64,64,8,'#f0c96a')+T('$',9,67.5,D,64)],
+48:['seven-flag','number 7 pennant', P('M36 30v40M36 30l30 8l-30 10Z')+T('7',13,44.5,D,48)],
+49:['watching-eye','corporate eye over a briefcase', P('M30 42q20-18 40 0q-20 18-40 0Z')+C(50,42,6,D)+R(38,56,24,14,2)+R(46,52,8,5,1,'none',' stroke="'+W+'" stroke-width="2"')],
+50:['feather','easy feather', P('M64 30q-26 4-30 34l4 2q4-16 26-36Z')+L('M38 64l-6 6',3)],
+51:['single-die','single die showing five', R(34,34,32,32,6)+[[42,42],[58,42],[50,50],[42,58],[58,58]].map(p=>C(p[0],p[1],3,D)).join('')],
+52:['three-paths','three branching paths', L('M50 70V50M50 50L34 32M50 50V30M50 50l16-18',4)+C(34,30,3)+C(50,28,3)+C(66,30,3)],
+53:['trophy-tiny','tiny wobbly trophy with D', P('M42 40h16v6q0 9-8 10q-8-1-8-10Z')+R(47,55,6,6)+R(42,61,16,4,1)+T('D',10,37,'#f0c96a')],
+54:['vinyl-b','vinyl record with B', O(50,50,18,6)+C(50,50,7)+T('B',9,53.5,D)],
+55:['letter-a-minus','letter A with a small minus', T('A',30,61)+L('M62 34h8',3)],
+56:['bullseye','bullseye with dart', O(50,52,16,3.5)+O(50,52,9,3)+C(50,52,3)+L('M50 52l16-16',3)+P('M64 32l8-2l-2 8Z')],
+57:['chevron-1','one rank chevron with a star', L('M34 56l16-12l16 12',6)+star(50,32,5,7,3)],
+58:['ladder-climb','ladder with a top rung star', L('M40 70V32M60 70V32M40 62h20M40 52h20M40 42h20',4)+star(50,28,5,6,2.5,'#f0c96a')],
+59:['digits-1000','1000 on a scoreboard', R(28,40,44,20,3)+T('1000',13,55,D)],
+60:['top-hat-q','top hat with a question mark', tophat(50,54,1.1)+T('?',12,46,'#f0c96a')],
+61:['radio-x','old radio with silent X', R(31,42,38,24,4)+L('M60 42L70 30',3)+L('M38 48l12 12M50 48l-12 12',3.5,D)+L('M56 50h8M56 56h8',2.5,D)],
+62:['donut-hole','plot hole: donut with ten sprinkles', O(50,50,13,10,'#f0c96a')+[0,1,2,3,4,5,6,7,8,9].map(i=>{const a=i*0.628;return C((50+13*Math.cos(a)).toFixed(1),(50+13*Math.sin(a)).toFixed(1),1.4,'#e0566a')}).join('')],
+63:['headphones-hat','headphones on a top hat', tophat(50,58,.9)+L('M36 50q0-20 14-20q14 0 14 20',3.5)+R(32,46,7,10,2)+R(61,46,7,10,2)],
+64:['on-air-sign','ON AIR sign', R(28,40,44,20,4,'#e0566a')+T('ON AIR',9.5,53.5,W)+L('M40 40l-4-8M60 40l4-8',2.5)],
+65:['infinity-book','infinity loop over an open book', L('M50 40c-5-9-16-9-16 0c0 9 11 9 16 0c5-9 16-9 16 0c0 9-11 9-16 0Z',4)+P('M32 58q9-3 18 2q9-5 18-2v8q-9-3-18 2q-9-5-18-2Z')],
+66:['sunrise','sun rising over a horizon', P('M36 58a14 14 0 0 1 28 0Z','#f0c96a')+L('M50 38v-6M38 44l-4-4M62 44l4-4',3,'#f0c96a')+L('M28 60h44',3.5)+L('M50 64v6',2.5)],
+67:['sunset','sun setting with a down arrow', P('M36 52a14 14 0 0 1 28 0Z','#ff9f6a')+L('M28 54h44',3.5)+L('M50 58v10M45 64l5 5l5-5',3)],
+68:['quarter-ring','ring filled a quarter with 25', O(50,50,17,3,'#9aa0ad')+P('M50 33a17 17 0 0 1 17 17','none',' stroke="'+W+'" stroke-width="6"')+T('25',12,54)],
+69:['dark-city','city skyline with windows off', skyline(W,70)+R(36,50,3,3,0,D)+R(52,46,3,3,0,D)+L('M30 30l10 6',2.5)],
+70:['cowboy-hat-term','cowboy hat over a terminal', R(34,46,32,22,3)+T('&gt;_',9,61,D)+P('M30 44q20-6 40 0q-6-4-8-10q-12-4-24 0q-2 6-8 10Z')],
+71:['dashed-cube','practice cube with dashed outline', P('M50 30l18 10v20l-18 10l-18-10V40Z','none',' stroke="'+W+'" stroke-width="3" stroke-dasharray="4 3"')+P('M50 42l8 4v8l-8 4l-8-4v-8Z')],
+72:['folder-star','file folder with a star', P('M30 38h14l4 4h22v24H30Z')+star(50,54,5,7,3,'#f0c96a')],
+73:['three-keys','three keyboard keys', R(28,42,13,14,2)+R(43,42,13,14,2)+R(58,42,13,14,2)+T('C',7,52,D,34.5)+T('A',7,52,D,49.5)+T('D',7,52,D,64.5)],
+74:['stethoscope','stethoscope', L('M38 32v10q0 10 10 10q10 0 10-10V32',3.5)+L('M48 52v6q0 8 10 8q8 0 8-8v-4',3.5)+C(66,52,4)],
+75:['heart-bolt','heart with a jump-start bolt', P('M50 68C30 54 30 36 41 36q9 0 9 8q0-8 9-8c11 0 11 18-9 32Z','#e0566a')+G('translate(25 26) scale(.5)',bolt())],
+76:['energy-can','energy drink can', R(40,30,20,40,4)+R(40,36,20,4,0,D)+G('translate(28 30) scale(.45)',bolt(D))],
+77:['radio-waves','radio tower with waves', P('M48 36h4l6 32h-4l-4-14l-4 14h-4Z')+L('M40 34q-4 6 0 12M60 34q4 6 0 12M34 30q-8 10 0 20M66 30q8 10 0 20',2.5)],
+78:['speedometer-keys','keyboard with a speed gauge', R(30,54,40,14,2)+L('M34 60h32',2,D)+P('M36 48a14 14 0 0 1 28 0Z','none',' stroke="'+W+'" stroke-width="3"')+L('M50 48l8-8',3)],
+79:['bandage-x','crossed bandages', G('rotate(45 50 50)',R(30,44,40,12,5))+G('rotate(-45 50 50)',R(30,44,40,12,5))+C(50,50,4,'#e0b090')],
+80:['ko-stars','KO head with orbiting stars', C(50,54,12)+L('M44 52l4 4M48 52l-4 4M52 52l4 4M56 52l-4 4',2,D)+L('M32 38q18-10 36 0',2,'#f0c96a')+star(34,38,5,4,1.6,'#f0c96a')+star(66,38,5,4,1.6,'#f0c96a')],
+81:['ghost','ghost with a phone', P('M36 66V44q0-14 14-14q14 0 14 14v22l-5-4l-4 4l-5-4l-5 4l-4-4Z')+C(45,46,2.5,D)+C(55,46,2.5,D)],
+82:['hold-music','phone handset with music notes', G('translate(-4 4)',phone())+L('M60 30v12M66 28v12',2.5)+C(58,42,2.5)+C(64,40,2.5)+L('M60 30l6-2',2.5)],
+83:['rain-cloud','sulky rain cloud', P('M34 52q-6 0-6-6q0-6 7-6q2-8 11-8q8 0 10 6q8 0 8 7q0 7-8 7Z')+L('M38 58l-2 6M48 58l-2 6M58 58l-2 6',2.5,'#8fd8ff')],
+84:['couch','therapy couch', R(30,48,40,12,4)+R(28,42,8,18,3)+R(64,42,8,18,3)+L('M34 60v6M66 60v6',3)],
+85:['two-hearts','two linked hearts', G('translate(-8 0) scale(.7) translate(21 20)',P('M50 68C30 54 30 36 41 36q9 0 9 8q0-8 9-8c11 0 11 18-9 32Z','#e0566a'))+G('translate(8 0) scale(.7) translate(21 20)',P('M50 68C30 54 30 36 41 36q9 0 9 8q0-8 9-8c11 0 11 18-9 32Z'))],
+86:['gauge-90','gauge pinned near 90 with a crack', P('M28 60a22 22 0 0 1 44 0Z','none',' stroke="'+W+'" stroke-width="4"')+L('M50 60l14-14',3.5)+T('90',9,72)+L('M36 42l4 4l-2 4',2,D)],
+87:['triple-x','three red X marks', L('M30 40l8 8M38 40l-8 8M46 40l8 8M54 40l-8 8M62 40l8 8M70 40l-8 8',3.5,'#ff8080')+L('M30 60h40',3)],
+88:['lunch-bag','paper lunch bag with an empty desk sign', P('M38 36h24l2 32H36Z')+P('M38 36l4-6h16l4 6Z','#e0c890')+T('BRB',8,58,D)],
+89:['lipstick-brush','makeup brush with sparkle', G('rotate(35 50 50)',R(46,28,8,26,3)+P('M44 54h12l-2 14h-8Z','#f0c96a'))+star(66,36,4,6,2.5)],
+90:['hanger','clothes hanger with five dots', L('M50 34q0-6 5-6M50 34L30 52h40Z',3.5)+[0,1,2,3,4].map(i=>C(34+i*8,62,3)).join('')],
+91:['calm-eye','closed calm eye', L('M30 50q20 14 40 0',4)+L('M36 56l-3 5M50 59v6M64 56l3 5',3)],
+92:['map-pin','folded map with a pin', P('M30 36l12-4l16 4l12-4v32l-12 4l-16-4l-12 4Z')+P('M56 30q-7 0-7 7q0 5 7 13q7-8 7-13q0-7-7-7Z','#e0566a')+C(56,37,2.5)],
+93:['phone-home','phone with a little house', R(38,28,24,44,4)+P('M44 52l6-6l6 6v8H44Z',D)],
+94:['eight-dots-ring','ring of eight crew dots', [0,1,2,3,4,5,6,7].map(i=>{const a=i*0.785-1.57;return C((50+16*Math.cos(a)).toFixed(1),(50+16*Math.sin(a)).toFixed(1),4)}).join('')+C(50,50,6,'#f0c96a')],
+95:['star-crowd','star above three heads', star(50,34,5,8,3.5,'#f0c96a')+head(36,60,.9)+head(50,58,1)+head(64,60,.9)],
+96:['open-door','door opening with two newcomers', R(34,30,22,40,2,'none',' stroke="'+W+'" stroke-width="3"')+P('M34 30l14 6v38l-14-4Z')+head(62,58,.8)+head(70,62,.6)],
+97:['invoice','invoice with a dollar stamp', P('M36 30h28v40l-4-3l-4 3l-4-3l-4 3l-4-3l-4 3l-4-3Z')+L('M42 38h16M42 44h16',2,D)+C(52,56,7,'#e0566a')+T('$',9,59,W,52)],
+98:['radiant-burst','radiant starburst', star(50,50,12,20,10,'#fff3b0')+C(50,50,7,'#f0c96a')],
+99:['podium-20','podium with 20', R(30,52,12,16)+R(44,40,12,28)+R(58,48,12,20)+T('20',9,52,D)],
+100:['codex-mask','open codex with a hero mask', P('M30 40q10-3 20 2v26q-10-5-20-2Z')+P('M70 40q-10-3-20 2v26q10-5 20-2Z')+P('M38 30q12-6 24 0q-2 8-12 8q-10 0-12-8Z','#e0566a')],
+101:['moon-n','crescent moon cradling an N', moon(-2,0)+T('N',14,57,D,47)],
+102:['skull-hat','hard hat with a skull', P('M32 50q0-20 18-20q18 0 18 20Z')+R(28,50,44,5,2)+C(50,62,7)+C(47,62,1.6,D)+C(53,62,1.6,D)],
+103:['scroll-ribbon','rolled diploma with ribbon', G('rotate(-20 50 50)',R(30,44,40,12,6))+C(50,50,5,'#e0566a')+L('M48 54l-4 12M52 54l4 12',3,'#e0566a')],
+104:['grad-cap','graduation cap with tassel', P('M26 42l24-10l24 10l-24 10Z')+P('M36 46v10q14 8 28 0V46l-14 6Z')+L('M70 44v14',2,'#f0c96a')+C(70,60,2.5,'#f0c96a')],
+105:['dice-crown','two dice under a crown', P('M38 36l4-8l8 6l8-6l4 8Z','#f0c96a')+G('rotate(-12 42 54)',R(32,44,18,18,3)+C(41,53,2.5,D))+G('rotate(12 60 54)',R(50,44,18,18,3)+C(55,49,2,D)+C(64,58,2,D))],
+106:['stacked-shields','three stacked shields', G('translate(-12 4) scale(.6) translate(33 30)',shieldP('#cd7f32'))+G('translate(12 4) scale(.6) translate(33 30)',shieldP('#e0ad2a'))+G('translate(0 -4) scale(.7) translate(21 21)',shieldP())],
+107:['two-face-coin','coin split story and dice', C(50,50,18,'#f0c96a')+P('M50 32a18 18 0 0 0 0 36Z')+R(36,45,9,10,1,D)+C(58,50,2.5,D)],
+108:['clean-page','blank page with sparkles', P('M36 30h20l8 8v32H36Z')+P('M56 30v8h8Z','#c9ced8')+star(62,58,4,6,2.5,'#f0c96a')+star(30,40,4,4,1.6,'#f0c96a')],
+109:['gem','cut diamond gem', P('M36 40l8-8h12l8 8l-14 26Z')+L('M36 40h28M44 32l6 8l6-8M50 40v26',1.8,D)],
+110:['six-chevrons','stacked chevrons with a star', L('M36 50l14-8l14 8M36 58l14-8l14 8M36 66l14-8l14 8',4)+star(50,32,5,7,3,'#f0c96a')],
+111:['stop-hat','stop sign with a top hat', '<polygon points="'+poly(8,18,Math.PI/8)+'" fill="#e0566a"/>'+tophat(50,52,.75)],
+112:['three-checks','three check marks in a row', L('M28 50l5 5l8-10M44 50l5 5l8-10M60 50l5 5l8-10',3.5)+L('M28 64h44',2)],
+113:['mic-slash','microphone with a slash', R(44,30,12,22,6)+L('M38 46q0 12 12 12q12 0 12-12M50 58v8M42 66h16',3)+L('M32 32l36 36',4,'#ff8080')],
+114:['power-button','power symbol with a reload arrow', L('M42 38q-8 6-6 16q4 12 14 12q10 0 14-12q2-10-6-16M50 32v16',4)+P('M64 30l6 6l-8 2Z')],
+115:['wire-cutters','three wires spliced', L('M30 40q20 0 40 0M30 50q20 0 40 0M30 60q20 0 40 0',3.5)+R(46,36,8,28,2,'#f0c96a')],
+116:['raised-hand','raised hand saying no', P('M40 70V46q0-3 3-3v-11q0-3 3-3q3 0 3 3v-2q0-3 3-3q3 0 3 3v2q0-2 3-2q3 0 3 3v14l3-3q3-2 5 1l-8 14q-4 7-12 7Z')],
+117:['germ','three germ blobs', [[42,44,8],[60,48,7],[48,62,6]].map(g=>C(g[0],g[1],g[2],'#a6f08a')+L('M'+(g[0]-g[2]-3)+' '+g[1]+'h4M'+(g[0]+g[2]-1)+' '+g[1]+'h4',2,'#a6f08a')).join('')],
+118:['rush-car','car with motion lines', P('M34 58v-6l6-10h20l8 10v6Z')+C(42,60,4,D)+C(60,60,4,D)+L('M24 46h8M22 54h8',2.5)],
+119:['life-ring','life ring', O(50,50,15,9)+P('M50 35v9M50 56v9M35 50h9M56 50h9','none',' stroke="#e0566a" stroke-width="9"')],
+120:['mk2-plate','MK II plate with a spark', R(30,40,40,22,4)+T('MK II',10,55,D)+star(66,36,4,7,2.5,'#f0c96a')],
+121:['lv10-gauge','full gauge with 10', P('M28 58a22 22 0 0 1 44 0Z','none',' stroke="#f0c96a" stroke-width="5"')+T('10',14,58)+L('M70 58l-4-4',2)],
+122:['eight-stars-arc','eight stars in an arc over OG', [0,1,2,3,4,5,6,7].map(i=>{const a=Math.PI+i*Math.PI/7;return star((50+20*Math.cos(a)).toFixed(1),(56+20*Math.sin(a)).toFixed(1),5,3.5,1.5)}).join('')+T('OG',13,62)],
+123:['train-wreck','tipped over toy train', G('rotate(18 50 50)',R(34,40,24,16,2)+R(56,44,10,12,2)+C(40,58,3.5,D)+C(52,58,3.5,D))+L('M28 66h44',3)],
+124:['display-case','display case with five gems', R(30,34,40,32,3,'none',' stroke="'+W+'" stroke-width="3"')+[36,44,52,60].map(x=>P('M'+x+' 46l3-4h2l3 4l-4 6Z')).join('')+P('M48 58l3-4h2l3 4l-4 6Z','#f0c96a')],
+125:['puzzle-pair','two puzzle pieces joining', P('M30 40h14q0-6 5-6q5 0 5 6v0h0v24H30Z')+P('M54 40h16v24H54v-8q6 0 6-4q0-4-6-4Z','#f0c96a')],
+126:['peace-dove','white dove with olive branch', P('M30 52q10-14 26-10l10-6l-2 8q4 12-10 16q-16 2-24-8Z')+L('M64 50q6 2 8 8',2.5,'#a6f08a')],
+127:['zen-sun-shades','sun wearing sunglasses', sun(50,50,11,'#f0c96a')+R(42,46,7,5,2,D)+R(51,46,7,5,2,D)],
+128:['mop-bucket','mop and bucket', P('M36 50h20l-3 18H39Z')+L('M62 28L52 58',3.5)+P('M48 58l10 4l-4 6l-10-4Z')],
+129:['light-shield','shield with a radiant sun', shieldP()+sun(50,48,5,'#f0c96a')],
+130:['sun-boot','sun with walking boots', sun(50,40,7,'#f0c96a')+P('M34 62h8v-6h6v10H34Z')+P('M54 62h8v-6h6v10H54Z')],
+131:['laurel-100','100 inside laurels', laurel()+T('100',13,55)],
+132:['stopwatch-run','stopwatch with a running shoe', O(46,50,14,4)+R(43,30,6,5,1)+L('M46 50l6-6',3)+P('M58 62h10l2 4H54Z','#f0c96a')],
+133:['crowned-terminal','terminal screen wearing a crown', R(32,42,36,26,3)+T('OK',10,59,D)+P('M38 40l2-10l6 6l4-8l4 8l6-6l2 10Z','#f0c96a')],
+134:['toolbox','toolbox with three tools', R(30,46,40,22,3)+L('M42 46v-6h16v6',3)+L('M38 42l-4-10M50 42v-12M62 42l4-10',3,'#f0c96a')],
+135:['grid-four','four lit district squares', R(32,32,16,16,2,'#fff3b0')+R(52,32,16,16,2,'#fff3b0')+R(32,52,16,16,2,'#fff3b0')+R(52,52,16,16,2,'#fff3b0')+L('M50 28v44M28 50h44',2,D)],
+136:['dumpster-fire','dumpster on fire', R(30,50,40,18,2)+L('M28 50h44',3)+P('M44 50q-4-10 4-18q0 8 6 8q2-6 0-10q10 6 6 20Z','#ff9f3a')],
+137:['four-leaf','four leaf clover', [[44,44],[56,44],[44,56],[56,56]].map(p=>C(p[0],p[1],7,'#a6f08a')).join('')+L('M50 56q4 10 10 14',3,'#a6f08a')],
+138:['checker-flag','checkered photo-finish flag', L('M34 70V30',3)+P('M34 30h32v22H34Z')+[0,1,2,3].map(i=>R(34+i*8,30+(i%2)*11,8,11,0,D)).join('')],
+139:['slot-777','slot machine reels 777', R(28,38,44,24,3)+R(32,42,10,16,1,'#fff')+R(45,42,10,16,1,'#fff')+R(58,42,10,16,1,'#fff')+T('7',12,55,'#e0566a',37)+T('7',12,55,'#e0566a',50)+T('7',12,55,'#e0566a',63)],
+140:['pause-coffee','coffee cup with a pause sign', mug()+R(42,44,3,10,1,D)+R(49,44,3,10,1,D)],
+141:['laurel-desk','laurel wreath around a desk lamp', laurel('#fff3b0')+L('M44 64h12M50 64V48l8-8',3)+P('M54 36l10 2l-4 8Z')],
+142:['skull-s','S letter over a skull', C(50,46,14)+R(44,56,12,8,2)+C(45,46,3,D)+C(55,46,3,D)+T('S',16,72,'#e0566a')],
+143:['unscratched','pristine shield with a gleam', shieldP()+L('M42 40l6 6M42 46l3 3',3,'#d6ecff')+star(64,32,4,6,2.4)],
+144:['hat-ring-21','top hat ringed by 21 dots', tophat(50,54,.85)+Array.from({length:21},(_,i)=>{const a=i*2*Math.PI/21;return C((50+22*Math.cos(a)).toFixed(1),(50+22*Math.sin(a)).toFixed(1),1.6)}).join('')],
+145:['moon-8-stars','moon with eight stars', moon(-2,0)+[[64,30],[70,40],[72,52],[68,64],[60,72],[36,28],[30,38],[64,46]].map(p=>star(p[0],p[1],5,3,1.3)).join('')],
+146:['owl-eyes','wide awake owl eyes', P('M30 40l6-6l6 6M58 40l6-6l6 6','none',' stroke="'+W+'" stroke-width="3"')+O(40,50,9,4)+O(60,50,9,4)+C(40,50,3)+C(60,50,3)+P('M47 60h6l-3 5Z','#f0c96a')],
+147:['crowd-28','grid of 28 tiny heads', Array.from({length:28},(_,i)=>C(32+(i%7)*6,36+Math.floor(i/7)*8,2.4)).join('')],
+148:['army-mk2','MK II ringed by eight chevrons', T('II',18,57)+Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return G('rotate('+(i*45)+' 50 50)',L('M46 30l4-3l4 3',2.5,'#f0c96a'))}).join('')],
+149:['triple-s','three stacked S letters', T('S',16,44,W,38)+T('S',16,58,W,50)+T('S',16,72,W,62)],
+150:['city-wall','city skyline behind a shield wall', skyline('#fff3b0',58)+R(28,58,44,12,2)+L('M38 58v12M50 58v12M62 58v12',2,D)],
+151:['egg-basket-hammer','basket of five patterned eggs with a hammer resting on top', L('M32 50h36',3)+P('M34 50h32l-4 18H38Z','#f0c96a')+L('M40 50q10-24 20 0',3,'#f0c96a')+eggA(43,45,6)+eggA(57,45,6)+eggA(50,41,6,'#ffd9ec')+R(36,66,28,4,1,'#e0b060')+G('rotate(25 60 36)',R(59,30,3,16,1,'#c98a4b')+R(54,26,13,7,2,'#c9d2dc'))],
+152:['crown-desk-151','crown above a dispatch desk with 152', P('M34 40l2-14l8 8l6-10l6 10l8-8l2 14Z','#fff3b0')+R(30,46,40,6,2)+T('152',13,68)],
+};
+// background motifs inside the face (per badge, varied so neighbors differ)
+const MOTIFS = ['none', 'rays', 'dots', 'rings', 'stripes', 'grid', 'waves', 'sparks'];
+function motif(k, col) { const s = 'stroke="' + col + '" fill="none" opacity=".22"';
+  switch (k) { case 'rays': return '<g ' + s + ' stroke-width="2">' + Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return '<path d="M50 50L' + (50 + 40 * Math.cos(a)).toFixed(1) + ' ' + (50 + 40 * Math.sin(a)).toFixed(1) + '"/>'; }).join('') + '</g>';
+    case 'dots': return '<g fill="' + col + '" opacity=".22">' + Array.from({ length: 49 }, (_, i) => '<circle cx="' + (20 + (i % 7) * 10) + '" cy="' + (20 + Math.floor(i / 7) * 10) + '" r="1.3"/>').join('') + '</g>';
+    case 'rings': return '<g ' + s + ' stroke-width="1.6"><circle cx="50" cy="50" r="12"/><circle cx="50" cy="50" r="20"/><circle cx="50" cy="50" r="28"/></g>';
+    case 'stripes': return '<g ' + s + ' stroke-width="3">' + Array.from({ length: 9 }, (_, i) => '<path d="M' + (10 + i * 10) + ' 90L' + (40 + i * 10) + ' 10"/>').join('') + '</g>';
+    case 'grid': return '<g ' + s + ' stroke-width="1.2">' + Array.from({ length: 7 }, (_, i) => '<path d="M' + (20 + i * 10) + ' 10V90M10 ' + (20 + i * 10) + 'H90"/>').join('') + '</g>';
+    case 'waves': return '<g ' + s + ' stroke-width="1.8">' + [30, 42, 54, 66].map(y => '<path d="M10 ' + y + 'q10-6 20 0t20 0t20 0t20 0"/>').join('') + '</g>';
+    case 'sparks': return '<g fill="' + col + '" opacity=".28">' + [[28, 30], [72, 34], [30, 70], [70, 68], [50, 22], [50, 78]].map(p => star(p[0], p[1], 4, 3, 1.2, col)).join('') + '</g>';
+    default: return ''; } }
+const SHAPES = {
+  circle: c => '<circle cx="50" cy="50" r="' + c + '"/>',
+  shield: c => '<path d="M50 ' + (50 - c) + ' L' + (50 + c * .86) + ' ' + (50 - c * .66) + ' L' + (50 + c * .86) + ' ' + (50 + c * .12) + ' Q' + (50 + c * .8) + ' ' + (50 + c * .72) + ' 50 ' + (50 + c) + ' Q' + (50 - c * .8) + ' ' + (50 + c * .72) + ' ' + (50 - c * .86) + ' ' + (50 + c * .12) + ' L' + (50 - c * .86) + ' ' + (50 - c * .66) + ' Z"/>',
+  hex: c => '<polygon points="' + poly(6, c, Math.PI / 6) + '"/>',
+  oct: c => '<polygon points="' + poly(8, c, Math.PI / 8) + '"/>',
+  square: c => '<rect x="' + (50 - c * .88) + '" y="' + (50 - c * .88) + '" width="' + (c * 1.76) + '" height="' + (c * 1.76) + '" rx="' + (c * .28) + '"/>',
+  diamond: c => '<polygon points="50,' + (50 - c) + ' ' + (50 + c * .9) + ',50 50,' + (50 + c) + ' ' + (50 - c * .9) + ',50"/>',
+  star: c => { let p = []; for (let i = 0; i < 16; i++) { const a = -Math.PI / 2 + i * Math.PI / 8, r = i % 2 ? c * .84 : c; p.push((50 + r * Math.cos(a)).toFixed(2) + ',' + (50 + r * Math.sin(a)).toFixed(2)); } return '<polygon points="' + p.join(' ') + '"/>'; },
+  pentagon: c => '<polygon points="' + poly(5, c, -Math.PI / 2) + '"/>',
+  star8: c => { let p = []; for (let i = 0; i < 16; i++) { const a = -Math.PI / 2 + i * Math.PI / 8, r = i % 2 ? c * .72 : c; p.push((50 + r * Math.cos(a)).toFixed(2) + ',' + (50 + r * Math.sin(a)).toFixed(2)); } return '<polygon points="' + p.join(' ') + '"/>'; } };
+const SHAPE_NAME = { circle: 'round badge', shield: 'shield badge', hex: 'hexagon medal', oct: 'octagon badge', square: 'console-square badge', diamond: 'diamond badge', star: 'starburst medal', star8: 'eight-point star medal', pentagon: 'pentagon badge' };
+function shade(hex, f) { const n = parseInt(hex.slice(1), 16); return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => Math.min(255, Math.round(v * f)).toString(16).padStart(2, '0')).join(''); }
+// ---- build the list ----
+const ACH = []; const catIdx = {};
+for (const t of ACHJSON) for (const c of t.cats) for (const r of c.rows) { const n = r[0], cat = c.name, cs = CAT[cat]; catIdx[cat] = (catIdx[cat] || 0) + 1;
+  const e = E[n]; if (!e) throw new Error('no emblem for ' + n);
+  const mot = MOTIFS[(n * 5 + catIdx[cat] * 3) % MOTIFS.length];
+  const medal = !!cs[2]; const metal = TIER[t.id].metal;
+  ACH.push({ n, title: r[1], tier: t.id, cat, shape: cs[0], color: cs[1], medal, metal, motif: mot, emblem: e[0], emblemDesc: e[1], secret: r[3].includes('Secret'), joke: r[3].includes('Joke'),
+    desc: metal + ' ' + SHAPE_NAME[cs[0]] + (medal ? ' with ribbons' : '') + ', ' + e[1] + (mot !== 'none' ? ', ' + mot + ' backdrop' : '') }); }
+let UID = 0;
+function badgeSVG(n, o = {}) { const a = ACH.find(x => x.n === n); const st = o.state || 'earned'; const TT = TIER[a.tier]; const sh = SHAPES[a.shape]; const id = 'b' + n + '_' + (UID++);
+  if (st === 'hidden' || st === 'locked' || st === 'secret') { // grey outline (hidden), grey + lock (revealed), grey + ??? (revealed secret)
+    let s = '<g fill="#262c42" stroke="#4a5470" stroke-width="2.5"' + (st === 'hidden' ? ' stroke-dasharray="5 4"' : '') + '>' + sh(44) + '</g>';
+    if (st === 'locked') s += R(41, 48, 18, 15, 3, '#7c87a6') + L('M44.5 48v-4a5.5 5.5 0 0 1 11 0v4', 3.2, '#7c87a6');
+    if (st === 'secret') s += T('???', 18, 57, '#8b95b5');
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">' + s + '</svg>'; }
+  let defs = '<linearGradient id="' + id + 'm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + TT.rim[0] + '"/><stop offset=".5" stop-color="' + TT.rim[1] + '"/><stop offset="1" stop-color="' + TT.rim[2] + '"/></linearGradient>'
+    + '<radialGradient id="' + id + 'c" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="' + shade(a.color, 1.3) + '"/><stop offset="1" stop-color="' + shade(a.color, .6) + '"/></radialGradient>'
+    + '<clipPath id="' + id + 'k">' + sh(35) + '</clipPath>';
+  let s = '';
+  if (a.medal) s += '<path d="M36 66L30 98L40 92L46 99L50 66Z" fill="' + TT.ribbon[0] + '"/><path d="M64 66L70 98L60 92L54 99L50 66Z" fill="' + TT.ribbon[1] + '"/>';
+  s += '<g fill="url(#' + id + 'm)" stroke="' + TT.edge + '" stroke-width="2.5">' + sh(45) + '</g>';
+  s += '<g fill="url(#' + id + 'c)" stroke="' + shade(TT.rim[2], .9) + '" stroke-width="1.5">' + sh(35) + '</g>';
+  s += '<g clip-path="url(#' + id + 'k)">' + motif(a.motif, '#ffffff') + '</g>';
+  const pips = { easy: 1, moderate: 2, hard: 3, finale: 0 }[a.tier];
+  for (let i = 0; i < pips; i++) s += C(50 + (i - (pips - 1) / 2) * 8, a.shape === 'shield' ? 91 : 88, 2.6, TT.rim[0], ' stroke="' + TT.edge + '" stroke-width="1"');
+  s += G('translate(50 50) scale(.88) translate(-50 -50)', E[n][2]);
+  if (a.tier === 'finale') s += '<g fill="none" stroke="#ffffff" stroke-width="1.5" opacity=".7">' + sh(39) + '</g>';
+  if (a.joke) s += G('translate(80 20)', C(0, 0, 8, '#ffd23f', ' stroke="#6b4a08" stroke-width="1.5"') + C(-2.7, -1.8, 1.3, '#5a3212') + C(2.7, -1.8, 1.3, '#5a3212') + L('M-3.6 1.8q3.6 3.6 7.2 0', 1.4, '#5a3212'));
+  if (o.isNew) s += G('translate(80 20)', C(0, 0, 10, '#ff3ea5', ' stroke="#fff" stroke-width="2"') + T('NEW', 7.5, 2.8, '#fff', 0, 800));
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%"><defs>' + defs + '</defs>' + s + '</svg>'; }
+
+/* breakable dark tile: cracked dark stone block, no text, no outline. st: 'dark' | 'ready' (small hammer hint while picking, no text) | 'crack' | 'broken' */
+function tileSVG(st = 'dark') {
+  const stone = '<defs><linearGradient id="tsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3148"/><stop offset="1" stop-color="#12162a"/></linearGradient><linearGradient id="tsf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4262"/><stop offset="1" stop-color="#232a44"/></linearGradient></defs>';
+  if (st === 'broken') return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%"><path d="M22 62l9-9l8 7l-7 10z M44 70l10-6l6 9l-9 6z M60 56l8-5l5 8l-8 5z M36 44l8-4l4 7l-8 4z M20 76l6-3l3 6l-6 3z M70 74l7-2l2 6l-7 2z" fill="#262d44" opacity=".85"/></svg>';
+  let s = stone + '<path d="M50 6 L88 28 L88 72 L50 94 L12 72 L12 28 Z" fill="url(#tsg)"/>'
+    + '<path d="M50 6 L88 28 L50 50 L12 28 Z" fill="url(#tsf)"/>'
+    + '<path d="M50 50 L88 28 L88 72 L50 94 Z" fill="#1a1f35"/>'
+    + '<path d="M50 50 L12 28 L12 72 L50 94 Z" fill="#161a2e"/>';
+  const cw = st === 'crack' ? 3.2 : 2;
+  const cc = st === 'ready' || st === 'crack' ? '#9aa6cf' : '#6d789c';
+  s += '<path d="M50 14 L45 30 L55 40 L47 50" stroke="' + cc + '" stroke-width="' + cw + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<path d="M55 40 L68 36 L76 42" stroke="' + cc + '" stroke-width="' + (cw * .8) + '" fill="none" stroke-linecap="round"/>'
+    + '<path d="M47 50 L40 64 L46 80 M47 50 L60 60 L58 78 M60 60 L74 62" stroke="' + cc + '" stroke-width="' + (cw * .85) + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<path d="M45 30 L32 34 M40 64 L26 60" stroke="' + cc + '" stroke-width="' + (cw * .6) + '" fill="none" stroke-linecap="round"/>';
+  s += '<path d="M22 40 L26 46 M78 66 L72 70 M30 76 L36 72" stroke="#0a0d1a" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  if (st === 'ready') s += G('translate(50 50) rotate(-35)', R(-3, -2, 6, 26, 2, '#e0b46a') + R(-13, -14, 26, 13, 3, '#d6dbe6'));
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">' + s + '</svg>';
+}
+
+return { badgeSVG, tileSVG, ACH, TIER, CAT };
+})();
+
+/* v1.65.0 ACHIEVEMENTS (Craig t322u-t326u, report page 8c51b81b). Behind CONFIG.achievements.
+   Display + its own storage only (ACH_KEY): nothing here changes the engine, odds, the seeded RNG streams, decks or scoring, so fingerprints stay identical.
+   It listens to engine events (Bus) and wraps a few UI / engine functions AFTER they run (results unchanged).
+   152 achievements: 151 on a fixed 12 x 13 staggered grid (ACH_LAYOUT, never re-shuffled) + Employee of the Century off the grid (finale).
+   Earning one reveals its 6 neighbors. 5 eggs hidden in the game each give a hammer; a hammer breaks one cracked stone tile and reveals its neighbors.
+   Never counts: Auto-play runs (camp.autoUsed / UI.auto), developer mode, simulations. Reset (Settings) removes ACH_KEY with every other nightdesk.* key. */
+const ACH_KEY = 'nightdesk.ach.v1', ACH_TOTAL = 151, ACH_MILESTONES = [[25, 'Night Owl'], [50, 'Desk Veteran'], [75, 'Shift Legend'], [100, 'Centurion of the Night'], [151, 'Keeper of the Grid']];
+const ACH_NB = [[[-1, -1], [-1, 0], [0, -1], [0, 1], [1, -1], [1, 0]], [[-1, 0], [-1, 1], [0, -1], [0, 1], [1, 0], [1, 1]]]; // even rows, odd rows (odd rows sit half a slot right)
+let ACH_ST = null; const ACHM = { disp: {}, vol: {}, shiftKey: '', shiftStops: 0, rushWins: 0, queue: [], bannerBusy: false, tick: null, prevLook: null };
+function achOn() { return typeof CONFIG !== 'undefined' && !!CONFIG.achievements; }
+function achDef(n) { return ACH_DEFS[n - 1]; }
+function achEmpty() { return { v: 1, earned: {}, what: {}, rev: { 1: 1 }, eggs: {}, hammers: 0, broken: {}, c: {}, hw: {}, sets: {}, seen: {}, titles: {}, focus: 0, opened: 0, grand: 0, grandNote: null, at: Date.now() }; }
+function achLoad() { try { const r = Store.get(ACH_KEY); const o = r ? JSON.parse(r) : null; if (o && o.v === 1 && o.earned) { const e = achEmpty(); for (const k in e) if (o[k] === undefined) o[k] = e[k]; return o; } } catch (e) { } return null; }
+function achS() { if (!ACH_ST) { ACH_ST = achLoad(); if (!ACH_ST) { ACH_ST = achEmpty(); achGrandfather(ACH_ST); achSave(); } } return ACH_ST; }
+function achSave() { if (!ACH_ST) return; try { Store.set(ACH_KEY, JSON.stringify(ACH_ST)); } catch (e) { } }
+function achDev() { try { return typeof progDev === 'function' ? progDev() : (typeof devMode === 'function' && devMode()); } catch (e) { return false; } }
+/* may this moment count? (camp: the campaign / run it belongs to, if any) */
+function achCan(camp) { if (!achOn() || achDev()) return false; if (typeof UI !== 'undefined' && (UI.sim || UI.auto)) return false; if (camp && camp.autoUsed) return false; return true; }
+function achCount(s) { s = s || achS(); let n = 0; for (let i = 1; i <= ACH_TOTAL; i++) if (s.earned[i]) n++; return n; }
+function achSlotOf(v) { return ACH_LAYOUT.slots.indexOf(v); }
+function achNeighbors(i) { const C = ACH_LAYOUT.cols, R = ACH_LAYOUT.rows, r = Math.floor(i / C), c = i % C, out = [];
+  for (const [dr, dc] of ACH_NB[r % 2]) { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < R && cc >= 0 && cc < C) out.push(rr * C + cc); } return out; }
+/* reveal every achievement next to slot i; returns how many were newly revealed */
+function achRevealAround(s, i) { let k = 0; for (const j of achNeighbors(i)) { const v = ACH_LAYOUT.slots[j]; if (typeof v === 'number' && !s.rev[v] && !s.earned[v]) { s.rev[v] = 1; k++; } } return k; }
+function achCtx(camp, S) { try { if (!camp) return ''; if (camp.inf) return (typeof infModeName === 'function' ? infModeName() : 'Infinite Dispatch') + (S ? ' · Stage ' + ((S.infStage | 0) + 1) : '');
+  const d = CONFIG.difficulties[campDiffKey(camp)] || {}; const sh = S ? S.idx + 1 : Math.min((camp.shiftIdx | 0) + 1, CONFIG.campaignShifts);
+  return 'Shift ' + sh + ' · ' + (d.label || 'Normal') + ' · ' + (camp.missionSet === 'legacy' ? 'Random Calls' : 'Story'); } catch (e) { return ''; } }
+/* EARN: n once, forever (until Reset). quiet = no banner (old-save credit) */
+function achAward(n, what, quiet) { if (!achOn()) return false; const s = achS(); if (s.earned[n] || !achDef(n)) return false;
+  s.earned[n] = Date.now(); s.what[n] = String(what || '').slice(0, 120); const sl = achSlotOf(n); const k = sl >= 0 ? achRevealAround(s, sl) : 0; if (n <= ACH_TOTAL) s.focus = n;
+  const ms = []; const cnt = achCount(s); for (const [m, t] of ACH_MILESTONES) if (m < ACH_TOTAL && cnt >= m && !s.titles[m]) { s.titles[m] = Date.now(); ms.push(t); }
+  achSave(); if (!quiet) { ACHM.queue.push({ n, k, ms }); achBannerNext(); } achTitleBtnRefresh(); return true; }
+function achAwardCamp(camp, S, n) { if (!achCan(camp)) return false; return achAward(n, achCtx(camp, S)); }
+function achInc(key, by) { const s = achS(); s.c[key] = (s.c[key] || 0) + (by || 1); return s.c[key]; }
+function achSetAdd(key, v) { const s = achS(); const a = s.sets[key] = s.sets[key] || []; if (!a.includes(v)) a.push(v); return a.length; }
+function achTitle() { const s = achS(); let t = ''; for (const [m, nm] of ACH_MILESTONES) if (s.titles[m]) t = nm; return t; }
+
+/* ---------- old saves: credit only what High Scores rows prove (once, no banners, one summary note) ---------- */
+function achGrandfather(s) { if (s.grand) return; s.grand = 1; let d = null; try { if (typeof hsLoad === 'function') d = hsLoad(); } catch (e) { d = null; } if (!d) return;
+  const got = new Set(), diffs = new Set(), modes = new Set(); const add = n => got.add(n);
+  for (const df of ['easy', 'normal', 'hard']) for (const md of ['story', 'random']) for (const e of ((d.camp && d.camp[df] && d.camp[df][md]) || [])) {
+    const good = e.grade === 'S' || e.grade === 'A'; diffs.add(df); modes.add(md);
+    [1, 2, 3, 7, 44, 45, 48, 49, 99].forEach(add);
+    if (md === 'story') { add(64); if (df === 'easy') add(50); if (df === 'easy' && good) add(103); if (e.name && e.name !== HS_FALLBACK) add(8); if (df === 'hard' && e.grade === 'S') add(142); }
+    else { add(51); if (good) add(105); }
+    if (df === 'normal') { add(101); if (good) add(104); } if (df === 'hard') { add(102); if (!(e.inj | 0)) add(143); } if ((df === 'normal' || df === 'hard') && !(e.inj | 0)) add(108); }
+  for (const e of (d.inf || [])) { [1, 2, 65, 69, 99].forEach(add); const st = e.stage | 0, t = +e.t || 0; if (st >= 1) add(66); if (st >= 2) add(67); if (st >= 3) add(130); if (st >= 7) add(145); if (t >= 3600) add(132); if (t >= 10800) add(146); }
+  if (diffs.size >= 3) add(106); if (modes.size >= 2) add(107);
+  diffs.forEach(x => { const a = s.sets.diffs = s.sets.diffs || []; if (!a.includes(x)) a.push(x); }); modes.forEach(x => { const a = s.sets.callModes = s.sets.callModes || []; if (!a.includes(x)) a.push(x); });
+  if (!got.size) return; const list = [...got].sort((a, b) => a - b); ACH_ST = s;
+  for (const n of list) { s.earned[n] = Date.now(); s.what[n] = 'Credited from your High Scores'; const sl = achSlotOf(n); if (sl >= 0) achRevealAround(s, sl); s.focus = n; }
+  const cnt = achCount(s); for (const [m] of ACH_MILESTONES) if (m < ACH_TOTAL && cnt >= m) s.titles[m] = Date.now();
+  s.grandNote = { n: list.length }; }
+
+/* ---------- engine events ---------- */
+function achLive() { return achOn() && typeof UI !== 'undefined' && !UI.sim && UI.camp && achCan(UI.camp); }
+function achA(n) { return achAwardCamp(UI.camp, UI.S, n); }
+function achHeroWin(id) { const s = achS(); s.hw[id] = (s.hw[id] || 0) + 1; return s.hw[id]; }
+function achTeamHas(call, id) { return (call.team || []).includes(id); }
+function achPE(out, hero, re, kind) { return ((out && out.powerEvents) || []).some(e => e.hero === hero && re.test(String(e.power || '')) && (!kind || e.kind === kind) && !e.noEffect && !/no effect/i.test(String(e.text || ''))); }
+function achOnReviewed(d) { if (!achLive() || !d || !d.call) return; const camp = UI.camp, S = UI.S || {}, call = d.call, R = d.R || {}, out = d.out || {}, s = achS(); const team = (call.team || []).filter(Boolean);
+  const dp = ACHM.disp[call.uid] || null; const ch = typeof R.lockedChance === 'number' ? R.lockedChance : (R.info && R.info.chance);
+  if (R.success) { achA(3); const w = achInc('wins'); if (w >= 25) achA(5); if (w >= 100) achA(6); s.c.failRun = 0;
+    for (const id of team) achHeroWin(id);
+    const hw = s.hw; if ((hw.slab | 0) >= 10) achA(13); if ((hw.pasdechat | 0) >= 10) achA(18); if ((hw.gravemoss | 0) >= 10) achA(26); if ((hw.matron | 0) >= 10) achA(32); if ((hw.sundial | 0) >= 10) achA(33);
+    if (LEGACY_POOL.every(id => (hw[id] | 0) >= 1)) achA(94); if (Object.keys(hw).filter(id => id !== 'comptroller' && hw[id] > 0).length >= 10) achA(95);
+    if (LEGACY_POOL.every(id => (hw[id] | 0) >= 10)) achA(122); if (HERO_DEFS.concat(EXTRA_HEROES).every(h => (hw[h.id] | 0) >= 1)) achA(147);
+    const H = id => camp.heroes[id];
+    if (achTeamHas(call, 'brightwire') && H('brightwire') && (H('brightwire').streak | 0) >= 3) achA(11);
+    if (achTeamHas(call, 'mirrorlark') && achPE(out, 'mirrorlark', /^doubletake/, 'illusion')) achA(12);
+    if (team.length === 1 && team[0] === 'hush') achA(14);
+    if (achTeamHas(call, 'echo')) { const sw = ((out.powerEvents) || []).find(e => e.hero === 'echo' && e.kind === 'swap'); const h = H('echo'); const was = sw ? (/Night/.test(sw.text) ? 'day' : 'night') : (h && h.form) || 'day'; if (achSetAdd('echoForms', was) >= 2) achA(16); }
+    if (achTeamHas(call, 'knuckles') && (achPE(out, 'knuckles', /./, 'ignoreInjury') || (dp && dp.inj.includes('knuckles')))) achA(17);
+    if (S.v154 && S.v154.marks && S.v154.marks.shortcut && S.v154.marks.shortcut[call.uid]) achA(20);
+    if (achTeamHas(call, 'ledger') && call.req && call.req[4] >= 5 && achPE(out, 'ledger', /^audittrail/)) achA(21);
+    if (achTeamHas(call, 'ironmonger') && H('ironmonger') && (H('ironmonger').streak | 0) >= 3) achA(23);
+    if (achTeamHas(call, 'copperhead') && team.length <= 2 && achPE(out, 'copperhead', /^coil/)) achA(24);
+    if (achTeamHas(call, 'hotwire') && team.length >= 2) achA(25);
+    if (achTeamHas(call, 'halogen') && achPE(out, 'halogen', /^floodlight/)) achA(27);
+    if (achTeamHas(call, 'brasstack') && achPE(out, 'brasstack', /^toolbelt/)) achA(28);
+    if (S.v154 && S.v154.marks && S.v154.marks.softVoice && S.v154.marks.softVoice[call.uid]) achA(29);
+    if (out.perfect) { achA(56); if (!camp.inf && ((camp.totals.perfect | 0) + (S.stats ? S.stats.perfect | 0 : 0)) >= 10) achA(109); }
+    if (S.inf && S.stats) { if (S.stats.success >= 25) achA(68); if (S.stats.success >= 100) achA(131); }
+    if (call.refuser && S.hard) achA(116);
+    if (S.hard && typeof hardRushPhase === 'function' && hardRushPhase(S) === 'rush') { ACHM.rushWins++; if (ACHM.rushWins >= 5) achA(118); }
+    if (ACHM.vol[call.uid]) { if (achInc('eager') >= 3) achA(128); }
+    if (typeof ch === 'number' && ch <= 0.2 && !call.hardFire) achA(137);
+    if (dp && dp.left <= 3) achA(138);
+  } else { if (typeof ch === 'number' && ch >= 0.9) achA(86); const fr = achInc('failRun'); if (fr >= 3) achA(87); }
+  for (const [a, b] of SYNERGY_PAIRS) if (team.includes(a) && team.includes(b)) { achA(85); if (achSetAdd('pairs', pairKey(a, b)) >= 5) achA(125); }
+  if (out.conflictResolved) { achA(84); for (const [a, b] of ((R.info && R.info.conPairs) || [])) { const k = pairKey(a, b); if (camp.conflictNeutral && camp.conflictNeutral[k]) achSetAdd('conflicts', k); } if ((s.sets.conflicts || []).length >= 5) achA(126); }
+  if (call.disruption && call.disruption.resolved && call.disruption.outcome === 'success') achA(77);
+  if ((S.injuryLog || []).some(e => e.kind === 'shielded' && e.by === 'solstice')) achA(129);
+  achSave(); }
+function achOnDispatch(d) { if (!achLive() || !d || !d.call) return; const S = UI.S, camp = UI.camp, c = d.call; achA(2);
+  ACHM.disp[c.uid] = { left: S && c.expiresAt < 1e8 ? c.expiresAt - S.t : 99, inj: (d.ids || []).filter(id => id && camp.heroes[id] && camp.heroes[id].injuries > 0) }; }
+function achOnPower(e) { if (!achLive() || !e || e.kind !== 'active') return; const P = (typeof POWERS !== 'undefined' && POWERS[e.power]) || {};
+  if (/trap sprung/i.test(String(e.text || ''))) { achA(34); return; }
+  if (achInc('actives') >= 10) achA(40); const k = P.active154;
+  if (k === 'floodgate') achA(19); if (k === 'spotlight') achA(22); if (k === 'rooftopHop') achA(31); if (k === 'ahoy') achA(35); achSave(); }
+function achWire() { if (typeof Bus === 'undefined' || ACHM.wired) return; ACHM.wired = true; const on = (n, f) => Bus.on(n, d => { try { f(d); } catch (e) { console.error(e); } });
+  on('reviewed', achOnReviewed); on('dispatch', achOnDispatch); on('power', achOnPower);
+  on('missed', () => { if (!achLive()) return; achA(4); if (UI.S && UI.S.stats && UI.S.stats.missed >= 5) achA(81); });
+  on('injured', d => { if (!achLive()) return; achA(79); if (d && d.downed) achA(80); });
+  on('healed', d => { if (!achLive() || !d) return; if (d.source === 'medkit') achA(74); if (d.by === 'velvethex' && d.source === 'power') achA(15); });
+  on('revived', d => { if (achLive() && d && d.source === 'jump') achA(75); });
+  on('energy', () => { if (achLive()) achA(76); });
+  on('powerRevealed', () => { if (achLive()) achA(37); });
+  on('levelUp', d => { if (!achLive() || !d) return; const L = d.level | 0; if (L >= 2) achA(38); if (L >= 3) achA(42); if (L >= 5) achA(43); if (L >= 10) achA(121); });
+  on('mk2', d => { if (!achLive() || !d || !d.hero) return; achA(120); if (achSetAdd('mk2', d.hero.id) >= 5) achA(124); });
+  on('nmPlot', d => { if (!achLive() || !d) return; const camp = UI.camp; achA(60);
+    if (d.stopped) { achA(61); const n = achInc('plots'); if (n >= 10) achA(62); if (n >= 21) achA(111);
+      camp.achPlots = (camp.achPlots | 0) + 1; if (camp.missionSet !== 'legacy' && camp.achPlots >= 21) achA(144);
+      ACHM.shiftStops++; const dk = campDiffKey(camp); if (ACHM.shiftStops >= 3 && camp.missionSet !== 'legacy' && (dk === 'normal' || dk === 'hard')) achA(112); }
+    else achA(63); achSave(); });
+  on('nmFinaleStart', () => { if (achLive()) achA(64); });
+  on('bossDown', () => { if (!achLive() || UI.camp.inf) return; const camp = UI.camp, S = UI.S; if (camp.missionSet !== 'legacy') achA(113);
+    if (campDiffKey(camp) === 'hard' && S && S.finale && typeof S.finale.city === 'number' && S.finale.city >= 80) achA(150); });
+  on('extraJoined', d => { if (!achLive()) return; const ids = (d && d.ids) || [], has = id => ids.includes(id) || UI.camp.roster.includes(id); if (has('zenith') && has('drizzle')) achA(96); }); // ids arrive before the roster push
+  on('solsticeJoined', () => { if (achLive()) achA(98); });
+  on('volunteered', d => { if (achLive() && d && d.call) ACHM.vol[d.call.uid] = 1; });
+  on('overtime', () => { if (achLive()) achA(47); });
+  on('districtOnline', () => { if (!achLive() || !UI.S) return; const S = UI.S; if (S.plan && S.plan.blackout) { achA(46); if (S.online.length >= 6 && UI.camp.missionSet !== 'legacy') achA(135); } });
+  on('infRamp', ev => { if (!achLive() || !ev) return; if ((ev.ramp | 0) >= 1) achA(66); if ((ev.ramp | 0) >= 2) achA(67); if ((ev.stage | 0) >= 3) achA(130); if ((ev.stage | 0) >= 7) achA(145); });
+  on('infOver', () => { if (achLive()) achA(69); });
+  on('hardRestored', () => { if (!achLive()) return; achA(114); const O = UI.S && UI.S.hard && UI.S.hard.outage; if (O && (O.repaired | 0) >= 3) achA(115); });
+  on('hardSick', () => { if (!achLive()) return; const camp = UI.camp; if (camp.roster.filter(id => camp.heroes[id] && camp.heroes[id].sick).length >= 3) achA(117); });
+  on('hardRescued', () => { if (achLive()) achA(119); });
+  on('spawn', () => { if (achLive() && UI.S && typeof hardCapCount === 'function' && hardCapCount(UI.S) >= 7) achA(82); });
+}
+/* 1 s watcher during play: everyone out at once, pause time, Infinite survival time */
+function achTick() { if (!achLive() || UI.screen !== 'game' || !UI.S) return; const camp = UI.camp, S = UI.S; const s = achS();
+  if (UI.userPaused) { s.c.pausedMs = (s.c.pausedMs || 0) + 1000; if (s.c.pausedMs >= 600000) achA(140); if (s.c.pausedMs % 30000 === 0) achSave(); }
+  const ros = (camp.roster || []).map(id => camp.heroes[id]).filter(Boolean); if (ros.length >= 3 && ros.every(h => h.state === 'resting' || h.state === 'downed' || h.injuries > 0)) achA(88);
+  if (S.inf) { if (S.t >= 3600) achA(132); if (S.t >= 10800) achA(146); }
+  if (typeof hardCapCount === 'function' && hardCapCount(S) >= 7) achA(82);
+  achEggMapUpdate(); }
+
+/* ---------- wrapped moments (originals run first, unchanged) ---------- */
+function achWrap(name, after, before) { const f = window[name]; if (typeof f !== 'function' || f._ach) return; const w = function () { let pre; try { if (before) pre = before.apply(this, arguments); } catch (e) { } const r = f.apply(this, arguments); try { after.call(this, r, arguments, pre); } catch (e) { console.error(e); } return r; }; w._ach = true; w._orig = f; window[name] = w; }
+function achShiftStart() { if (!achLive() || !UI.S) return; const camp = UI.camp, S = UI.S; ACHM.shiftStops = 0; ACHM.rushWins = 0; ACHM.disp = {}; ACHM.vol = {};
+  achA(1); if (camp.inf) { if (!(camp.inf.t > 0)) achA(65); return; }
+  if (camp.missionSet !== 'legacy' && camp.dispatcher && camp.dispatcher.name) achA(8);
+  if (S.idx === 0) { if (ACHM.typedSeed !== undefined && ((ACHM.typedSeed >>> 0) || 1) === camp.seed) achA(10); if (CAMPAIGN_MODES[camp.mode] && achSetAdd('heroModes', camp.mode) >= 3) achA(52); }
+  if (S.idx === CONFIG.campaignShifts - 1) { achA(49); if (camp.heroes.comptroller) achA(97); if (camp.missionSet === 'legacy' && (S.finale || S.legacyFinale)) achA(64); } achSave(); }
+function achShiftClosed(res, camp, S) { if (!res || !camp || camp !== UI.camp || camp.inf || !achCan(camp) || !S) return; const A = n => achAwardCamp(camp, S, n);
+  if (S.idx >= 0) A(7); if (S.idx >= 2) A(44); if (S.idx >= 3) A(45); if (S.idx >= 6) A(48);
+  if ((S.roster || camp.roster || []).includes('rook')) A(30);
+  if (res.grade === 'D') A(53); if (res.grade === 'B') A(54); if (res.grade === 'A') A(55); if (res.score >= 1000) A(59); if (res.score === 777) A(139);
+  if (camp.rank >= 2) A(57); if (camp.rank >= 4) A(58); if (camp.rank >= 6) A(110); if (camp.rank >= 9) A(141);
+  try { if (achSetAdd('maps', mapStyleGet().id) >= MAP_STYLES.length) A(92); } catch (e) { }
+  if ((S.idx === 5 || S.idx === 6) && (S.roster || camp.roster || []).includes('zenith') && !S.stats.fail && !S.stats.missed) A(127);
+  if (S.tools && S.tools.medkit >= 1 && S.tools.jump >= 1 && S.tools.energy >= 1) A(134);
+  if (res.grade === 'D' && S.stats.fail >= 5) A(136); if ((camp.totals.perfect | 0) >= 10) A(109); achSave(); }
+function achCampEnd(camp) { if (!camp || camp.inf || camp.achEndDone || !achCan(camp)) return; camp.achEndDone = 1; const A = n => achAwardCamp(camp, null, n);
+  const d = campDiffKey(camp), story = camp.missionSet !== 'legacy', g = hsCampGrade(camp), good = g === 'S' || g === 'A', inj = (camp.totals && camp.totals.injuries) | 0;
+  if (d === 'easy' && story) A(50); if (!story) A(51); if (d === 'normal') A(101); if (d === 'hard') A(102);
+  if (d === 'easy' && story && good) A(103); if (d === 'normal' && good) A(104); if (!story && good) A(105);
+  if (achSetAdd('diffs', d) >= 3) A(106); if (achSetAdd('callModes', story ? 'story' : 'random') >= 2) A(107);
+  if ((d === 'normal' || d === 'hard') && !inj) A(108); if (d === 'hard' && story && g === 'S') A(142); if (d === 'hard' && !inj) A(143);
+  if (story && (camp.achPlots | 0) >= 21) A(144);
+  if ((camp.pool || []).length && camp.pool.every(id => camp.heroes[id] && camp.heroes[id].signature)) A(148);
+  if ((d === 'normal' || d === 'hard') && (camp.grades || []).length >= CONFIG.campaignShifts && camp.grades.every(x => x === 'S')) A(149);
+  try { saveCamp(); } catch (e) { } achSave(); }
+function achHackEnd(r, args, H) { if (!H || args[1] || H.repair || !achLive()) return; const g = H.game; if (!g) return; const win = !!args[0] && g.status === 'win';
+  const files = typeof g.filesFound === 'function' ? g.filesFound() : 0; if (files > 0) achA(72);
+  if (!win) return; if (H.disrupt) achA(77); else achA(70);
+  if (g.L && g.L.tutorial) achA(71); if (g._achReboot) achA(73);
+  const sp = typeof hackBonus === 'function' ? (hackBonus(g).speed | 0) : 0; if (sp > 0) achA(78);
+  if (sp > 0 && g.filesTotal > 0 && files >= g.filesTotal && !g._achReboot) achA(133); achSave(); }
+function achInstallWraps() {
+  achWrap('beginShift', () => achShiftStart());
+  achWrap('startInfinite', (S, a) => { setTimeout(() => { if (UI.S === S) achShiftStart(); }, 0); });
+  achWrap('closeShift', (res, a) => achShiftClosed(res, a[0], a[1]));
+  achWrap('showEnd', () => achCampEnd(UI.camp));
+  achWrap('endHack', achHackEnd, () => UI.hack);
+  achWrap('trainHero', (ok, a) => { if (!ok || a[0] !== UI.camp || !achLive()) return; achA(36); if (achSetAdd('trained', a[1]) >= 10) achA(123); achSave(); });
+  achWrap('allocate', (ok, a) => { if (ok && a[0] === UI.camp && achLive()) achA(39); });
+  achWrap('applyWildcardTo', (ok, a) => { if (ok && a[0] === UI.camp && achLive()) achA(41); });
+  achWrap('refuseRequest', (r, a) => { const c = a[1], camp = a[0]; if (camp !== UI.camp || !achLive() || !c) return; const h = camp.heroes[c.requestHero]; if (h && h.flags && h.flags.requestedRefused >= 2) achA(83); });
+  achWrap('hsInsert', r => { if (r && r.rank > 0 && achCan(UI.camp)) achAward(99, 'High Scores #' + r.rank); });
+  achWrap('applyLook', (r, a, pre) => { if (!achCan(null) || !ACHM.booted) return; const now = LookState.look;
+    if (pre && pre.look !== now) { achSetAdd('looks', pre.look); achAward(89, 'Look: ' + now); }
+    if (achSetAdd('looks', now) >= 5 && (achS().sets.looks || []).length >= 5) achAward(90, 'All 5 Looks');
+    if (pre && !pre.rfx && LookState.reduceEffects) achAward(91, 'Settings'); achGridLookRefresh(); }, () => ({ look: LookState.look, rfx: LookState.reduceEffects }));
+  achWrap('showSummary', () => achEggReviewCard());
+  achWrap('openCredits', () => achEggCredits());
+  achWrap('showTitle150', () => achTitleDecorate()); achWrap('showTitle151', () => achTitleDecorate());
+  // heroDetailHTML / proPauseRowHTML change their returned HTML, so they get value wrappers
+  achWrapValue('heroDetailHTML', (html, a) => { const d = a[0]; if (d && UI.modals.some(m => m.kind === 'codex') && achCan(null)) achAward(100, 'Hero Codex'); return d && d.id === 'slab' ? achEggSlabHTML() + html : html; });
+  achWrapValue('proPauseRowHTML', html => { const t = achOn() ? achTitle() : ''; return t && html ? html.replace('</button>', ' · 🏅 ' + esc(t) + '</button>') : html; });
+  if (typeof HackGame === 'function' && !HackGame.prototype._achRb) { const rb = HackGame.prototype.reboot; HackGame.prototype.reboot = function () { const ok = rb.apply(this, arguments); if (ok) this._achReboot = true; return ok; }; HackGame.prototype._achRb = true; }
+}
+function achWrapValue(name, fn) { const f = window[name]; if (typeof f !== 'function') return; const base = f._ach && f._orig ? f._orig : f; const w = function () { const r = base.apply(this, arguments); try { return fn(r, arguments); } catch (e) { console.error(e); return r; } }; w._ach = true; w._orig = base; window[name] = w; }
+
+/* v1.65.0 ACHIEVEMENTS UI: title button, the grid (pan + pinch zoom), popups, unlock banner, eggs + hammers + cracked stone tiles, the finale. Behind CONFIG.achievements. */
+const ACH_SW = 74, ACH_SH = 92, ACH_BS = 60; // slot spacing, row spacing, badge size (px at zoom 1)
+const ACH_EGG_POS = { current: [77, 24.6], comic: [90, 65.4], neon: [88.6, 61.3], crt: [81, 47], clean: [33, 54.5] }; // title skyline egg, % of the screen per Look
+const ACH_MAP_EGG = { u: 0.618, v: 0.585 }; // Tech Park rooftop (same spot in all 3 map styles)
+const ACH_TIER_NAME = { easy: 'Easy · bronze', moderate: 'Moderate · silver', hard: 'Hard · gold', finale: 'Final · platinum' };
+function achNewCount(s) { s = s || achS(); let k = 0; for (const n in s.earned) if (!s.seen[n]) k++; return k; }
+function achDate(ts) { try { return new Date(ts).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }); } catch (e) { return ''; } }
+function achRM() { return typeof reducedMotion === 'function' && reducedMotion(); }
+function achHammerSVG(sz) { return '<svg viewBox="0 0 40 40" width="' + (sz || 18) + '" height="' + (sz || 18) + '" aria-hidden="true"><g transform="rotate(-38 20 20)"><rect x="17.5" y="15" width="5" height="22" rx="2" fill="#d9a35f" stroke="#6b4320" stroke-width="1.4"/><rect x="7" y="5" width="26" height="11" rx="2.5" fill="#cfd6e4" stroke="#4d5666" stroke-width="1.6"/><rect x="7" y="5" width="5" height="11" rx="1.5" fill="#9aa3b5"/></g></svg>'; }
+(function () { let k = 0; const u = f => function () { const sv = String(f.apply(null, arguments)), sf = '_' + (++k); // unique SVG ids per copy: the same badge can be on screen twice (grid + popup), and a hidden copy breaks shared gradients
+    return sv.replace(/id="([^"]+)"/g, (m, a) => 'id="' + a + sf + '"').replace(/url\(#([^)]+)\)/g, (m, a) => 'url(#' + a + sf + ')').replace(/href="#([^"]+)"/g, (m, a) => 'href="#' + a + sf + '"'); };
+  if (typeof ACH_ART !== 'undefined' && !ACH_ART.uniq) { ACH_ART.badgeSVG = u(ACH_ART.badgeSVG); ACH_ART.tileSVG = u(ACH_ART.tileSVG); ACH_ART.uniq = 1; } })();
+let ACH_EGG_GID = 0;
+function achEggSVG(sz) { const gid = 'aeg' + (++ACH_EGG_GID); return '<svg class="ach-egg-svg" viewBox="0 0 40 48" width="' + (sz || 26) + '" height="' + Math.round((sz || 26) * 1.2) + '" aria-hidden="true"><defs><radialGradient id="' + gid + '" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff8ec"/><stop offset="1" stop-color="#f3c6d8"/></radialGradient></defs><path d="M20 3C9 3 4 20 4 29a16 16 0 0 0 32 0C36 20 31 3 20 3Z" fill="url(#' + gid + ')" stroke="#9c5a78" stroke-width="1.6"/><path d="M5 26l5-4 5 4 5-4 5 4 5-4 5 4" fill="none" stroke="#5aa9e6" stroke-width="2.4" stroke-linejoin="round"/><path d="M5.5 33l5 3 5-3 5 3 5-3 5 3 5-3" fill="none" stroke="#f2b134" stroke-width="2" stroke-linejoin="round"/><circle cx="14" cy="15" r="2" fill="#7bd389"/><circle cx="25" cy="12" r="1.6" fill="#7bd389"/><path class="ach-crk" d="M12 20l5 4-3 4 6 3-2 5 5 2" fill="none" stroke="#5a2f44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+/* ---------- title screen button (between HEROES and SETTINGS) ---------- */
+function achTitleBtnInner() { const s = achS(), n = achCount(s), fin = !!s.earned[152], nw = achNewCount(s) > 0 || (n >= ACH_TOTAL && !fin);
+  return '<span class="ach-tb-l">🏅 ACHIEVEMENTS</span><small class="ach-tb-n">' + (fin ? '152 / 152' : n + ' / ' + ACH_TOTAL) + '</small>' + (nw ? '<i class="ach-new">NEW</i>' : ''); }
+function achTitleDecorate() { if (!achOn()) return; const row = document.querySelector('#screen .title150-row'); if (!row) return; let b = row.querySelector('[data-a=ach]');
+  if (!b) { b = h('button', 'btn ach-tbtn'); b.dataset.a = 'ach'; const st = row.querySelector('[data-a=settings]'); row.insertBefore(b, st || null); row.classList.add('ach-row3'); b.onclick = () => { try { Sfx.init(); Sfx.click(); } catch (e) { } openAchievements(); }; }
+  b.innerHTML = achTitleBtnInner(); b.setAttribute('aria-label', 'Achievements, ' + achCount() + ' of ' + ACH_TOTAL); achEggTitle(); }
+function achTitleBtnRefresh() { const b = document.querySelector('#screen [data-a=ach]'); if (b) b.innerHTML = achTitleBtnInner(); }
+/* ---------- eggs ---------- */
+function achEggOK(i) { if (!achOn() || achDev()) return false; const s = achS(); if (s.eggs[i]) return false; if (typeof UI !== 'undefined' && (UI.auto || UI.sim)) return false; if ((i === 3 || i === 5) && UI.camp && UI.camp.autoUsed) return false; return true; }
+function achEggHTML(i, cls) { return '<button class="ach-egg ' + (cls || '') + '" data-egg="' + i + '" aria-label="A small painted egg">' + achEggSVG(26) + '</button>'; }
+function achEggTitle() { const sc = document.querySelector('#screen .scr'); if (!sc || sc.querySelector('[data-egg="1"]') || !achEggOK(1)) return; const p = ACH_EGG_POS[(typeof LookState !== 'undefined' && LookState.look) || 'current'] || ACH_EGG_POS.current;
+  const w = h('div', 'ach-egg-title', achEggHTML(1, 'egg-title')); w.style.left = p[0] + '%'; w.style.top = p[1] + '%'; sc.appendChild(w); }
+function achEggSlabHTML() { return '<div class="ach-snacks"><span class="ach-snack" aria-hidden="true">🥨</span>' + (achEggOK(2) ? achEggHTML(2, 'egg-slab') : '') + '</div>'; }
+function achEggCredits() { if (!achEggOK(4)) return; const b = document.querySelector('#modal .sh-b'); if (!b || b.querySelector('[data-egg]')) return; const d = h('div', 'ach-cred-egg', achEggHTML(4, 'egg-cred')); b.appendChild(d); }
+function achEggReviewCard() { if (!achEggOK(5)) return; const card = document.querySelector('#screen .scr > .card'); if (!card || card.parentNode.querySelector('[data-egg="5"]')) return; card.classList.add('ach-card-front'); const d = h('div', 'ach-rev-egg', achEggHTML(5, 'egg-rev')); card.parentNode.insertBefore(d, card.nextSibling); }
+function achEggMapUpdate() { const wrap = typeof $ === 'function' ? $('mapwrap') : null; if (!wrap) return; let el = document.getElementById('achMapEgg');
+  const show = achEggOK(3) && UI.S && UI.screen === 'game' && !UI.hack && typeof mapPos === 'function' && MapV.w > 0;
+  if (!show) { if (el) el.classList.add('hidden'); return; }
+  const [x, y] = mapPos(ACH_MAP_EGG.u, ACH_MAP_EGG.v); const near = (UI.S.calls || []).some(c => c.pos && c.stage !== 'closed' && Math.hypot(mapPos(c.pos.u, c.pos.v)[0] - x, mapPos(c.pos.u, c.pos.v)[1] - y) < 40);
+  if (!el) { el = h('div', 'ach-egg-map', achEggHTML(3, 'egg-map')); el.id = 'achMapEgg'; wrap.appendChild(el); }
+  el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px'; el.classList.toggle('hidden', near); }
+function achEggTap(btn) { const i = +btn.dataset.egg; if (btn.dataset.busy) return; if (!achEggOK(i)) { btn.remove(); return; } btn.dataset.busy = '1';
+  const s = achS(); const first = !Object.keys(s.eggs).length; s.eggs[i] = Date.now(); s.hammers = (s.hammers | 0) + 1; achSave();
+  try { Sfx.init(); Sfx.tone(880, 0.08, 'triangle', 0.08); } catch (e) { } try { haptic(30); } catch (e) { }
+  const done = () => { const w = btn.closest('.ach-egg-title,.ach-egg-map,.ach-cred-egg,.ach-rev-egg') || btn; w.remove(); achHammerCard(first); achCheck151(); };
+  if (achRM()) { done(); return; } btn.classList.add('ach-egg-break'); btn.insertAdjacentHTML('beforeend', '<span class="ach-egg-ham">' + achHammerSVG(30) + '</span><span class="ach-egg-burst"></span>');
+  setTimeout(() => { try { Sfx.tone(520, 0.12, 'square', 0.05); Sfx.chime(); } catch (e) { } }, 760); setTimeout(done, 1200); }
+function achHammerCard(first) { const n = achS().hammers | 0;
+  openModal('achHammer', m => { const P = sheetParts(m, '<h2>🔨 You found a hammer!</h2>', '<div class="ach-hcard"><div class="ach-hcard-ic">' + achHammerSVG(64) + '</div><p class="txt">A hammer was hiding inside the egg. You now have <b>' + n + '</b> hammer' + (n === 1 ? '' : 's') + '.</p>' + (first ? '<p class="txt ach-hfirst">On the Achievements grid, dark cracked stone blocks can be broken with a hammer to reveal what is next to them.</p>' : '') + '</div>', '<button class="btn pri" data-a="ok">GOT IT</button>');
+    P.F.querySelector('[data-a=ok]').onclick = () => closeModal(); }); }
+function achCheck151() { const s = achS(); if (s.earned[151]) return; if ([1, 2, 3, 4, 5].every(i => s.eggs[i]) && ['T1', 'T2', 'T3', 'T4', 'T5'].every(t => s.broken[t]) && achCan(null)) achAward(151, 'Found all 5 eggs and broke all 5 tiles'); }
+/* ---------- unlock banner (3 s, taps pass through) ---------- */
+function achBannerNext() { if (ACHM.bannerBusy || !ACHM.queue.length) return; const it = ACHM.queue.shift(); const d = achDef(it.n); if (!d) { achBannerNext(); return; } ACHM.bannerBusy = true;
+  const b = h('div', 'ach-banner' + (achRM() ? ' calm' : ''), '<div class="ach-bn-b">' + ACH_ART.badgeSVG(it.n, { state: 'earned' }) + '</div><div class="ach-bn-t"><small>ACHIEVEMENT UNLOCKED</small><b>' + esc(d.title) + '</b>' + (it.k ? '<em>' + it.k + ' nearby revealed</em>' : '') + (it.ms && it.ms.length ? '<em class="ach-bn-ms">New title: ' + esc(it.ms[it.ms.length - 1]) + '</em>' : '') + '</div>');
+  b.setAttribute('role', 'status'); document.body.appendChild(b); try { Sfx.chime(); } catch (e) { } achTitleBtnRefresh(); if (document.getElementById('achScr')) achGridRender(false);
+  setTimeout(() => { b.classList.add('out'); setTimeout(() => { b.remove(); ACHM.bannerBusy = false; achBannerNext(); }, 260); }, 3000); }
+/* ---------- the grid ---------- */
+const ACHV = { z: 0.86, tx: 0, ty: 0, p: new Map(), moved: 0, pinch: null };
+function achSlotXY(i) { const C = ACH_LAYOUT.cols, r = Math.floor(i / C), c = i % C; return [c * ACH_SW + (r % 2 ? ACH_SW / 2 : 0) + 8, r * ACH_SH + 8]; }
+function achGridW() { return ACH_LAYOUT.cols * ACH_SW + ACH_SW / 2 + 16; } function achGridH() { return ACH_LAYOUT.rows * ACH_SH + 8; }
+function achSlotHTML(s, i) { const v = ACH_LAYOUT.slots[i], [x, y] = achSlotXY(i); const pos = 'left:' + x + 'px;top:' + y + 'px';
+  if (typeof v === 'string') { const st = s.broken[v] ? 'broken' : ((s.hammers | 0) > 0 ? 'ready' : 'dark'); return '<div class="ach-slot ach-tile t-' + st + '" data-slot="' + i + '" data-tile="' + v + '" style="' + pos + '" aria-label="' + (st === 'broken' ? 'Broken stone' : 'Cracked stone block') + '"><div class="ach-b">' + ACH_ART.tileSVG(st) + '</div></div>'; }
+  const d = achDef(v); const earned = !!s.earned[v], rev = !!s.rev[v];
+  const st = earned ? 'earned' : rev ? (d.secret ? 'secret' : 'locked') : 'hidden';
+  const lbl = earned || (rev && !d.secret) ? esc(d.title) : rev ? '???' : '';
+  return '<div class="ach-slot st-' + st + (earned && !s.seen[v] ? ' is-new' : '') + '" data-slot="' + i + '" data-n="' + v + '" style="' + pos + '"' + (st === 'hidden' ? ' aria-hidden="true"' : ' role="button" aria-label="' + (lbl || 'Achievement') + '"') + '><div class="ach-b">' + ACH_ART.badgeSVG(v, { state: st, isNew: earned && !s.seen[v] }) + '</div>' + (lbl ? '<div class="ach-l">' + lbl + '</div>' : '') + '</div>'; }
+function achHeadHTML(s) { const n = achCount(s), fin = !!s.earned[152], t = achTitle();
+  return '<div class="ach-top"><button class="btn small ghost ach-back" data-a="back" aria-label="Back">◀ BACK</button><div class="ach-h"><b>ACHIEVEMENTS</b>' + (t ? '<small class="ach-ttl">🏅 ' + esc(t) + '</small>' : '') + '</div>'
+    + '<span class="ach-ham" aria-label="Hammers: ' + (s.hammers | 0) + '">' + achHammerSVG(18) + '<b>' + (s.hammers | 0) + '</b></span><button class="ach-help" data-a="help" aria-label="How the grid works">?</button></div>'
+    + '<div class="ach-prog"><span class="ach-cnt">' + (fin ? '152 / 152' : n + ' / ' + ACH_TOTAL) + '</span><div class="ach-bar"><i style="width:' + (fin ? 100 : Math.round(n / ACH_TOTAL * 1000) / 10) + '%"></i></div></div>'
+    + (fin ? '<div class="ach-final" data-a="final"><div class="ach-final-m">' + ACH_ART.badgeSVG(152, { state: 'earned' }) + '</div><div><b>Employee of the Century</b><small>Earned ' + esc(achDate(s.earned[152])) + '</small></div></div>' : ''); }
+function achGridRender(full) { const el = document.getElementById('achScr'); if (!el) return; const s = achS();
+  el.querySelector('.ach-headwrap').innerHTML = achHeadHTML(s); achBindHead(el);
+  const g = el.querySelector('.ach-grid'); let html = ''; for (let i = 0; i < ACH_LAYOUT.slots.length; i++) html += achSlotHTML(s, i); g.innerHTML = html; g.style.width = achGridW() + 'px'; g.style.height = achGridH() + 'px'; achApplyView(); }
+function achBindHead(el) { const b = el.querySelector('[data-a=back]'); if (b) b.onclick = () => { try { Sfx.click(); } catch (e) { } closeAchievements(); };
+  const hp = el.querySelector('[data-a=help]'); if (hp) hp.onclick = () => { try { Sfx.click(); } catch (e) { } achHelp(); };
+  const f = el.querySelector('[data-a=final]'); if (f) f.onclick = () => achPopup(152); }
+function achApplyView() { const el = document.getElementById('achScr'); if (!el) return; const g = el.querySelector('.ach-grid'), vp = el.querySelector('.ach-vp'); const W = vp.clientWidth, H = vp.clientHeight, gw = achGridW() * ACHV.z, gh = achGridH() * ACHV.z;
+  ACHV.tx = gw <= W ? (W - gw) / 2 : Math.min(40, Math.max(W - gw - 40, ACHV.tx)); ACHV.ty = gh <= H ? (H - gh) / 2 : Math.min(40, Math.max(H - gh - 40, ACHV.ty));
+  g.style.transform = 'translate(' + ACHV.tx + 'px,' + ACHV.ty + 'px) scale(' + ACHV.z + ')'; }
+function achCenterOn(i) { const el = document.getElementById('achScr'); if (!el || i < 0) return; const vp = el.querySelector('.ach-vp'); const [x, y] = achSlotXY(i); ACHV.tx = vp.clientWidth / 2 - (x + ACH_BS / 2) * ACHV.z; ACHV.ty = vp.clientHeight / 2 - (y + ACH_BS / 2) * ACHV.z; achApplyView(); }
+function achZoomAt(z, cx, cy) { z = Math.max(0.42, Math.min(2.2, z)); const k = z / ACHV.z; ACHV.tx = cx - (cx - ACHV.tx) * k; ACHV.ty = cy - (cy - ACHV.ty) * k; ACHV.z = z; achApplyView(); }
+function achBindVP(vp) { const pt = e => { const r = vp.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  vp.onpointerdown = e => { try { vp.setPointerCapture(e.pointerId); } catch (x) { } ACHV.p.set(e.pointerId, pt(e)); if (ACHV.p.size === 1) { ACHV.moved = 0; ACHV.start = pt(e); ACHV.multi = false; } if (ACHV.p.size === 2) { ACHV.multi = true; const [a, b] = [...ACHV.p.values()]; ACHV.pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: ACHV.z }; } };
+  vp.onpointermove = e => { if (!ACHV.p.has(e.pointerId)) return; const prev = ACHV.p.get(e.pointerId), cur = pt(e); ACHV.p.set(e.pointerId, cur);
+    if (ACHV.p.size >= 2 && ACHV.pinch) { const [a, b] = [...ACHV.p.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; achZoomAt(ACHV.pinch.z * d / Math.max(10, ACHV.pinch.d), mx, my); ACHV.moved += 99; return; }
+    ACHV.tx += cur[0] - prev[0]; ACHV.ty += cur[1] - prev[1]; ACHV.moved += Math.abs(cur[0] - prev[0]) + Math.abs(cur[1] - prev[1]); achApplyView(); };
+  const up = e => { const had = ACHV.p.has(e.pointerId); ACHV.p.delete(e.pointerId); if (ACHV.p.size < 2) ACHV.pinch = null; if (!had || ACHV.p.size) return;
+    if (ACHV.moved < 9 && !ACHV.multi && e.type === 'pointerup') { const t = document.elementFromPoint(e.clientX, e.clientY); const sl = t && t.closest && t.closest('.ach-slot'); if (sl) achSlotTap(+sl.dataset.slot); } };
+  vp.onpointerup = up; vp.onpointercancel = up;
+  vp.onwheel = e => { e.preventDefault(); const [x, y] = pt(e); achZoomAt(ACHV.z * (e.deltaY < 0 ? 1.12 : 1 / 1.12), x, y); }; }
+function openAchievements() { if (!achOn()) return; closeAchievements(true); const s = achS();
+  const el = h('div', 'ach-scr'); el.id = 'achScr'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Achievements');
+  el.innerHTML = '<div class="ach-headwrap"></div>' + (s.grandNote ? '<div class="note good ach-note">✔ Welcome to Achievements! <b>' + s.grandNote.n + '</b> achievement' + (s.grandNote.n === 1 ? ' was' : 's were') + ' credited from your High Scores, and each one revealed what is next to it.</div>' : '') + '<div class="ach-vp"><div class="ach-grid"></div></div><div class="ach-tip">Drag to look around · pinch to zoom · tap a badge</div>';
+  const md = document.getElementById('modal'); if (md && md.parentNode) md.parentNode.insertBefore(el, md); else document.body.appendChild(el); UI.achOpen = true; /* same layer as #modal so popups sit on top */ if (s.grandNote) { s.grandNote = null; achSave(); }
+  ACHV.z = Math.min(1, Math.max(0.6, (innerWidth - 20) / (5.4 * ACH_SW))); achBindVP(el.querySelector('.ach-vp')); achGridRender(true);
+  achCenterOn(achSlotOf(s.opened ? (s.focus || 1) : 1)); s.opened = (s.opened | 0) + 1; achSave();
+  if (achCount(s) >= ACH_TOTAL && !s.earned[152]) setTimeout(achFinale, achRM() ? 50 : 450); }
+function closeAchievements(silent) { const el = document.getElementById('achScr'); if (!el) return; const s = achS(); for (const n in s.earned) s.seen[n] = 1; achSave(); el.remove(); UI.achOpen = false; if (!silent) achTitleBtnRefresh(); }
+function achSlotTap(i) { const v = ACH_LAYOUT.slots[i], s = achS(); if (typeof v === 'string') { achTileTap(v, i); return; } if (!s.earned[v] && !s.rev[v]) return; try { Sfx.click(); } catch (e) { } achPopup(v); }
+function achPopup(n) { const s = achS(), d = achDef(n); if (!d) return; const earned = !!s.earned[n], st = earned ? 'earned' : d.secret ? 'secret' : 'locked';
+  const name = earned || !d.secret ? esc(d.title) : '???';
+  let body = '<div class="ach-pop"><div class="ach-pop-b' + (n === 152 ? ' fin' : '') + '">' + ACH_ART.badgeSVG(n, { state: st }) + '</div>';
+  if (earned) body += '<p class="txt"><b>You did it:</b> ' + esc(d.task) + '</p><p class="txt ach-when">Earned ' + esc(achDate(s.earned[n])) + (s.what[n] ? ' · ' + esc(s.what[n]) : '') + '</p>';
+  else if (d.secret) body += '<p class="txt"><b>Secret achievement.</b></p><p class="txt ach-hint">Hint: “' + esc(d.hint) + '”</p>';
+  else body += '<p class="txt"><b>To unlock:</b> ' + esc(d.task) + '</p>';
+  body += '<p class="txt ach-dim">' + esc(ACH_TIER_NAME[d.tier] || '') + (earned || !d.secret ? ' · ' + esc(d.cat) : '') + (d.joke && (earned || !d.secret) ? ' · 😄 joke' : '') + '</p></div>';
+  openModal('achpop', m => { const P = sheetParts(m, '<h2>' + name + '</h2>' + (earned ? '<span class="pill ach-pill-ok">✔ EARNED</span>' : '<span class="pill">🔒 LOCKED</span>'), body, '<button class="btn pri" data-a="ok">CLOSE</button>'); P.F.querySelector('[data-a=ok]').onclick = () => closeModal(); }); }
+function achGridToast(t) { const el = document.getElementById('achScr'); if (!el) return; const o = el.querySelector('.ach-gt'); if (o) o.remove(); const d = h('div', 'ach-gt', t); el.appendChild(d); setTimeout(() => d.remove(), 2600); }
+function achTileTap(t, i) { const s = achS(); if (s.broken[t]) return; try { Sfx.click(); } catch (e) { }
+  if ((s.hammers | 0) <= 0) { achGridToast('🪨 This cracked stone looks breakable. You need a hammer, and hammers are hidden somewhere in the game.'); return; }
+  openModal('achbreak', m => { const P = sheetParts(m, '<h2>Break this tile?</h2>', '<div class="ach-pop"><div class="ach-pop-b">' + ACH_ART.tileSVG('ready') + '</div><p class="txt">Use 1 of your <b>' + s.hammers + '</b> hammer' + (s.hammers === 1 ? '' : 's') + ' on this cracked stone block. It reveals the achievements next to it.</p></div>', '<button class="btn ghost" data-a="no">NO</button><button class="btn pri" data-a="yes">YES</button>');
+    P.F.querySelector('[data-a=no]').onclick = () => closeModal(); P.F.querySelector('[data-a=yes]').onclick = () => { closeModal(); achBreakTile(t, i); }; }); }
+function achBreakTile(t, i) { const s = achS(); if (s.broken[t] || (s.hammers | 0) <= 0 || !achOn() || achDev()) return; s.hammers--; s.broken[t] = Date.now(); const k = achRevealAround(s, i); achSave();
+  const el = document.querySelector('#achScr [data-tile="' + t + '"]'); const fin = () => { achGridRender(false); achGridToast('🔨 The stone broke' + (k ? ': ' + k + ' achievement' + (k === 1 ? '' : 's') + ' revealed.' : '.')); achCheck151(); };
+  try { haptic([30, 40, 60]); } catch (e) { }
+  if (!el || achRM()) { fin(); return; } const b = el.querySelector('.ach-b'); b.innerHTML = ACH_ART.tileSVG('crack') + '<span class="ach-tile-ham">' + achHammerSVG(36) + '</span><span class="ach-tile-burst"></span>'; el.classList.add('ach-breaking');
+  setTimeout(() => { try { Sfx.tone(140, 0.25, 'sawtooth', 0.06); Sfx.noise(0.12, 0.2, 1800, 0.04, 2); } catch (e) { } }, 520);
+  setTimeout(() => { b.innerHTML = ACH_ART.tileSVG('broken'); el.classList.add('ach-rubble'); }, 1050); setTimeout(fin, 1400); }
+function achHelp() { openModal('achhelp', m => { const P = sheetParts(m, '<h2>How the grid works</h2>',
+  '<ul class="ach-helpl"><li>Every badge and medal is one achievement. Grey dashed outlines are still hidden.</li><li>Earning an achievement reveals the ones around it (up to 6). Revealed ones show a lock and their name: tap for what to do. Secret ones only show ??? and a hint.</li><li>You can still earn a hidden achievement by doing it, even before it is revealed.</li>'
+  + '<li class="ach-help-ham"><span>' + ACH_ART.tileSVG('dark') + '</span><span><b>Dark cracked stone blocks</b> can be broken with a 🔨 hammer. Breaking one reveals the achievements next to it. Hammers come from eggs hidden around the game; your hammer count is at the top.</span></li>'
+  + '<li>Titles: at 25, 50, 75, 100 and 151 achievements you earn a new title.</li></ul>', '<button class="btn pri" data-a="ok">GOT IT</button>'); P.F.querySelector('[data-a=ok]').onclick = () => closeModal(); }); }
+/* ---------- the finale: all 151 earned -> Employee of the Century (+ the 151 title) on the next grid visit ---------- */
+function achFinale() { const s = achS(); if (s.earned[152] || achCount(s) < ACH_TOTAL || !achOn() || achDev()) return; s.earned[152] = Date.now(); s.what[152] = 'All 151 achievements'; s.titles[151] = Date.now(); s.focus = s.focus || 1; achSave();
+  const calm = achRM(); const o = h('div', 'ach-fin' + (calm ? ' calm' : ''), '<div class="ach-rays"></div><div class="ach-fin-card"><small>ALL 151 ACHIEVEMENTS</small><div class="ach-fin-medal">' + ACH_ART.badgeSVG(152, { state: 'earned' }) + '</div><h2>EMPLOYEE OF THE CENTURY</h2><p class="txt">Every badge, every medal, every secret. The night desk is yours.</p><p class="ach-fin-title">New title: <b>' + esc(ACH_MILESTONES[ACH_MILESTONES.length - 1][1]) + '</b></p><button class="btn pri" data-a="ok">CLOSE</button></div>');
+  o.setAttribute('role', 'dialog'); document.body.appendChild(o); achGridRender(false); achTitleBtnRefresh();
+  if (!calm) { try { FX.confetti(); setTimeout(() => FX.confetti(), 900); } catch (e) { } } try { Sfx.fanfare(); setTimeout(() => Sfx.fanfare(), 600); } catch (e) { }
+  o.querySelector('[data-a=ok]').onclick = () => { try { Sfx.click(); } catch (e) { } o.remove(); achGridRender(false); achTitleBtnRefresh(); }; }
+function achGridLookRefresh() { if (document.getElementById('achScr')) achGridRender(false); }
+/* ---------- boot ---------- */
+function achBoot() { if (!achOn() || ACHM.booted) return; achS(); achWire(); achInstallWraps(); ACHM.booted = true;
+  document.addEventListener('click', e => { const t = e.target; if (!t || !t.closest) return;
+    const egg = t.closest('[data-egg]'); if (egg) { e.preventDefault(); e.stopPropagation(); achEggTap(egg); return; }
+    const pn = t.closest('.pro[data-pro="1"] [data-a=next]'); if (pn) { const ct = pn.closest('.pro').querySelector('[data-ct]'); const m = ct && /^(\d+)\/(\d+)$/.exec(ct.textContent); if (m && m[1] === m[2] && achCan(UI.camp)) achAward(9, 'Prologue 1'); }
+    if (t.closest('[data-a=seedgo],[data-a=new]')) { const i = document.getElementById('seedIn'); const v = i ? parseInt(i.value, 10) : NaN; if (!isNaN(v)) ACHM.typedSeed = v; else delete ACHM.typedSeed; } }, true); // NEW CAMPAIGN reads #seedIn
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'seedIn') { const v = parseInt(e.target.value, 10); if (!isNaN(v)) ACHM.typedSeed = v; } }, true);
+  try { if ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone) { if (achCan(null)) achAward(93, 'Installed app'); } } catch (e) { }
+  ACHM.tick = setInterval(() => { try { achTick(); } catch (e) { } }, 1000);
+  try { Bus.on('spawn', () => { try { achEggMapUpdate(); } catch (e) { } }); } catch (e) { }
+  addEventListener('resize', () => { try { achEggMapUpdate(); if (document.getElementById('achScr')) achApplyView(); } catch (e) { } });
+  achTitleDecorate(); }
+achBoot();
 
 </script></body></html>
