@@ -2092,6 +2092,25 @@ html[data-look="comic"] .stat-mini-grid>div{background:#fff;border:1.5px solid #
 .chem-card em{font-style:normal;font-size:11px;color:var(--dim)}
 .remix-btn{background:linear-gradient(135deg,rgba(245,158,11,.16),rgba(239,68,68,.14));border-color:rgba(245,158,11,.45)}
 .remix-row{align-items:center;gap:10px;padding:6px 0}
+
+/* v1.69.0 Store / Demo / Ad overlays */
+.nd-upg-btn{background:linear-gradient(135deg,#2a1f5c,#182952);border-color:#ffd23f88}
+.nd-upg-btn small{display:block;font-weight:400;opacity:.82;font-size:11px;margin-top:2px}
+.nd-sku{margin-bottom:8px}
+.nd-sku.hi{border-color:#ffd23f88}
+.nd-sku-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.nd-sku-d{font-size:12px;color:var(--dim);margin:0 0 8px}
+.nd-tier-card{margin-bottom:10px}
+.nd-ad-ov,.nd-splash-ov{position:fixed;inset:0;z-index:90;background:rgba(4,6,14,.92);display:flex;align-items:center;justify-content:center;padding:18px}
+.nd-ad-card,.nd-splash-card{width:min(420px,94vw);background:#10162c;border:1px solid #3c4b80;border-radius:16px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
+.nd-ad-badge{display:inline-block;font:700 11px ui-monospace,monospace;letter-spacing:.08em;padding:3px 9px;border-radius:999px;background:#1d2a52;color:#7cc4ff;border:1px solid #3f64b5;margin-bottom:8px}
+.nd-ad-badge.rew{background:#33260e;color:#ffd23f;border-color:#ffd23f88}
+.nd-ad-title{margin:4px 0 6px;font-size:20px}
+.nd-ad-sub{font-size:13px;color:var(--dim);margin:0 0 12px}
+.nd-ad-box{height:120px;border-radius:12px;border:1px dashed #4a5b94;background:#070a14;display:flex;align-items:center;justify-content:center;color:#9fb0e8;font:600 14px ui-monospace,monospace;margin-bottom:14px}
+.nd-ad-row{justify-content:center;gap:10px}
+.nd-splash-btns{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.nd-dev-store .row{flex-wrap:wrap;gap:6px}
 </style></head><body>
 <div id="app">
   <div id="game" class="hidden">
@@ -2132,7 +2151,7 @@ html[data-look="comic"] .stat-mini-grid>div{background:#fff;border:1.5px solid #
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.68.2';
+<script>window.ND_VERSION='nd-v1.69.0';
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -6673,7 +6692,7 @@ function loadCamp() { // loads + migrates (v1 -> v2). Never throws: a bad save r
   const raw = Store.get(SAVE_KEY); if (!raw) return null;
   try { const c = JSON.parse(raw); const wasV5 = c && c.v === 5; const wasV4 = c && c.v === 4; const wasV3 = c && c.v === 3; const m = migrateCamp(c); if (!wasV5) { if (wasV4) Store.set('nightdesk.save.v4.bak', raw); if (wasV3) Store.set('nightdesk.save.v3.bak', raw); Store.set(SAVE_KEY + '.bak', raw); Store.set(SAVE_KEY, JSON.stringify(m)); UI.migrated = true; } return m; }
   catch (e) { console.warn('Night Desk: unreadable save, ignoring it.', e && e.message); UI.saveError = true; Store.set(SAVE_KEY + '.corrupt', raw); return null; } }
-function isPaused() { return UI.userPaused || UI.modals.length > 0 || !!UI.heroCard || (!!UI.hack && !UI.hack.repair) || UI.screen !== 'game'; } // v1.41.0: the Hard Shift 1 repair console is the only hack that does not pause the shift
+function isPaused() { return UI.userPaused || !!UI.adOpen || UI.modals.length > 0 || !!UI.heroCard || (!!UI.hack && !UI.hack.repair) || UI.screen !== 'game'; } // v1.41.0: the Hard Shift 1 repair console is the only hack that does not pause the shift
 function stateLabel(h) { return { available: 'Ready', traveling: 'Traveling', working: 'Working', returning: 'Returning', resting: 'Resting', awaitingReview: 'Review!', downed: 'Downed', sabotaged: 'Sabotaged!', stranded: 'Stranded!' }[h.state] || h.state; }
 const STATE_COL = { available: '#4cd97b', traveling: '#4fb3ff', working: '#4fb3ff', returning: '#3ef0ff', resting: '#4cd97b', awaitingReview: '#ffd23f', downed: '#888', sabotaged: '#ff3ea5', stranded: '#ff9a1f' };
 // v1.29.0 (Craig): calls open with the caller talking, then list what it'll take as hints (each keeps its colored [[keyword|STAT]]).
@@ -8465,7 +8484,7 @@ function openSelDetail(id) {
     P.F.querySelector('[data-a=tog]').onclick = () => { if (selToggle(id)) { Sfx.chime(); closeModal(); renderHeroSelect(); } }; };
     m.esc = () => { closeModal(); renderHeroSelect(); }; m.render = render; render(); });
 }
-function routeCamp() { UI.inSetup = false; const c = UI.camp; if (c.phase === 'end' || c.shiftIdx >= CONFIG.campaignShifts) showEnd(); else if (c.phase === 'levelup') showLevelUp(); else if (c.phase === 'training') showTraining(); else showBrief(); }
+function routeCamp() { UI.inSetup = false; const c = UI.camp; const cap = typeof storeCampaignCap === 'function' ? storeCampaignCap() : CONFIG.campaignShifts; if (c.phase === 'end' || c.shiftIdx >= cap) showEnd(); else if (c.phase === 'levelup') showLevelUp(); else if (c.phase === 'training') showTraining(); else showBrief(); }
 /* v1.14.0 (2b): Downtown-branch arrival before Shift 6 (or the next shift of a migrated save). START SHIFT stays locked until every point is spent and both LV3 choices are made. */
 function showArrival() { const camp = UI.camp; camp.phase = 'briefing'; ensureExtraHeroes(camp); const step = extraOnboardPending(camp); camp.extraOnboard = Object.assign(camp.extraOnboard || {}, { step: step || 'done' }); saveCamp();
   if (!step) { showBrief(); return; }
@@ -8492,7 +8511,7 @@ function showBrief() { if (typeof proGate === 'function' && proGate()) return; /
   const camp = UI.camp, idx = camp.shiftIdx, plan = CONFIG.shifts[idx]; camp.phase = 'briefing'; saveCamp();
   const ids = rosterForShift(camp, idx); const avg = camp.grades.length ? camp.grades.reduce((a, g) => a + CONFIG.gradePoints[g], 0) / camp.grades.length : 4;
   const comp = idx === CONFIG.campaignShifts - 1 && avg < CONFIG.comptrollerAvgBelow;
-  showScreen(`<div class="logo" style="font-size:34px;margin-top:2vh">SHIFT ${idx + 1}<span>/${CONFIG.campaignShifts}</span></div>
+  showScreen(`<div class="logo" style="font-size:34px;margin-top:2vh">SHIFT ${idx + 1}<span>/${typeof storeCampaignCap === "function" ? storeCampaignCap() : CONFIG.campaignShifts}</span></div>
    <div class="card"><h3>Briefing</h3><p class="txt">${esc(shiftBlurb(camp, idx))}</p>${hardAlertText(camp, idx) ? `<div class="note hard-alert"><b>⚠ BE ALERT</b><div>${esc(hardAlertText(camp, idx))}</div></div>` : ''}${comp ? `<div class="note req">🦅 Corporate is nervous about your numbers. <b>The Comptroller</b> joins tonight as a safety net (fixed stats, no XP).</div>` : ''}
    ${camp.missionSet === 'v1.8' && (missionBlurbs()[idx] || []).length ? `<div class="note good mblurb"><b>📘 New tonight</b>${missionBlurbs()[idx].map(b => `<div>${esc(b)}</div>`).join('')}</div>` : ''}${idx === CONFIG.campaignShifts - 1 && camp.missionSet === 'v1.8' ? '<div class="note warn">☠ FINALE: protect the City bar and take the Night Mayor\'s signal from 5 to 0.</div>' : ''}${idx === CONFIG.campaignShifts - 1 && camp.missionSet === 'legacy' ? rogueIntroHTML(camp) : ''}
    <div class="note callmode-note">${callModePill(camp.missionSet)}${diffPill(campDiffKey(camp))} <small style="color:var(--dim)">Locked for this campaign — start a new campaign to change it.</small></div>
@@ -8500,7 +8519,7 @@ function showBrief() { if (typeof proGate === 'function' && proGate()) return; /
    <div class="card"><h3>Tonight's roster</h3><div class="grid2">${ids.map(id => { const hh = camp.heroes[id]; return `<div class="mini" style="border-color:${hh.color}66"><span class="e">${heroFaceHTML(hh, 24, { cls: "e", offHTML: hh.emoji })}</span><div><b>${esc(hh.codename)}</b><small>${hh.stats.map((v, i) => STATS[i] + v).join(' ')}</small><small>${hh.powers.map(p => POWERS[p].name).join(', ')}${hh.nextMorale ? (hh.nextMorale > 0 ? ' · 😊' : ' · 😠') : ''}</small></div></div>`; }).join('')}</div></div>
    ${idx === CONFIG.extraJoinShiftIdx && !camp.v113Finale && camp.heroes.zenith ? `<div class="card newhires"><h3>Two new hires: Zenith and Drizzle</h3><div class="grid2">${['zenith', 'drizzle'].map(id => { const hh = camp.heroes[id]; return `<div class="mini" style="border-color:${hh.color}66"><span class="e">${heroFaceHTML(hh, 24, { cls: "e", offHTML: hh.emoji })}</span><div><b>${esc(hh.codename)}</b> <span class="pill">arrived at LV ${hh.joinLevel || heroLevel(hh)}</span><small>${hh.stats.map((v, i) => STATS[i] + v).join(' ')}</small><small>${hh.powers.map(p => POWERS[p].name).join(', ')}</small></div></div>`; }).join('')}</div></div>` : ''}
    ${camp.v113Finale ? `<div class="note warn">This save was in the middle of the Shift 8 finale from v1.13.0. Resume it with the old rules (no Zenith, Drizzle or Solstice), or restart Shift 8 with the new rules.</div><button class="btn pri" data-a="go">Resume Finale (v1.13.0 rules)</button><button class="btn" data-a="newrules">Restart Shift 8 (new rules)</button>` : '<button class="btn pri" data-a="go">START SHIFT</button>'}<button class="btn ghost" data-a="title">TITLE</button>`, s => {
-    s.querySelector('[data-a=go]').onclick = () => { Sfx.init(); beginShift(); };
+    s.querySelector('[data-a=go]').onclick = () => { Sfx.init(); if (idx === 0 && !camp.dailyKey && !camp._startAdShown && typeof StoreBridge !== 'undefined' && typeof storeHasAds === 'function' && storeHasAds()) { camp._startAdShown = true; StoreBridge.showInterstitial('Campaign Start').then(() => beginShift()); } else beginShift(); };
     setTimeout(() => rookEasyCheck(camp, idx), 80); // v1.40.0
     const nr = s.querySelector('[data-a=newrules]'); if (nr) nr.onclick = () => confirmBox('Restart Shift 8 (new rules)', 'Shift 8 restarts from 20:00 with v1.14.0 rules: Zenith and Drizzle join first (spend their points), and Solstice can arrive. You cannot go back to the v1.13.0 rules for this finale.', 'RESTART', () => { restartFinaleNewRules(camp); saveCamp(); showBrief(); }); s.querySelector('[data-a=title]').onclick = showTitle; });
 }
@@ -8556,7 +8575,7 @@ function showSummary() {
    ${res.bossPenalty ? `<div class="card boss-pen"><h3>☠ Boss still standing</h3><p class="txt">${esc(bossName(S))} wasn't beaten by ${v145('overtime') ? 'the end of the shift' : '02:00'} (${res.bossPenalty.bossHP} left). Shift score halved: ${res.bossPenalty.raw} → <b>${res.bossPenalty.score}</b> pts. Grade set to <b>D</b> (would have been ${res.bossPenalty.rawGrade}).</p></div>` : ''}
    ${res.nm && typeof nmSummaryHTML === 'function' ? nmSummaryHTML(S, res.nm) : ''}${injuryReportHTML(camp, res.injuryReport || [])}
    <div class="email">${esc(EMAILS[res.grade])}</div>
-   <button class="btn pri" data-a="next">${camp.dailyKey ? 'DONE' : 'CONTINUE'}</button>`, s => { s.querySelector('[data-a=next]').onclick = () => camp.dailyKey ? showCampaignMode() : routeCamp(); });
+   <button class="btn pri" data-a="next">${camp.dailyKey ? 'DONE' : 'CONTINUE'}</button>`, s => { s.querySelector('[data-a=next]').onclick = () => { if (camp.dailyKey) { showCampaignMode(); return; } const cap = typeof storeCampaignCap === 'function' ? storeCampaignCap() : CONFIG.campaignShifts; if (camp.shiftIdx < cap && typeof StoreBridge !== 'undefined' && typeof storeHasAds === 'function' && storeHasAds()) { StoreBridge.showInterstitial('Between Shifts').then(() => routeCamp()); } else routeCamp(); }; });
   UI.S = null;
 }
 function confirmBox(title, text, okLabel, onOk, cancelLabel) { openModal('confirm', m => { const P = sheetParts(m, `<h2>${title}</h2>`, `<p class="txt">${text}</p>`, `<button class="btn ghost" data-a="no">${cancelLabel || 'BACK'}</button><button class="btn pri" data-a="yes">${okLabel}</button>`); P.F.querySelector('[data-a=no]').onclick = () => closeModal(); P.F.querySelector('[data-a=yes]').onclick = () => { closeModal(); onOk(); }; }); }
@@ -8600,10 +8619,10 @@ function showTraining() {
 function showEnd() {
   const camp = UI.camp; camp.phase = 'end'; if (typeof proCountEnd === 'function') proCountEnd(camp); /* v1.59.0: a Story campaign reached its ending: unlocks SKIP on prologues */ saveCamp(); const t = camp.totals; const gp = camp.grades.reduce((a, g) => a + CONFIG.gradePoints[g], 0) / Math.max(1, camp.grades.length); const fg = gp >= 3.5 ? 'S' : gp >= 2.5 ? 'A' : gp >= 1.5 ? 'B' : gp >= 0.5 ? 'C' : 'D';
   if (fg === 'S') FX.confetti();
-  showScreen(`<div class="logo" style="font-size:32px;margin-top:2vh">CAMPAIGN COMPLETE</div><div class="card"><div class="grade ${fg}">${fg}</div><p class="tag">Final agency rank ${camp.rank}: ${CONFIG.rankNames[camp.rank - 1]}</p>${diffPill(campDiffKey(camp)) ? `<p class="tag end-diff">${diffPill(campDiffKey(camp))}</p>` : ''}
+  const isDemoEnd = typeof storeIsDemo === "function" && storeIsDemo(); if (isDemoEnd) { camp.demoEnd = true; saveCamp(); } showScreen(`<div class="logo" style="font-size:32px;margin-top:2vh">${isDemoEnd ? "DEMO COMPLETE · SHIFTS 1–4" : "CAMPAIGN COMPLETE"}</div><div class="card"><div class="grade ${fg}">${fg}</div><p class="tag">Final agency rank ${camp.rank}: ${CONFIG.rankNames[camp.rank - 1]}</p>${diffPill(campDiffKey(camp)) ? `<p class="tag end-diff">${diffPill(campDiffKey(camp))}</p>` : ''}
    <table class="sum"><tr><td>Total score</td><td>${t.score}</td></tr><tr><td>Successes</td><td>${t.success}</td></tr><tr><td>Failures</td><td>${t.fail}</td></tr><tr><td>Missed</td><td>${t.missed}</td></tr><tr><td>Perfect Picks</td><td>${t.perfect}</td></tr><tr><td>Hacks</td><td>${t.hacks}</td></tr><tr><td>Injuries</td><td>${t.injuries || 0}</td></tr><tr><td>XP</td><td>${t.xp}</td></tr><tr><td>Shift grades</td><td>${camp.grades.join(' ')}</td></tr></table>${camp.finale && camp.finale.rogue && camp.finale.bossId && heroDef(camp.finale.bossId) ? `<p class="txt rogue-end">☠ Shift 8 rogue: <b>${esc(heroDef(camp.finale.bossId).codename)}</b> ${camp.finale.won ? 'stood down.' : 'got away.'} ${esc((camp.rogue && camp.rogue.motive) || '')}</p>` : ''}</div>
    <div class="email">From: R. Halvorsen\nSubject: Review period complete\n\n${fg === 'S' || fg === 'A' ? 'The board voted to keep the agency open. They also voted to put your photo in the lobby. It is slightly crooked. That is on purpose.' : fg === 'B' ? 'The agency survives another quarter. That is a win in this economy.' : 'We are... still open? Somehow? I will take it. Please read the manual next time.'}</div>
-   <button class="btn pri" data-a="new">NEW CAMPAIGN</button><button class="btn ghost" data-a="title">TITLE</button>`, s => { s.querySelector('[data-a=new]').onclick = () => { UI.camp = newCampaign(0); saveCamp(); routeCamp(); }; s.querySelector('[data-a=title]').onclick = showTitle; if (typeof hsCampEnd === 'function') hsCampEnd(camp, s); /* v1.63.0 High Scores */ if (typeof progCampEnd === 'function') progCampEnd(camp, s); /* v1.64.0 unlocks */ });
+   <button class="btn pri" data-a="new">NEW CAMPAIGN</button><button class="btn ghost" data-a="title">TITLE</button>`, s => { s.querySelector('[data-a=new]').onclick = () => { UI.camp = newCampaign(0); saveCamp(); routeCamp(); }; s.querySelector('[data-a=title]').onclick = showTitle; if (typeof hsCampEnd === 'function') hsCampEnd(camp, s); /* v1.63.0 High Scores */ if (typeof progCampEnd === 'function') progCampEnd(camp, s); /* v1.64.0 unlocks */ if (!camp._endAdShown) { camp._endAdShown = true; if (typeof StoreBridge !== 'undefined' && typeof storeHasAds === 'function' && storeHasAds()) { setTimeout(() => StoreBridge.showInterstitial('Campaign End').then(() => { if (isDemoEnd && typeof openDemoUpgradeSplash === 'function') openDemoUpgradeSplash(); }), 300); } else if (isDemoEnd && typeof openDemoUpgradeSplash === 'function') { setTimeout(() => openDemoUpgradeSplash(), 300); } } });
 }
 
 /* ---------- bus wiring ---------- */
@@ -8697,7 +8716,7 @@ function frame(now) {
       if (UI.shiftOverPending && !UI.modals.length && !UI.hack) {
         if (typeof kickRevealQueue === 'function' && RevealPop && RevealPop.q.length) { kickRevealQueue(); }
         else if (typeof nmFailureDue === 'function' && nmFailureDue(S)) { UI.shiftOverPending = false; nmFailureShow(S, () => { if (UI.S === S) showSummary(); }); } // v1.61.0: FAILURE red fade, then the summary
-        else { UI.shiftOverPending = false; if (S.inf && typeof showInfOver === 'function') showInfOver(); else showSummary(); }
+        else { UI.shiftOverPending = false; if (S.inf) { if (typeof storeHandleInfOver === 'function') storeHandleInfOver(); else if (typeof showInfOver === 'function') showInfOver(); } else showSummary(); }
       }
       else if (UI.shiftOverPending && UI.modals.length && UI.modals[0].kind !== 'review' && UI.modals[0].kind !== 'levelup' && UI.modals[0].kind !== 'powerreveal') { closeModal(); }
     }
@@ -9743,6 +9762,7 @@ function infBegin(camp, resumed) {
   UI.S = startInfinite(camp); mapStyleForce(infIsDay(UI.S.infStage) ? 'daycity' : 'nightcity', false);
   if (typeof titleArtUnmount === 'function') titleArtUnmount(); UI.screen = 'game'; UI.userPaused = false; UI.shiftOverPending = false; $('screen').classList.add('hidden'); $('game').classList.remove('hidden'); $('game').classList.add('inf-run');
   $('radio').innerHTML = ''; $('toasts').innerHTML = ''; $('queue')._sig = null; buildRoster(); updateRoster(); updateQueue(); updateTop();
+  if (!resumed && typeof StoreBridge !== 'undefined' && typeof storeHasAds === 'function' && storeHasAds()) { StoreBridge.showInterstitial('Infinite Start'); }
   const ck = infClock(UI.S);
   if (resumed) radioLog(null, `♾ Resumed from checkpoint · ${infStageLabel(UI.S.infStage)} · Day ${ck.day} ${ck.text} · City ${UI.S.finale.city}/${UI.S.finale.cityMax}`, 'ramp');
   else { radioLog(null, `♾ ${infModeName()} begins · 🌙 18:00 · Night City · City ${CONFIG.infinite.cityMax}. Survive as long as you can.`, 'ramp'); infSaveCheckpoint(); }
@@ -9810,7 +9830,7 @@ function showInfOver() { const camp = UI.camp, S = UI.S, r = (camp && camp.inf &
    ${b ? `<p class="tag">♾ Best run: ${infBestDur(b)} · Stage ${b.stage + 1} · score ${b.score}</p>` : ''}</div>
    <button class="btn pri inf-btn" data-a="again">♾ NEW ${infModeName().toUpperCase()}</button><button class="btn ghost" data-a="title">TITLE</button>`, s => {
     s.querySelector('[data-a=again]').onclick = () => { UI.S = null; UI.camp = null; showInfCrew(); };
-    s.querySelector('[data-a=title]').onclick = () => { UI.S = null; UI.camp = null; showTitle(); }; if (typeof hsInfEnd === 'function') hsInfEnd(camp, r, s); /* v1.63.0 High Scores */ }); }
+    s.querySelector('[data-a=title]').onclick = () => { UI.S = null; UI.camp = null; showTitle(); }; if (typeof hsInfEnd === 'function') hsInfEnd(camp, r, s); /* v1.63.0 High Scores */ if (camp && !camp._infEndAdShown && typeof StoreBridge !== 'undefined' && typeof storeHasAds === 'function' && storeHasAds()) { camp._infEndAdShown = true; setTimeout(() => StoreBridge.showInterstitial('Infinite End'), 300); } }); }
 
 /* ---- How to play ---- */
 function infHelpHTML(sec) { const I = CONFIG.infinite, losses = Math.ceil(I.cityMax / I.cityHit);
@@ -10075,9 +10095,10 @@ function showSettings(keepScroll) {
    ${typeof proSettingsHTML === 'function' ? proSettingsHTML() : ''}
    <div class="card set-sec" data-sec="help"><h3>❓ Help</h3><div class="row"><button class="btn" data-a="help">HOW TO PLAY</button></div></div>
    ${typeof progResetHTML === 'function' ? progResetHTML() : ''}
-   <div class="card set-sec" data-sec="about"><h3>ℹ️ About</h3><div class="tglrow"><span id="setVerLbl">Night Desk ${esc(ndVersionLabel())} · works offline</span></div>
+   <div class="card set-sec" data-sec="about"><h3>ℹ️ About</h3><div class="tglrow"><span id="setVerLbl">Night Desk ${esc(ndVersionLabel())} · works offline</span></div>${typeof storeSettingsAboutHTML === "function" ? storeSettingsAboutHTML() : ""}
     <div class="row set-about"><button class="btn small ghost" data-a="credits">CREDITS</button><button class="btn small ghost hidden" data-a="install">📲 INSTALL APP</button></div>
     <p class="txt set-small">An original game. All characters are fictional.</p></div>
+   ${typeof storeDevHTML === "function" ? storeDevHTML() : ""}
    <button class="btn ghost" data-a="back">BACK</button>`, s => {
     s.firstElementChild.classList.add('settings150'); if (typeof progResetBind === 'function') progResetBind(s);
     const reopen = () => { if (UI.settingsOpen && UI.screen === 'menu' && $('screen').querySelector('.settings150')) showSettings(true); };
@@ -10098,6 +10119,7 @@ function showSettings(keepScroll) {
       try { Sfx.click(); } catch (e) { } b.classList.toggle('on', !!on); });
     const ib = s.querySelector('[data-a=install]'); if (window._deferredInstall) { ib.classList.remove('hidden'); ib.onclick = () => { window._deferredInstall.prompt(); window._deferredInstall = null; ib.classList.add('hidden'); }; }
     s.querySelectorAll('[data-bfreq]').forEach(x => x.onclick = () => { const m = x.dataset.bfreq; UI.settings.banter = m !== 'off'; UI.settings.banterFreq = m; saveSettings(); try { Sfx.click(); } catch (e) { } const tg = s.querySelector('[data-tg=banter]'); if (tg) tg.classList.toggle('on', UI.settings.banter); s.querySelectorAll('[data-bfreq]').forEach(y => { const act = y.dataset.bfreq === m; y.classList.toggle('pri', act); y.classList.toggle('ghost', !act); y.setAttribute('aria-pressed', String(act)); }); if (typeof banterRender === 'function') banterRender(); });
+    if (typeof storeSettingsBind === 'function') storeSettingsBind(s);
     s.querySelector('[data-a=back]').onclick = () => { Sfx.click(); UI.settingsOpen = false; showTitle(); };
     if (sc) $('screen').scrollTop = sc;
   });
@@ -10124,11 +10146,12 @@ function campSaveSummary(save) {
 function showTitle151(save) {
   const cp = typeof infLoadCheckpoint === 'function' ? infLoadCheckpoint() : null;
   const infLk = typeof progInfOpen === 'function' && !progInfOpen(); /* v1.64.0 lock */
-  const infLine = infLk ? '🔒 ' + PROG_HINT.inf : cp ? 'Saved run: ' + infCpLabel(cp) : 'One endless shift · always random';
+  const infLine = infLk ? ('🔒 ' + ((typeof storeIsDemo === 'function' && storeIsDemo()) ? 'Full Version' : PROG_HINT.inf)) : cp ? 'Saved run: ' + infCpLabel(cp) : 'One endless shift · always random';
   showScreen(`<div class="logo">NIGHT<span>DESK</span></div><div class="tag">Dispatch reformed ex-villains. Save the city. Survive the shift.</div>
    <button class="btn pri" data-a="camp">📘 CAMPAIGN MODE<small>${esc(campTitleLine(save))}</small></button>
    <button class="btn inf-btn${infLk ? ' locked' : ''}" data-a="infmode"${infLk ? ' aria-disabled="true"' : ''}>${infLk ? '🔒' : '♾'} INFINITE DISPATCH MODE<small>${esc(infLine)}</small></button>
    <div class="row title150-row"><button class="btn" data-a="codex">🦸 HEROES</button><button class="btn" data-a="settings">⚙️ SETTINGS</button></div>
+   ${typeof storeTitleBtnHTML === "function" ? storeTitleBtnHTML() : ""}
    ${UI.saveError ? `<div class="note warn">⚠ Your saved campaign could not be read, so it was set aside (a copy is kept). Start a new campaign.</div>` : UI.migrated ? `<div class="note good">✔ Your save was upgraded to v1.5 (backup saved). Your crew and progress are kept. New campaigns can now be Hero Selection, Random Heroes or Original Crew.</div>` : ''}
    <div class="verrow"><div class="tag ver" id="verLbl">Version ${esc(ndVersionLabel())}</div></div>`, s => {
     s.firstElementChild.classList.add('title151');
@@ -10137,6 +10160,7 @@ function showTitle151(save) {
     s.querySelector('[data-a=infmode]').onclick = () => { Sfx.init(); if (infLk && !progInfOpen()) { progLockedTap('inf'); return; } Sfx.click(); showInfiniteMode(); };
     s.querySelector('[data-a=codex]').onclick = () => { Sfx.init(); Sfx.click(); openCodex(); };
     s.querySelector('[data-a=settings]').onclick = () => { Sfx.init(); Sfx.click(); showSettings(); };
+    const stb = s.querySelector('[data-a=store]'); if (stb) stb.onclick = () => { Sfx.init(); Sfx.click(); if (typeof openStoreModal === 'function') openStoreModal(); };
   });
 }
 function showCampaignMode() {
@@ -10812,14 +10836,14 @@ function progInit() { if (PROG_STATE) return PROG_STATE; let p = progRead();
 function progP() { return PROG_STATE || progInit(); }
 function progDev() { try { return typeof devMode === 'function' && devMode(); } catch (e) { return false; } }
 function progFree() { return !progOn() || progDev(); }
-function progDiffOpen(d) { if (progFree()) return true; const p = progP(); return d === 'easy' || (d === 'normal' && !!p.normal) || (d === 'hard' && !!p.hard); }
-function progModeOpen(ms) { if (progFree()) return true; return ms !== 'legacy' || !!progP().random; }
-function progInfOpen() { if (progFree()) return true; return !!progP().inf; }
+function progDiffOpen(d) { if (typeof storeIsDemo === 'function' && storeIsDemo()) return d === 'easy'; if (typeof storeModeOn === 'function' && storeModeOn() && !storeIsDemo()) return true; if (progFree()) return true; const p = progP(); return d === 'easy' || (d === 'normal' && !!p.normal) || (d === 'hard' && !!p.hard); }
+function progModeOpen(ms) { if (typeof storeModeOn === 'function' && storeModeOn() && !storeIsDemo()) return true; if (progFree()) return true; return ms !== 'legacy' || !!progP().random; }
+function progInfOpen() { if (typeof storeIsDemo === 'function' && storeIsDemo()) return false; if (typeof storeModeOn === 'function' && storeModeOn() && !storeIsDemo()) return true; if (progFree()) return true; return !!progP().inf; }
 const PROG_HINT = { normal: 'Complete Easy Story to unlock', random: 'Complete Easy Story to unlock', hard: 'Finish Normal with an A to unlock', inf: 'Finish Hard with an A to unlock' };
 function progBestDiff(d) { if (progDiffOpen(d)) return d; return ['hard', 'normal', 'easy'].find(progDiffOpen) || 'easy'; }
 /* start refuses a locked difficulty / call mode */
 function progStartOK(dk, ms) { if (!progDiffOpen(dk)) { toast('🔒 ' + PROG_HINT[dk]); return false; } if (!progModeOpen(ms)) { toast('🔒 Random calls: ' + PROG_HINT.random); return false; } return true; }
-function progLockedTap(k) { try { Sfx.click(); } catch (e) { } toast('🔒 ' + (PROG_HINT[k] || 'Locked')); }
+function progLockedTap(k) { try { Sfx.click(); } catch (e) { } if (typeof storeIsDemo === 'function' && storeIsDemo() && (k === 'normal' || k === 'hard' || k === 'inf')) { if (typeof openStoreModal === 'function') openStoreModal(k === 'inf' ? 'Infinite Dispatch Mode is included in the Full Version.' : 'Normal & Hard difficulties are included in the Full Version.'); return; } toast('🔒 ' + (PROG_HINT[k] || 'Locked')); }
 const PROG_LABEL = { random: '🎲 Random Calls campaigns', normal: '⚖ Normal difficulty (Story and Random)', hard: '💀 Hard difficulty (Story and Random)', inf: '♾ Infinite Dispatch mode' };
 function progGrade(camp) { if (typeof hsCampGrade === 'function') return hsCampGrade(camp); const g = (camp && camp.grades) || []; const gp = g.reduce((a, x) => a + (CONFIG.gradePoints[x] || 0), 0) / Math.max(1, g.length); return gp >= 3.5 ? 'S' : gp >= 2.5 ? 'A' : gp >= 1.5 ? 'B' : gp >= 0.5 ? 'C' : 'D'; }
 /* CAMPAIGN COMPLETE: record what this finished run earns (once per campaign) and show the UNLOCKED! card */
@@ -10828,7 +10852,7 @@ function progCampEnd(camp, root) {
   let fresh = false;
   if (!camp.progDone) { camp.progDone = 1; const nw = [];
     if (!camp.autoUsed) { const p = progP(), d = campDiffKey(camp), story = camp.missionSet !== 'legacy', g = progGrade(camp), good = g === 'S' || g === 'A';
-      if (d === 'easy' && story) { if (!p.random) { p.random = true; nw.push('random'); } if (!p.normal) { p.normal = true; nw.push('normal'); } }
+      if (d === 'easy' && story) { if (!p.random) { p.random = true; nw.push('random'); } if (!p.normal && !(typeof storeIsDemo === 'function' && storeIsDemo())) { p.normal = true; nw.push('normal'); } }
       if (d === 'normal' && good && !p.hard) { p.hard = true; nw.push('hard'); }
       if (d === 'hard' && good && !p.inf) { p.inf = true; nw.push('inf'); }
       if (nw.length) progSave(p); }
@@ -10852,10 +10876,10 @@ function progResetFinal() {
     const go = () => { const v = String(inp.value || '').trim().toLowerCase(); closeModal(); if (v === 'reset') { progWipe(); return; } UI.settingsOpen = false; showTitle(); };
     P.F.querySelector('[data-a=confirm]').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
     setTimeout(() => { try { inp.focus(); } catch (e) { } }, 60); }); }
-function progWipeKeys() { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('nightdesk.') === 0 && k !== 'nightdesk.dev.v1') out.push(k); } } catch (e) { } return out; }
+function progWipeKeys() { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('nightdesk.') === 0 && k !== 'nightdesk.dev.v1' && k !== 'nightdesk.store.v1') out.push(k); } } catch (e) { } return out; }
 function progWipe(noReload) { Store.off = true; /* nothing may write a key back while the page unloads */
   progWipeKeys().forEach(k => { try { localStorage.removeItem(k); } catch (e) { } });
-  try { Object.keys(Store.mem || {}).forEach(k => { if (k !== 'nightdesk.dev.v1') delete Store.mem[k]; }); } catch (e) { }
+  try { Object.keys(Store.mem || {}).forEach(k => { if (k !== 'nightdesk.dev.v1' && k !== 'nightdesk.store.v1') delete Store.mem[k]; }); } catch (e) { }
   try { sessionStorage.removeItem('nd-sw-autoreload'); } catch (e) { }
   PROG_STATE = null; if (!noReload) location.reload(); }
 
@@ -11861,6 +11885,7 @@ function dailyCrew(key) {
   } catch (e) { return LEGACY_POOL.slice(); }
 }
 function dailyCardHTML() {
+  if (typeof storeIsDemo === 'function' && storeIsDemo()) return '<button class="btn ghost locked" data-a="daily" aria-disabled="true">🔒 TONIGHT\'S DISPATCH (Daily Shift)<small>Full Version</small></button>';
   const k = dailyDateKey(), o = dailyLoad(), today = o.history[k];
   const sub = today
     ? ('Best today: ' + today.grade + ' (' + today.score + ' pts) · Streak: ' + (o.streak | 0) + 'd')
@@ -11868,6 +11893,7 @@ function dailyCardHTML() {
   return '<button class="btn daily-btn" data-a="daily">📅 TONIGHT\'S DISPATCH (Daily Shift)<small>' + esc(sub) + '</small></button>';
 }
 function openDailyModal() {
+  if (typeof storeIsDemo === 'function' && storeIsDemo()) { if (typeof openStoreModal === 'function') openStoreModal("Tonight's Dispatch (Daily Shift) is included in the Full Version."); return; }
   const k = dailyDateKey(), seed = dailySeed(k), pool = dailyCrew(k), o = dailyLoad(), today = o.history[k];
   openModal('daily', m => {
     const crewHTML = pool.map(id => { const d = heroDef(id); return d ? '<span class="pill" style="border-color:' + d.color + '">' + heroFaceHTML(d, 16, { offHTML: d.emoji }) + ' ' + esc(d.codename) + '</span>' : ''; }).join(' ');
@@ -12130,11 +12156,13 @@ function remixActiveCount() {
   return REMIX_MODS.filter(m => o[m.id]).length;
 }
 function remixButtonHTML() {
+  if (typeof storeIsDemo === 'function' && storeIsDemo()) return '<button class="btn ghost locked" data-a="remix" aria-disabled="true">🔒 NIGHT DESK REMIX<small>Full Version</small></button>';
   const open = remixUnlocked(), n = remixActiveCount();
   if (!open) return '<button class="btn ghost locked" data-a="remix" aria-disabled="true">🔒 NIGHT DESK REMIX<small>Complete Hard Story to unlock optional shift modifiers</small></button>';
   return '<button class="btn remix-btn" data-a="remix">🎛 NIGHT DESK REMIX<small>' + (n ? (n + ' modifier' + (n === 1 ? '' : 's') + ' active') : 'Optional challenge modifiers (all off)') + '</small></button>';
 }
 function openRemixModal() {
+  if (typeof storeIsDemo === 'function' && storeIsDemo()) { if (typeof openStoreModal === 'function') openStoreModal('Night Desk Remix is included in the Full Version.'); return; }
   if (!remixUnlocked()) { toast('🔒 Complete Hard Story to unlock Night Desk Remix.'); return; }
   const render = () => {
     const o = remixLoad();
@@ -12184,6 +12212,11 @@ if (typeof Bus !== 'undefined' && Bus.on) {
 
   window.ndHandleBackButton = function () {
     try {
+      // 0. store ad & demo upgrade splash overlays
+      const adOv = document.getElementById('ndAdOverlay');
+      if (adOv) { const cb = adOv.querySelector('[data-a=adclose],[data-a=adcancel]'); if (cb && !cb.disabled) click(cb); return true; }
+      const spl = document.getElementById('ndDemoSplash');
+      if (spl) { if (typeof closeDemoUpgradeSplash === 'function') closeDemoUpgradeSplash(true); else { spl.remove(); showTitle(); } return true; }
       // 1. overlays above everything
       const fin = document.querySelector('.ach-fin');
       if (fin) { const ok = fin.querySelector('[data-a=ok]'); if (ok) click(ok); else fin.remove(); return true; }
@@ -12233,5 +12266,438 @@ if (typeof Bus !== 'undefined' && Bus.on) {
   window.addEventListener('pagehide', () => window.ndOnAppPause());
   window.addEventListener('pageshow', () => { if (!document.hidden) window.ndOnAppResume(); });
 })();
+
+/* ================= v1.69.0 STORE / DEMO / ADS / IAP LAYER =================
+   UI & platform shell only: zero changes to base gameplay engine, odds, decks, or scoring.
+   Web / GitHub Pages build keeps STORE_MODE = false (free & unrestricted, no ads, no demo caps).
+   Native Android / iOS Capacitor builds enable STORE_MODE = true automatically. */
+const STORE_KEY = 'nightdesk.store.v1';
+const STORE_DEMO_SHIFTS = 4;
+const INF_MAX_CONTINUES = 1;
+const STORE_SKUS = {
+  unlock_full:    { id: 'unlock_full',    tier: 'full',   title: 'Full Version (With Ads)', price: 'Price TBD', desc: 'Unlocks all 8 campaign shifts, Normal & Hard difficulties, Infinite Dispatch, Daily Shift Challenge, and Night Desk Remix. Includes ads between shifts.' },
+  unlock_adfree:  { id: 'unlock_adfree',  tier: 'adfree', title: 'Ad-Free Edition',         price: 'Price TBD', desc: 'Everything in the Full Version with zero ads anywhere — plus free Ad-Free Continue in Infinite Dispatch.' },
+  upgrade_adfree: { id: 'upgrade_adfree', tier: 'adfree', title: 'Upgrade to Ad-Free',      price: 'Price TBD', desc: 'Removes all ads from your Full Version and enables Ad-Free Continue in Infinite Dispatch.' },
+};
+
+function storeModeOn() {
+  try {
+    if (window.ND_STORE_MODE === true) return true;
+    if (window.ND_STORE_MODE === false) return false;
+    if (typeof devMode === 'function' && devMode() && localStorage.getItem('nightdesk.dev.storemode') === '1') return true;
+    if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) return true;
+  } catch (e) { }
+  return false;
+}
+
+function storeRead() {
+  try {
+    const raw = Store.get(STORE_KEY);
+    const o = raw ? JSON.parse(raw) : null;
+    if (o && (o.tier === 'demo' || o.tier === 'full' || o.tier === 'adfree')) return o;
+  } catch (e) { }
+  return { v: 1, tier: 'demo', sku: null, at: 0 };
+}
+
+function storeSave(o) {
+  try { Store.set(STORE_KEY, JSON.stringify(Object.assign({ v: 1 }, o))); } catch (e) { }
+}
+
+function storeTier() {
+  if (!storeModeOn()) return 'web';
+  return storeRead().tier || 'demo';
+}
+
+function storeSetTier(tier, sku) {
+  if (tier !== 'demo' && tier !== 'full' && tier !== 'adfree') return;
+  storeSave({ v: 1, tier, sku: sku || null, at: Date.now() });
+}
+
+function storeIsDemo()   { return storeModeOn() && storeTier() === 'demo'; }
+function storeIsFull()   { return storeModeOn() && storeTier() === 'full'; }
+function storeIsAdFree() { return storeModeOn() && storeTier() === 'adfree'; }
+function storeHasAds()   { return storeModeOn() && storeTier() !== 'adfree'; }
+function storeCampaignCap() { return storeIsDemo() ? STORE_DEMO_SHIFTS : CONFIG.campaignShifts; }
+
+function storeOnline() {
+  try { return navigator.onLine !== false; } catch (e) { return true; }
+}
+
+function storeRefreshCurrentScreen() {
+  try {
+    if (UI.screen !== 'menu') return;
+    const scr = $('screen'); if (!scr) return;
+    if (scr.querySelector('.title151') || scr.querySelector('.title150')) { showTitle(); return; }
+    if (scr.querySelector('.camp151')) { showCampaignMode(); return; }
+    if (scr.querySelector('.inf151')) { showInfiniteMode(); return; }
+    if (scr.querySelector('.settings150')) { showSettings(true); return; }
+  } catch (e) { }
+}
+
+/* ---------- StoreBridge: clean Phase 2 seam for @capacitor-community/admob + @revenuecat/purchases-capacitor ---------- */
+const StoreBridge = {
+  _adActive: false,
+  _adLog: [],
+
+  showInterstitial(placement) {
+    if (!storeHasAds()) return Promise.resolve(false);
+    if (!storeOnline()) {
+      this._adLog.push({ type: 'interstitial', placement, status: 'offline-skip', at: Date.now() });
+      return Promise.resolve(false);
+    }
+    if (this._adActive) return Promise.resolve(false);
+    this._adActive = true;
+    UI.adOpen = true;
+    try { if (typeof window.ndOnAppPause === 'function') window.ndOnAppPause(); } catch (e) { }
+
+    const finish = (shown) => {
+      this._adActive = false;
+      UI.adOpen = false;
+      this._adLog.push({ type: 'interstitial', placement, status: shown ? 'shown' : 'skipped', at: Date.now() });
+      try { if (typeof window.ndOnAppResume === 'function') window.ndOnAppResume(); } catch (e) { }
+    };
+
+    if (window.NDNativeAds && typeof window.NDNativeAds.showInterstitial === 'function') {
+      return Promise.resolve(window.NDNativeAds.showInterstitial(placement))
+        .then(r => { finish(!!r); return !!r; })
+        .catch(() => { finish(false); return false; });
+    }
+
+    return new Promise(resolve => {
+      const prev = document.getElementById('ndAdOverlay'); if (prev) prev.remove();
+      const el = h('div', 'nd-ad-ov'); el.id = 'ndAdOverlay'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Test Ad');
+      const sec = (typeof window.ND_TEST_AD_MS === 'number') ? Math.max(0, window.ND_TEST_AD_MS) : 2000;
+      el.innerHTML = '<div class="nd-ad-card">'
+        + '<div class="nd-ad-badge">TEST INTERSTITIAL AD</div>'
+        + '<h2 class="nd-ad-title">' + esc(placement) + '</h2>'
+        + '<p class="txt nd-ad-sub">Phase 1 simulated ad placement. Real Google AdMob interstitials will play here in Phase 2.</p>'
+        + '<div class="nd-ad-box"><span>📺 Ad Preview (' + esc(placement) + ')</span></div>'
+        + '<button class="btn pri nd-ad-close" data-a="adclose" disabled>Close in 2s…</button>'
+        + '</div>';
+      document.body.appendChild(el);
+      const btn = el.querySelector('[data-a=adclose]');
+      let done = false;
+      const close = () => {
+        if (done) return; done = true;
+        clearInterval(iv); clearTimeout(tm);
+        el.remove();
+        finish(true);
+        resolve(true);
+      };
+      btn.onclick = close;
+      const t0 = Date.now();
+      const iv = setInterval(() => {
+        const rem = Math.max(0, Math.ceil((sec - (Date.now() - t0)) / 1000));
+        if (rem > 0) btn.textContent = 'Close in ' + rem + 's…';
+      }, 250);
+      const tm = setTimeout(() => {
+        clearInterval(iv);
+        btn.disabled = false;
+        btn.textContent = 'CLOSE AD ✕';
+      }, sec);
+    });
+  },
+
+  showRewarded(placement) {
+    if (!storeModeOn() || storeIsAdFree()) return Promise.resolve(true);
+    if (!storeOnline()) {
+      this._adLog.push({ type: 'rewarded', placement, status: 'offline', at: Date.now() });
+      try { toast('📡 Connect to the internet to watch an ad.'); } catch (e) { }
+      return Promise.resolve(false);
+    }
+    if (this._adActive) return Promise.resolve(false);
+    this._adActive = true;
+    UI.adOpen = true;
+    try { if (typeof window.ndOnAppPause === 'function') window.ndOnAppPause(); } catch (e) { }
+
+    const finish = (rewarded) => {
+      this._adActive = false;
+      UI.adOpen = false;
+      this._adLog.push({ type: 'rewarded', placement, status: rewarded ? 'rewarded' : 'canceled', at: Date.now() });
+      try { if (typeof window.ndOnAppResume === 'function') window.ndOnAppResume(); } catch (e) { }
+    };
+
+    if (window.NDNativeAds && typeof window.NDNativeAds.showRewarded === 'function') {
+      return Promise.resolve(window.NDNativeAds.showRewarded(placement))
+        .then(r => { finish(!!r); return !!r; })
+        .catch(() => { finish(false); return false; });
+    }
+
+    return new Promise(resolve => {
+      const prev = document.getElementById('ndAdOverlay'); if (prev) prev.remove();
+      const el = h('div', 'nd-ad-ov'); el.id = 'ndAdOverlay'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Test Rewarded Ad');
+      const sec = (typeof window.ND_TEST_REWARD_MS === 'number') ? Math.max(0, window.ND_TEST_REWARD_MS) : 3000;
+      el.innerHTML = '<div class="nd-ad-card">'
+        + '<div class="nd-ad-badge rew">TEST REWARDED AD</div>'
+        + '<h2 class="nd-ad-title">' + esc(placement) + '</h2>'
+        + '<p class="txt nd-ad-sub">Watch to restore City health to 100% and continue your Infinite Dispatch run.</p>'
+        + '<div class="nd-ad-box"><span>🎬 Rewarded Video Preview</span></div>'
+        + '<div class="row nd-ad-row">'
+        + '<button class="btn ghost" data-a="adcancel">CANCEL</button>'
+        + '<button class="btn pri" data-a="adclaim" disabled>Reward in 3s…</button>'
+        + '</div></div>';
+      document.body.appendChild(el);
+      const cancelBtn = el.querySelector('[data-a=adcancel]');
+      const claimBtn = el.querySelector('[data-a=adclaim]');
+      let done = false;
+      const close = (rewarded) => {
+        if (done) return; done = true;
+        clearInterval(iv); clearTimeout(tm);
+        el.remove();
+        finish(rewarded);
+        resolve(rewarded);
+      };
+      cancelBtn.onclick = () => close(false);
+      claimBtn.onclick = () => close(true);
+      const t0 = Date.now();
+      const iv = setInterval(() => {
+        const rem = Math.max(0, Math.ceil((sec - (Date.now() - t0)) / 1000));
+        if (rem > 0) claimBtn.textContent = 'Reward in ' + rem + 's…';
+      }, 250);
+      const tm = setTimeout(() => {
+        clearInterval(iv);
+        claimBtn.disabled = false;
+        claimBtn.textContent = '✓ CLAIM REWARD & CONTINUE';
+      }, sec);
+    });
+  },
+
+  purchase(skuId) {
+    const sku = STORE_SKUS[skuId];
+    if (!sku) return Promise.resolve({ ok: false, error: 'unknown_sku' });
+    if (window.NDNativeIAP && typeof window.NDNativeIAP.purchase === 'function') {
+      return Promise.resolve(window.NDNativeIAP.purchase(skuId)).then(res => {
+        if (res && res.ok && res.tier) { storeSetTier(res.tier, skuId); storeRefreshCurrentScreen(); }
+        return res || { ok: false };
+      }).catch(e => ({ ok: false, error: String(e) }));
+    }
+    storeSetTier(sku.tier, skuId);
+    try { Sfx.chime(); } catch (e) { }
+    try { toast('✔ Unlocked: ' + sku.title + ' (Test Mode)'); } catch (e) { }
+    storeRefreshCurrentScreen();
+    return Promise.resolve({ ok: true, tier: sku.tier, sku: skuId });
+  },
+
+  restorePurchases() {
+    if (window.NDNativeIAP && typeof window.NDNativeIAP.restorePurchases === 'function') {
+      return Promise.resolve(window.NDNativeIAP.restorePurchases()).then(res => {
+        if (res && res.tier) storeSetTier(res.tier, res.sku || null);
+        storeRefreshCurrentScreen();
+        return res || { ok: true, tier: storeTier() };
+      }).catch(e => ({ ok: false, error: String(e) }));
+    }
+    const cur = storeRead();
+    const label = cur.tier === 'adfree' ? 'Ad-Free Edition' : cur.tier === 'full' ? 'Full Version (With Ads)' : null;
+    try { Sfx.click(); } catch (e) { }
+    if (label) { try { toast('✔ Restored: ' + label); } catch (e) { } }
+    else { try { toast('No previous purchases found on this device.'); } catch (e) { } }
+    storeRefreshCurrentScreen();
+    return Promise.resolve({ ok: true, tier: cur.tier, restored: !!label });
+  },
+};
+
+/* ---------- Upgrade / Store modal ---------- */
+function storeTierLabel(t) {
+  if (t === 'adfree') return '✨ Ad-Free Edition';
+  if (t === 'full') return '⭐ Full Version (With Ads)';
+  if (t === 'demo') return '🆓 Free Demo (Easy · Shifts 1–4)';
+  return '🌐 Web Edition';
+}
+
+function openStoreModal(reason) {
+  if (!storeModeOn()) return;
+  openModal('store', m => {
+    const render = () => {
+      const t = storeTier();
+      const offers = [];
+      if (t === 'demo') { offers.push(STORE_SKUS.unlock_full, STORE_SKUS.unlock_adfree); }
+      else if (t === 'full') { offers.push(STORE_SKUS.upgrade_adfree); }
+      const offerHTML = offers.length ? offers.map(sk =>
+        '<div class="card nd-sku' + (sk.tier === 'adfree' ? ' hi' : '') + '">'
+        + '<div class="nd-sku-h"><b>' + esc(sk.title) + '</b><span class="pill">' + esc(sk.price) + '</span></div>'
+        + '<p class="txt nd-sku-d">' + esc(sk.desc) + '</p>'
+        + '<button class="btn' + (sk.tier === 'adfree' ? ' pri' : '') + '" data-sku="' + sk.id + '">UNLOCK · ' + esc(sk.price) + ' (TEST)</button>'
+        + '</div>'
+      ).join('') : '<div class="note good">✔ You own the <b>Ad-Free Edition</b>. Everything is unlocked with zero ads.</div>';
+
+      const body = (reason ? '<div class="note warn">🔒 ' + esc(reason) + '</div>' : '')
+        + '<div class="card nd-tier-card"><small style="color:var(--dim)">Current edition</small><div><b>' + esc(storeTierLabel(t)) + '</b></div>'
+        + (t === 'demo' ? '<p class="txt" style="margin:6px 0 0;font-size:12px;color:var(--dim)">Your achievements, unlocked heroes, looks, and progress carry straight over when you upgrade.</p>' : '')
+        + '</div>' + offerHTML
+        + '<div class="row" style="margin-top:8px"><button class="btn small ghost" data-a="restore">↻ RESTORE PURCHASES</button></div>';
+      const P = sheetParts(m, '<h2>⭐ Night Desk Store</h2>', body, '<button class="btn ghost" data-a="close">CLOSE</button>');
+      P.B.querySelectorAll('[data-sku]').forEach(b => b.onclick = () => {
+        StoreBridge.purchase(b.dataset.sku).then(() => { closeModal(); storeRefreshCurrentScreen(); });
+      });
+      P.B.querySelector('[data-a=restore]').onclick = () => {
+        StoreBridge.restorePurchases().then(() => render());
+      };
+      P.F.querySelector('[data-a=close]').onclick = () => { try { Sfx.click(); } catch (e) { } closeModal(); };
+    };
+    render();
+  });
+}
+
+/* ---------- Closable Demo Upgrade Splash (shown after Demo Shift 4 stats + end ad) ---------- */
+function closeDemoUpgradeSplash(goTitle) {
+  const el = document.getElementById('ndDemoSplash');
+  if (el) el.remove();
+  if (goTitle) showTitle();
+}
+
+function openDemoUpgradeSplash() {
+  if (!storeIsDemo()) return;
+  closeDemoUpgradeSplash(false);
+  const el = h('div', 'nd-splash-ov'); el.id = 'ndDemoSplash'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Upgrade to Full Version');
+  el.innerHTML = '<div class="nd-splash-card">'
+    + '<div class="nd-ad-badge rew">END OF FREE DEMO</div>'
+    + '<h2>Thanks for playing Night Desk!</h2>'
+    + '<p class="txt">You completed Shifts 1–4 of the free demo. Unlock the Full Version to play all 8 shifts, Normal &amp; Hard difficulties, Infinite Dispatch Mode, Tonight\'s Dispatch, and Night Desk Remix — with all your achievements and unlocks carried over.</p>'
+    + '<div class="nd-splash-btns">'
+    + '<button class="btn pri" data-a="buyfull">⭐ FULL VERSION (WITH ADS) · Price TBD</button>'
+    + '<button class="btn" data-a="buyadfree">✨ AD-FREE EDITION · Price TBD</button>'
+    + '<button class="btn ghost" data-a="close">CLOSE &amp; RETURN TO TITLE</button>'
+    + '</div></div>';
+  document.body.appendChild(el);
+  el.querySelector('[data-a=buyfull]').onclick = () => {
+    closeDemoUpgradeSplash(false);
+    StoreBridge.purchase('unlock_full').then(() => showTitle());
+  };
+  el.querySelector('[data-a=buyadfree]').onclick = () => {
+    closeDemoUpgradeSplash(false);
+    StoreBridge.purchase('unlock_adfree').then(() => showTitle());
+  };
+  el.querySelector('[data-a=close]').onclick = () => {
+    try { Sfx.click(); } catch (e) { }
+    closeDemoUpgradeSplash(true);
+  };
+}
+
+/* ---------- Infinite Dispatch Continue Offer (Full = Rewarded Ad; Ad-Free = Free Continue) ---------- */
+function storeInfContinuesLeft(camp) {
+  if (!camp || !camp.inf) return 0;
+  return Math.max(0, INF_MAX_CONTINUES - (camp.inf.continuesUsed || 0));
+}
+
+function storeResumeInfiniteRun(camp, S) {
+  if (!camp || !S || !S.finale) return;
+  camp.inf.continuesUsed = (camp.inf.continuesUsed || 0) + 1;
+  S.finale.city = S.finale.cityMax;
+  S.finale.lost = false;
+  S.over = false;
+  S.nextSpawn = Math.min(S.nextSpawn || (S.t + 2), S.t + 2);
+  camp.phase = 'inf';
+  delete camp.inf.result;
+  UI.shiftOverPending = false;
+  try { Sfx.revive(); } catch (e) { }
+  try { radioLog(null, '🏙 City health restored to 100%! Shift continues!', 'good'); } catch (e) { }
+  try { updateTop(); } catch (e) { }
+}
+
+function storeHandleInfOver() {
+  const camp = UI.camp, S = UI.S;
+  if (!storeModeOn() || !camp || !camp.inf || !S || storeInfContinuesLeft(camp) <= 0) {
+    if (typeof showInfOver === 'function') showInfOver();
+    return;
+  }
+  const left = storeInfContinuesLeft(camp);
+  const adFree = storeIsAdFree();
+  openModal('infContinue', m => {
+    const P = sheetParts(
+      m,
+      '<h2>🏙 The City Fell!</h2><span class="pill">' + left + ' continue left</span>',
+      '<p class="txt">City health reached 0. Restore City health to <b>100%</b> and keep your Infinite Dispatch run going, or end your run to view your final stats.</p>',
+      '<button class="btn ghost" data-a="endrun">END RUN</button><button class="btn pri" data-a="cont">' + (adFree ? '✨ CONTINUE (AD-FREE)' : '📺 WATCH AD TO CONTINUE') + '</button>'
+    );
+    P.F.querySelector('[data-a=endrun]').onclick = () => {
+      try { Sfx.click(); } catch (e) { }
+      closeModal();
+      if (typeof showInfOver === 'function') showInfOver();
+    };
+    P.F.querySelector('[data-a=cont]').onclick = () => {
+      try { Sfx.click(); } catch (e) { }
+      if (adFree) {
+        closeModal();
+        storeResumeInfiniteRun(camp, S);
+        return;
+      }
+      StoreBridge.showRewarded('Infinite Continue').then(rewarded => {
+        if (rewarded) {
+          closeModal();
+          storeResumeInfiniteRun(camp, S);
+        }
+      });
+    };
+  });
+}
+
+/* ---------- Settings & Title UI helpers ---------- */
+function storeTitleBtnHTML() {
+  if (!storeModeOn() || storeIsAdFree()) return '';
+  if (storeIsDemo()) return '<button class="btn nd-upg-btn" data-a="store">⭐ UPGRADE TO FULL VERSION<small>Free Demo: Easy · Shifts 1–4</small></button>';
+  return '<button class="btn nd-upg-btn" data-a="store">✨ GO AD-FREE<small>Remove all ads + free Infinite Continue</small></button>';
+}
+
+function storeSettingsAboutHTML() {
+  if (!storeModeOn()) return '';
+  const t = storeTier();
+  return '<div class="tglrow"><span>Edition: <b>' + esc(storeTierLabel(t)) + '</b></span></div>'
+    + '<div class="row set-about">'
+    + (t !== 'adfree' ? '<button class="btn small pri" data-a="store">' + (t === 'demo' ? '⭐ UPGRADE' : '✨ GO AD-FREE') + '</button>' : '')
+    + '<button class="btn small ghost" data-a="restore">↻ RESTORE PURCHASES</button></div>';
+}
+
+function storeSettingsBind(s) {
+  const sb = s.querySelector('[data-a=store]');
+  if (sb) sb.onclick = () => { try { Sfx.init(); Sfx.click(); } catch (e) { } openStoreModal(); };
+  const rb = s.querySelector('[data-a=restore]');
+  if (rb) rb.onclick = () => { try { Sfx.init(); } catch (e) { } StoreBridge.restorePurchases(); };
+  storeDevBind(s);
+}
+
+/* ---------- Hidden dev-only tier switcher (never visible to normal players) ---------- */
+function storeDevHTML() {
+  if (typeof devMode !== 'function' || !devMode()) return '';
+  const on = storeModeOn(), t = storeTier();
+  return '<div class="card set-sec nd-dev-store" data-sec="devstore">'
+    + '<h3>🛠 Dev: Store Tier Switcher</h3>'
+    + '<div class="row">'
+    + '<button class="btn small ' + (on ? 'pri' : 'ghost') + '" data-devstore="toggle">STORE_MODE: ' + (on ? 'ON' : 'OFF') + '</button>'
+    + '<button class="btn small ' + (t === 'demo' ? 'pri' : 'ghost') + '" data-devstore="demo">Demo</button>'
+    + '<button class="btn small ' + (t === 'full' ? 'pri' : 'ghost') + '" data-devstore="full">Full</button>'
+    + '<button class="btn small ' + (t === 'adfree' ? 'pri' : 'ghost') + '" data-devstore="adfree">Ad-Free</button>'
+    + '<button class="btn small ghost" data-devstore="reset">Reset Demo</button>'
+    + '</div></div>';
+}
+
+function storeDevBind(s) {
+  if (typeof devMode !== 'function' || !devMode()) return;
+  s.querySelectorAll('[data-devstore]').forEach(b => b.onclick = () => {
+    const a = b.dataset.devstore;
+    if (a === 'toggle') {
+      const next = !storeModeOn();
+      window.ND_STORE_MODE = next;
+      try { localStorage.setItem('nightdesk.dev.storemode', next ? '1' : '0'); } catch (e) { }
+    } else if (a === 'demo' || a === 'full' || a === 'adfree') {
+      window.ND_STORE_MODE = true;
+      try { localStorage.setItem('nightdesk.dev.storemode', '1'); } catch (e) { }
+      storeSetTier(a, 'dev');
+      try { toast('Dev tier: ' + a); } catch (e) { }
+    } else if (a === 'reset') {
+      storeSetTier('demo', null);
+      try { localStorage.removeItem('nightdesk.save.v1'); } catch (e) { }
+      try { toast('Dev: reset to Demo'); } catch (e) { }
+    }
+    if (UI.settingsOpen) showSettings(true); else storeRefreshCurrentScreen();
+  });
+}
+
+window.StoreBridge = StoreBridge;
+window.storeModeOn = storeModeOn;
+window.storeTier = storeTier;
+window.storeSetTier = storeSetTier;
+window.openStoreModal = openStoreModal;
+window.openDemoUpgradeSplash = openDemoUpgradeSplash;
+window.closeDemoUpgradeSplash = closeDemoUpgradeSplash;
 
 </script></body></html>
