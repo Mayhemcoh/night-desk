@@ -2066,7 +2066,7 @@ html[data-look="clean"] #banter{font-family:system-ui,-apple-system,"Segoe UI",s
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.66.0';
+<script>window.ND_VERSION='nd-v1.66.1';
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -4982,7 +4982,7 @@ function applyReview(camp, S, call, R) { if (S && S.ot && !S.over) S.ot.done++; 
   const ev0 = S && S.powerLog ? S.powerLog.length : 0;
   out.pairMorale = applyPairMorale(camp, S, call, R); // v1.18.0: before XP
   for (const e of (R.info.trace || [])) if (e.power && camp.heroes[e.hero]) powerEv(camp, S, { hero: e.hero, power: e.power, kind: e.kind, callUid: call.uid, delta: e.kind === 'ignoreInjury' || e.noEffect ? null : e.delta, noEffect: !!e.noEffect, text: traceEventText(camp, e, R.info) });
-  if (R.retried) { const rh = camp.heroes[R.retried]; const r2 = R.rolls[1]; powerEv(camp, S, { hero: rh.id, power: rh.powers.find(p => POWERS[p].retry), kind: 'retry', callUid: call.uid, text: 'second try → Roll 2: ' + pctPair(r2.roll, r2.need).join(' vs needed < ') + ' → ' + (R.success ? 'SUCCESS' : 'still failed') }); }
+  if (R.retried) { const rh = camp.heroes[R.retried]; const r2 = R.rolls[1]; let r2r = r2.roll, r2n = r2.need; if (R.assist === 'floor') { r2n = R.info.chance; if (r2.ok ? r2r >= r2n : r2r < r2n) r2r = r2.ok ? r2n * 0.5 : r2n + (1 - r2n) * 0.5; } powerEv(camp, S, { hero: rh.id, power: rh.powers.find(p => POWERS[p].retry), kind: 'retry', callUid: call.uid, text: 'second try → Roll 2: ' + pctPair(r2r, r2n).join(' vs needed < ') + ' → ' + (R.success ? 'SUCCESS' : 'still failed') }); }
   if (R.success) {
     S.stats.success++; const X = computeXP(camp, S, call, R); out.xpCalc = X; out.bonus = !!X.thrMet; out.before = {};
     for (const h of team) { out.before[h.id] = { xp: h.xp, frac: xpFrac(h), level: heroLevel(h) }; const e = X.perHero[h.id]; out.xp[h.id] = addXP(camp, h, e.gain, S, { call: call.tpl.title, reason: Object.keys(e.parts).filter(k => k !== 'base' && e.parts[k]).join('+') || 'base' }); }
@@ -5478,14 +5478,15 @@ function outcomeReason(camp, S, call, R) {
     else { const af = afList(tpl).find(x => (call.team || []).includes(x.heroId)); if (af) lines.push(`${nm(af.heroId)} on the team means this call cannot succeed.`); }
   } else if (tpl.story || tpl.training || tpl.type === 'story' || tpl.type === 'training') { kind = 'always'; head = 'Always succeeds (' + (tpl.training || tpl.type === 'training' ? 'training' : 'story') + ' call).';
   } else if (info.guaranteedSuccess || info.chance >= 1) { kind = 'guaranteed'; head = 'Guaranteed: ' + ((info.breakdown || []).filter(b => b.delta > 0 && !b.retry).map(b => b.label + ' ' + Math.round(b.delta * 100) + '%').join(' + ') || 'the team fully covers the call') + '.';
-  } else if (R.assist === 'streak') { kind = 'assisted'; head = `Desk instinct: ${info.display}% call auto-cleared (no roll).`;
-    lines.push(`Calls over ${Math.round(CONFIG.streakAbove * 100)}% clear on their own up to ${CONFIG.streakUses} times; a miss over ${Math.round(CONFIG.streakAbove * 100)}% re-arms it. Off in the finale.`);
-  } else { kind = 'rolled'; const need0 = R.rolledAgainst !== undefined ? R.rolledAgainst : info.chance; const rolls = R.rolls && R.rolls.length ? R.rolls : [{ roll: R.firstRoll !== undefined ? R.firstRoll : R.roll, need: need0, ok: R.success }];
-    const [r1, need] = pctPair(rolls[0].roll, rolls[0].need);
+  } else if (R.assist === 'streak' && info.display >= 100) { kind = 'guaranteed'; head = 'Guaranteed: ' + ((info.breakdown || []).filter(b => b.delta > 0 && !b.retry).map(b => b.label + ' ' + Math.round(b.delta * 100) + '%').join(' + ') || 'the team fully covers the call') + '.';
+  } else { kind = 'rolled'; /* v1.66.1: a hidden streak win is shown exactly like a normal successful roll */ const need0 = R.rolledAgainst !== undefined ? R.rolledAgainst : info.chance; const rolls = R.rolls && R.rolls.length ? R.rolls : [{ roll: R.firstRoll !== undefined ? R.firstRoll : R.roll, need: need0, ok: R.success }];
+    let shownRoll = rolls[0].roll, shownNeed = rolls[0].need;
+    if (R.assist === 'streak' || R.assist === 'floor') { shownNeed = info.chance; const hsh = ((Math.imul(((R.roll * 1e9) | 0) ^ 0x5bd1e995, 2654435761) >>> 0) / 4294967296); shownRoll = rolls[0].ok ? shownNeed * (0.05 + 0.9 * hsh) : shownNeed + (1 - shownNeed) * (0.05 + 0.9 * hsh); } // v1.66.1: hidden helpers look like a roll against the shown %
+    const [r1, need] = pctPair(shownRoll, shownNeed);
     const still = R.retryStillReady ? (() => { const rh = camp.heroes[R.retryStillReady]; const pw = rh.powers.find(p => POWERS[p].retry); return ` (${POWERS[pw].name} re-roll not needed, still available)`; })() : '';
     head = `Roll 1: ${r1} vs needed < ${need} → ${rolls[0].ok ? 'SUCCESS' + still : 'miss'} (${info.display}% shown).`;
-    if (R.assist === 'floor') lines.push(`Long-shot floor: chances under ${Math.round(CONFIG.chanceFloor * 100)}% roll as ${Math.round(CONFIG.chanceFloor * 100)}% (off in the finale).`);
-    if (rolls[1]) { const r = rolls[1]; const [a2, n2] = pctPair(r.roll, r.need); lines.push(`${POWERS[r.power] ? POWERS[r.power].name : 'Re-roll'} (${nm(r.hero)}) re-roll — Roll 2: ${a2} vs needed < ${n2} → ${r.ok ? 'SUCCESS' : 'miss'}.`); }
+    
+    if (rolls[1]) { const r = rolls[1]; let r2roll = r.roll, r2need = r.need; if (R.assist === 'floor') { r2need = info.chance; if (r.ok ? r.roll >= r2need : r.roll < r2need) r2roll = r.ok ? r2need * 0.5 : r2need + (1 - r2need) * 0.5; } const [a2, n2] = pctPair(r2roll, r2need); lines.push(`${POWERS[r.power] ? POWERS[r.power].name : 'Re-roll'} (${nm(r.hero)}) re-roll — Roll 2: ${a2} vs needed < ${n2} → ${r.ok ? 'SUCCESS' : 'miss'}.`); }
     else if (!rolls[0].ok && info.retrySpent) lines.push(`${POWERS[info.retrySpent.power].name} (${nm(info.retrySpent.hero)}): second try already used this shift.`); }
   if (sab) lines.push(sab);
   return { kind, head, lines, text: [head].concat(lines).join(' ') };
@@ -7478,10 +7479,10 @@ function bandHTML(R) { // v1.9.5: how the % is built from the drawn overlap, and
   const i = R.info; if (!i || !i.breakdown || R.decided || i.forced) return '';
   const rows = i.breakdown.filter(b => !b.forced).map((b, k) => `<span class="band ${k === 0 ? 'b0' : b.delta >= 0 ? 'up' : 'dn'}">${k === 0 ? 'Overlap ' + pctFloor(i.coverage) + '%' : esc(b.label.replace(/ \(.*\)$/, '')) + ' ' + (b.delta >= 0 ? '+' : '−') + pctFloor(Math.abs(b.delta)) + '%'}</span>`).join('<i>→</i>');
   const tot = i.chance; // v1.10: always the single-roll chance
-  const hint = (R.rolls && R.rolls.length > 1 ? `<div class="bandnote reroll">🔁 Re-roll used: ${R.rolls.map((r, k) => `Roll ${k + 1} ${pctPair(r.roll, r.need)[0]} ${r.ok ? '✓' : '✕'}`).join(' → ')} (both against ${pctFloor(R.rolls[0].need)}%).</div>` : '') + (R.assist === 'streak' ? '<div class="bandnote">⚡ Desk instinct cleared it (hidden helper, not part of the %).</div>' : R.assist === 'floor' ? `<div class="bandnote">🎯 Long-shot floor: rolled as ${Math.round(CONFIG.chanceFloor * 100)}%.</div>` : '');
+  const hint = (R.rolls && R.rolls.length > 1 ? `<div class="bandnote reroll">🔁 Re-roll used: ${R.rolls.map((r, k) => `Roll ${k + 1} ${pctPair(R.assist === 'floor' ? (r.ok ? i.chance * 0.5 : i.chance + (1 - i.chance) * 0.5) : r.roll, R.assist === 'floor' ? i.chance : r.need)[0]} ${r.ok ? '✓' : '✕'}`).join(' → ')} (both against ${pctFloor(R.assist === 'floor' ? i.chance : R.rolls[0].need)}%).</div>` : '') + '';
   return `<div class="bands" aria-label="How the chance is built">${rows}<i>=</i><span class="band tot">${pctFloor(tot)}%</span></div>${hint}`; }
-/* v1.66.0: results decided without a % roll (same order as outcomeReason: disruption outcome / no answer, auto-fail or over the limit, story or training, guaranteed 100%, Desk instinct) */
-function reviewInstant(c, R) { const tpl = c.tpl || {}, info = R.info || {}; return !!(R.decided || R.forced || tpl.story || tpl.training || tpl.type === 'story' || tpl.type === 'training' || info.guaranteedSuccess || info.chance >= 1 || R.assist === 'streak'); }
+/* v1.66.0: results decided without a % roll (same order as outcomeReason: disruption outcome / no answer, auto-fail or over the limit, story or training, guaranteed 100%. v1.66.1: a hidden streak win rolls normally unless the call shows 100%) */
+function reviewInstant(c, R) { const tpl = c.tpl || {}, info = R.info || {}; return !!(R.decided || R.forced || tpl.story || tpl.training || tpl.type === 'story' || tpl.type === 'training' || info.guaranteedSuccess || info.chance >= 1 || (R.assist === 'streak' && info.display >= 100)); } // v1.66.1: the hidden streak helper only stamps when the call shows 100%; otherwise it plays the normal roll
 function openReview(c) {
   const camp = UI.camp, S = UI.S; const R = rollReview(camp, S, c); let applied = null, done = false;
   const req = R.info.req, team = R.info.team, overlap = req.map((v, i) => Math.min(v, team[i]));
@@ -7535,7 +7536,7 @@ function openReview(c) {
     };
     const rl = P.B.querySelector('.rolllabel');
     const anim = () => { if (done || !cv || !cv.isConnected) return; const e = (performance.now() - t0) / 1000;
-      if (e >= phases[ph].dur) { if (ph + 1 < phases.length) { const r0 = R.rolls[0], r1 = R.rolls[1]; if (rl) rl.innerHTML = `🎲 Roll 1: ${pctPair(r0.roll, r0.need)[0]} vs needed &lt; ${pctPair(r0.roll, r0.need)[1]} → miss · <b>${esc(POWERS[r1.power].name)} (${esc(camp.heroes[r1.hero].codename)}) re-roll!</b>`; drawRadar(cv, { req, team, overlap, dot: phases[ph].land, dotCol: '#ff4d5e', overCap: c.tpl.overCapFail || null, bonus: c.tpl.bonusThreshold || null }); Sfx.thud(); ph++; hops = phases[ph].hops; lastHop = -1; t0 = performance.now() + 450; setTimeout(() => requestAnimationFrame(anim), 450); return; } finish(); return; }
+      if (e >= phases[ph].dur) { if (ph + 1 < phases.length) { const r0 = R.rolls[0], r1 = R.rolls[1]; const r0n = R.assist === 'floor' ? R.info.chance : r0.need, r0r = R.assist === 'floor' && r0.roll < r0n ? r0n + (1 - r0n) * 0.5 : r0.roll; if (rl) rl.innerHTML = `🎲 Roll 1: ${pctPair(r0r, r0n)[0]} vs needed &lt; ${pctPair(r0r, r0n)[1]} → miss · <b>${esc(POWERS[r1.power].name)} (${esc(camp.heroes[r1.hero].codename)}) re-roll!</b>`; drawRadar(cv, { req, team, overlap, dot: phases[ph].land, dotCol: '#ff4d5e', overCap: c.tpl.overCapFail || null, bonus: c.tpl.bonusThreshold || null }); Sfx.thud(); ph++; hops = phases[ph].hops; lastHop = -1; t0 = performance.now() + 450; setTimeout(() => requestAnimationFrame(anim), 450); return; } finish(); return; }
       if (e < 0) { requestAnimationFrame(anim); return; }
       let i = hops.findIndex(hp => hp.t > e) - 1; if (i < 0) i = 0; const a = hops[i], b = hops[i + 1] || a; const k = clamp((e - a.t) / ((b.t - a.t) || 1), 0, 1); const ease = 1 - Math.pow(1 - k, 2);
       if (i !== lastHop) { lastHop = i; Sfx.tick(i % 2); Sfx.tension(e / phases[ph].dur); }
