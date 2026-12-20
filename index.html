@@ -2151,7 +2151,7 @@ html[data-look="comic"] .stat-mini-grid>div{background:#fff;border:1.5px solid #
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.69.0';
+<script>window.ND_VERSION='nd-v1.69.1';
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -12275,10 +12275,19 @@ const STORE_KEY = 'nightdesk.store.v1';
 const STORE_DEMO_SHIFTS = 4;
 const INF_MAX_CONTINUES = 1;
 const STORE_SKUS = {
-  unlock_full:    { id: 'unlock_full',    tier: 'full',   title: 'Full Version (With Ads)', price: 'Price TBD', desc: 'Unlocks all 8 campaign shifts, Normal & Hard difficulties, Infinite Dispatch, Daily Shift Challenge, and Night Desk Remix. Includes ads between shifts.' },
-  unlock_adfree:  { id: 'unlock_adfree',  tier: 'adfree', title: 'Ad-Free Edition',         price: 'Price TBD', desc: 'Everything in the Full Version with zero ads anywhere — plus free Ad-Free Continue in Infinite Dispatch.' },
-  upgrade_adfree: { id: 'upgrade_adfree', tier: 'adfree', title: 'Upgrade to Ad-Free',      price: 'Price TBD', desc: 'Removes all ads from your Full Version and enables Ad-Free Continue in Infinite Dispatch.' },
+  unlock_full:    { id: 'unlock_full',    tier: 'full',   title: 'Full Version (With Ads)', price: '$2.99', desc: 'Unlocks all 8 campaign shifts, Normal & Hard difficulties, Infinite Dispatch, Daily Shift Challenge, and Night Desk Remix. Includes ads between shifts.' },
+  unlock_adfree:  { id: 'unlock_adfree',  tier: 'adfree', title: 'Ad-Free Edition',         price: '$7.98', desc: 'Everything in the Full Version with zero ads anywhere — plus free Ad-Free Continue in Infinite Dispatch.' },
+  upgrade_adfree: { id: 'upgrade_adfree', tier: 'adfree', title: 'Upgrade to Ad-Free',      price: '$4.99', desc: 'Removes all ads from your Full Version and enables Ad-Free Continue in Infinite Dispatch.' },
 };
+
+function storeNativePlugin() {
+  try {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NightDeskStore) {
+      return window.Capacitor.Plugins.NightDeskStore;
+    }
+  } catch (e) { }
+  return null;
+}
 
 function storeModeOn() {
   try {
@@ -12338,6 +12347,42 @@ function storeRefreshCurrentScreen() {
 const StoreBridge = {
   _adActive: false,
   _adLog: [],
+  _inited: false,
+
+  init() {
+    if (this._inited || !storeModeOn()) return Promise.resolve();
+    this._inited = true;
+    const native = storeNativePlugin();
+    if (!native || typeof native.initialize !== 'function') return Promise.resolve();
+    return Promise.resolve(native.initialize()).then(res => {
+      if (res && res.prices) {
+        for (const k of Object.keys(res.prices)) {
+          if (STORE_SKUS[k] && res.prices[k]) STORE_SKUS[k].price = String(res.prices[k]);
+        }
+      }
+      if (res && (res.tier === 'full' || res.tier === 'adfree')) {
+        const cur = storeTier();
+        if (cur === 'demo' || (cur === 'full' && res.tier === 'adfree')) {
+          storeSetTier(res.tier, res.sku || null);
+          storeRefreshCurrentScreen();
+        }
+      }
+      return res;
+    }).catch(() => {});
+  },
+
+  refreshPrices() {
+    const native = storeNativePlugin();
+    if (!native || typeof native.getProducts !== 'function') return Promise.resolve();
+    return Promise.resolve(native.getProducts()).then(res => {
+      if (res && res.prices) {
+        for (const k of Object.keys(res.prices)) {
+          if (STORE_SKUS[k] && res.prices[k]) STORE_SKUS[k].price = String(res.prices[k]);
+        }
+      }
+      return res;
+    }).catch(() => {});
+  },
 
   showInterstitial(placement) {
     if (!storeHasAds()) return Promise.resolve(false);
@@ -12357,6 +12402,12 @@ const StoreBridge = {
       try { if (typeof window.ndOnAppResume === 'function') window.ndOnAppResume(); } catch (e) { }
     };
 
+    const native = storeNativePlugin();
+    if (native && typeof native.showInterstitial === 'function') {
+      return Promise.resolve(native.showInterstitial({ placement: String(placement || '') }))
+        .then(r => { const shown = !!(r && r.shown); finish(shown); return shown; })
+        .catch(() => { finish(false); return false; });
+    }
     if (window.NDNativeAds && typeof window.NDNativeAds.showInterstitial === 'function') {
       return Promise.resolve(window.NDNativeAds.showInterstitial(placement))
         .then(r => { finish(!!r); return !!r; })
@@ -12417,6 +12468,18 @@ const StoreBridge = {
       try { if (typeof window.ndOnAppResume === 'function') window.ndOnAppResume(); } catch (e) { }
     };
 
+    const native = storeNativePlugin();
+    if (native && typeof native.showRewarded === 'function') {
+      return Promise.resolve(native.showRewarded({ placement: String(placement || '') }))
+        .then(r => {
+          const ok = !!(r && r.rewarded);
+          finish(ok);
+          if (!ok && r && r.error === 'offline') { try { toast('📡 Connect to the internet to watch an ad.'); } catch (e) { } }
+          else if (!ok && r && r.error === 'not_ready') { try { toast('📺 Ad is still loading — please try again in a moment.'); } catch (e) { } }
+          return ok;
+        })
+        .catch(() => { finish(false); return false; });
+    }
     if (window.NDNativeAds && typeof window.NDNativeAds.showRewarded === 'function') {
       return Promise.resolve(window.NDNativeAds.showRewarded(placement))
         .then(r => { finish(!!r); return !!r; })
@@ -12465,6 +12528,25 @@ const StoreBridge = {
   purchase(skuId) {
     const sku = STORE_SKUS[skuId];
     if (!sku) return Promise.resolve({ ok: false, error: 'unknown_sku' });
+    const native = storeNativePlugin();
+    if (native && typeof native.purchase === 'function') {
+      return Promise.resolve(native.purchase({ sku: skuId })).then(res => {
+        if (res && res.ok && (res.tier === 'full' || res.tier === 'adfree')) {
+          storeSetTier(res.tier, res.sku || skuId);
+          try { Sfx.chime(); } catch (e) { }
+          try { toast('✔ Unlocked: ' + sku.title); } catch (e) { }
+          storeRefreshCurrentScreen();
+          return res;
+        }
+        if (res && res.canceled) return res;
+        const msg = (res && res.message) ? res.message : 'Purchase unavailable right now. Please try again.';
+        try { toast('⚠ ' + msg); } catch (e) { }
+        return res || { ok: false };
+      }).catch(e => {
+        try { toast('⚠ Purchase error. Please try again.'); } catch (x) { }
+        return { ok: false, error: String(e) };
+      });
+    }
     if (window.NDNativeIAP && typeof window.NDNativeIAP.purchase === 'function') {
       return Promise.resolve(window.NDNativeIAP.purchase(skuId)).then(res => {
         if (res && res.ok && res.tier) { storeSetTier(res.tier, skuId); storeRefreshCurrentScreen(); }
@@ -12479,6 +12561,25 @@ const StoreBridge = {
   },
 
   restorePurchases() {
+    const native = storeNativePlugin();
+    if (native && typeof native.restorePurchases === 'function') {
+      return Promise.resolve(native.restorePurchases()).then(res => {
+        if (res && (res.tier === 'full' || res.tier === 'adfree')) {
+          storeSetTier(res.tier, res.sku || null);
+          const lbl = res.tier === 'adfree' ? 'Ad-Free Edition' : 'Full Version (With Ads)';
+          try { Sfx.chime(); } catch (e) { }
+          try { toast('✔ Restored: ' + lbl); } catch (e) { }
+        } else {
+          try { Sfx.click(); } catch (e) { }
+          try { toast('No previous purchases found on this Google Play account.'); } catch (e) { }
+        }
+        storeRefreshCurrentScreen();
+        return res || { ok: true, tier: storeTier() };
+      }).catch(e => {
+        try { toast('⚠ Could not check purchases right now.'); } catch (x) { }
+        return { ok: false, error: String(e) };
+      });
+    }
     if (window.NDNativeIAP && typeof window.NDNativeIAP.restorePurchases === 'function') {
       return Promise.resolve(window.NDNativeIAP.restorePurchases()).then(res => {
         if (res && res.tier) storeSetTier(res.tier, res.sku || null);
@@ -12516,7 +12617,7 @@ function openStoreModal(reason) {
         '<div class="card nd-sku' + (sk.tier === 'adfree' ? ' hi' : '') + '">'
         + '<div class="nd-sku-h"><b>' + esc(sk.title) + '</b><span class="pill">' + esc(sk.price) + '</span></div>'
         + '<p class="txt nd-sku-d">' + esc(sk.desc) + '</p>'
-        + '<button class="btn' + (sk.tier === 'adfree' ? ' pri' : '') + '" data-sku="' + sk.id + '">UNLOCK · ' + esc(sk.price) + ' (TEST)</button>'
+        + '<button class="btn' + (sk.tier === 'adfree' ? ' pri' : '') + '" data-sku="' + sk.id + '">UNLOCK · ' + esc(sk.price) + (storeNativePlugin() ? '' : ' (TEST)') + '</button>'
         + '</div>'
       ).join('') : '<div class="note good">✔ You own the <b>Ad-Free Edition</b>. Everything is unlocked with zero ads.</div>';
 
@@ -12554,8 +12655,8 @@ function openDemoUpgradeSplash() {
     + '<h2>Thanks for playing Night Desk!</h2>'
     + '<p class="txt">You completed Shifts 1–4 of the free demo. Unlock the Full Version to play all 8 shifts, Normal &amp; Hard difficulties, Infinite Dispatch Mode, Tonight\'s Dispatch, and Night Desk Remix — with all your achievements and unlocks carried over.</p>'
     + '<div class="nd-splash-btns">'
-    + '<button class="btn pri" data-a="buyfull">⭐ FULL VERSION (WITH ADS) · Price TBD</button>'
-    + '<button class="btn" data-a="buyadfree">✨ AD-FREE EDITION · Price TBD</button>'
+    + '<button class="btn pri" data-a="buyfull">⭐ FULL VERSION (WITH ADS) · ' + esc(STORE_SKUS.unlock_full.price) + '</button>'
+    + '<button class="btn" data-a="buyadfree">✨ AD-FREE EDITION · ' + esc(STORE_SKUS.unlock_adfree.price) + '</button>'
     + '<button class="btn ghost" data-a="close">CLOSE &amp; RETURN TO TITLE</button>'
     + '</div></div>';
   document.body.appendChild(el);
@@ -12699,5 +12800,11 @@ window.storeSetTier = storeSetTier;
 window.openStoreModal = openStoreModal;
 window.openDemoUpgradeSplash = openDemoUpgradeSplash;
 window.closeDemoUpgradeSplash = closeDemoUpgradeSplash;
+
+/* ---------- Auto-init native AdMob + Play Billing when running in native app ---------- */
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => StoreBridge.init());
+  else setTimeout(() => StoreBridge.init(), 0);
+}
 
 </script></body></html>
