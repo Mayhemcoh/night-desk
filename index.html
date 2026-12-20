@@ -2132,7 +2132,7 @@ html[data-look="comic"] .stat-mini-grid>div{background:#fff;border:1.5px solid #
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.68.1';
+<script>window.ND_VERSION='nd-v1.68.2';
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -9976,7 +9976,7 @@ const Music = {
     const previewing = this.pv && this.pv.on; const base = this.vol <= 0 ? 0 : Math.pow(this.vol / 100, 2) * 0.9;
     const g = previewing ? 0 : base * (pausedByUser ? 0.3 : 1);
     this.bus.gain.setTargetAtTime(g, T, 0.25);
-    if (this.vol <= 0 || hidden) { for (const c of this.ch) if (!c.el.paused) c.el.pause(); return; }
+    if (this.vol <= 0 || hidden || this.bgPaused) { for (const c of this.ch) if (!c.el.paused) c.el.pause(); return; } // v1.68.2: bgPaused = app minimized
     const tg = this.target(), key = tg.look + '/' + tg.file;
     const L = MUSIC_LIB[tg.look], cap = (tg.t && tg.t.cap) || L.cap;
     const rate = tg.mode === 'menu' ? 1 : tg.mode === 'finale' ? 1 + (cap - 1) * 0.5 * this.finStage : 1 + (cap - 1) * [0, 0.5, 1][this.level];
@@ -12161,5 +12161,77 @@ function openRemixModal() {
 if (typeof Bus !== 'undefined' && Bus.on) {
   Bus.on('reviewed', d => { try { chemRecordReviewed(d); } catch (e) { } });
 }
+
+/* ================= v1.68.2 ANDROID: system Back button + pause audio when the app is minimized =================
+   UI / audio only: never reads or writes gameplay state beyond opening the normal Pause menu. */
+(function () {
+  const vis = el => !!el && !el.disabled && !el.classList.contains('hidden') && el.getClientRects().length > 0;
+  const click = el => { try { el.click(); return true; } catch (e) { return false; } };
+  const label = b => (b.textContent || '').replace(/\s+/g, ' ').trim().toUpperCase();
+  const DISMISS_A = ['back', 'close', 'done', 'resume', 'no', 'later', 'skip'];
+  const DISMISS_TXT = /^(◀ |‹ |✕ |✖ )?(BACK|CLOSE|DONE|RESUME|CANCEL|GOT IT|NO|LATER|NOT NOW|SKIP|WAIT|BACK TO .*|GRID)$/;
+
+  // Close the open modal the same way its own Back / Close / Done / Cancel button does.
+  function closeTopModal() {
+    const m = UI.modals[0]; if (!m || !m.sheet) return false;
+    const btns = Array.from(m.sheet.querySelectorAll('button')).filter(vis);
+    for (const a of DISMISS_A) { const b = btns.find(x => x.dataset && x.dataset.a === a); if (b) return click(b); }
+    const t = btns.find(x => DISMISS_TXT.test(label(x))); if (t) return click(t);
+    // The review sheet only has CONTINUE, which is how the player leaves it.
+    if (m.kind === 'review') { const ok = btns.find(x => x.dataset && x.dataset.a === 'ok'); if (ok) return click(ok); }
+    return false; // a sheet that needs a choice: keep it open, but never leave the app
+  }
+
+  window.ndHandleBackButton = function () {
+    try {
+      // 1. overlays above everything
+      const fin = document.querySelector('.ach-fin');
+      if (fin) { const ok = fin.querySelector('[data-a=ok]'); if (ok) click(ok); else fin.remove(); return true; }
+      if (UI.heroCard && typeof closeHeroCard === 'function') { closeHeroCard(); return true; }
+      const modalOpen = UI.modals && UI.modals.length && !$('modal').classList.contains('hidden');
+      if (modalOpen) { closeTopModal(); return true; }
+      const ach = document.getElementById('achScr');
+      if (ach) { const b = ach.querySelector('[data-a=back]'); if (b) click(b); else if (typeof closeAchievements === 'function') closeAchievements(); return true; }
+      // 2. hacking console: same as its quit button
+      const hack = $('hack');
+      if (UI.hack && hack && !hack.classList.contains('hidden')) { const q = $('hQuit'); if (q) click(q); return true; }
+      // 3. active shift with nothing open: open Pause instead of leaving
+      if (UI.screen === 'game') { if (!UI.userPaused && typeof openPause === 'function') openPause(); return true; }
+      // 4. menu screens
+      const scr = $('screen');
+      if (scr && !scr.classList.contains('hidden')) {
+        const logo = scr.querySelector('.logo');
+        const isTitle = !!logo && /^NIGHT\s*DESK$/.test((logo.textContent || '').replace(/\s+/g, ' ').trim().toUpperCase());
+        if (isTitle) return false;
+        const btns = Array.from(scr.querySelectorAll('button')).filter(vis);
+        let b = btns.find(x => x.dataset && (x.dataset.a === 'back' || x.dataset.a === 'title') && /BACK|TITLE/.test(label(x)));
+        if (!b) b = btns.find(x => /BACK|TITLE/.test(label(x)) && x.dataset && (x.dataset.a === 'back' || x.dataset.a === 'title'));
+        if (!b) b = btns.find(x => x.classList.contains('pro-skip')); // prologue: same as SKIP / CLOSE
+        if (b) click(b);
+        return true; // between-shift screens without a Back button stay put rather than leaving the app
+      }
+      return false;
+    } catch (e) { return false; }
+  };
+
+  // ---- background audio ----
+  const NDBg = { paused: false };
+  function pauseAllMedia() {
+    try { if (typeof Music !== 'undefined') { Music.bgPaused = true; for (const c of (Music.ch || [])) if (c && c.el && !c.el.paused) c.el.pause(); if (Music.pv && Music.pv.on) Music.stopPreview(); } } catch (e) { }
+    try { document.querySelectorAll('audio,video').forEach(a => { if (!a.paused) a.pause(); }); } catch (e) { }
+    try { const ctx = (typeof Sfx !== 'undefined' && Sfx.ctx) || (typeof Music !== 'undefined' && Music.ctx); if (ctx && ctx.state === 'running') ctx.suspend(); } catch (e) { }
+  }
+  window.ndOnAppPause = function () { NDBg.paused = true; pauseAllMedia(); };
+  window.ndOnAppResume = function () {
+    NDBg.paused = false;
+    try { if (typeof Music !== 'undefined') { Music.bgPaused = false; Music._t = 0; } } catch (e) { }
+    try { const ctx = (typeof Sfx !== 'undefined' && Sfx.ctx) || (typeof Music !== 'undefined' && Music.ctx); if (ctx && ctx.state === 'suspended' && (typeof Music === 'undefined' || Music.unlocked)) ctx.resume(); } catch (e) { }
+    // Music.update restarts the current track on its next tick if music volume is above 0.
+  };
+  window.ndAppInBackground = () => NDBg.paused;
+  document.addEventListener('visibilitychange', () => { if (document.hidden) window.ndOnAppPause(); else window.ndOnAppResume(); });
+  window.addEventListener('pagehide', () => window.ndOnAppPause());
+  window.addEventListener('pageshow', () => { if (!document.hidden) window.ndOnAppResume(); });
+})();
 
 </script></body></html>
