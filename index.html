@@ -1905,6 +1905,13 @@ html[data-look="comic"] .btn.locked small{color:#b8860b!important}
 html[data-look="crt"] .prog-unlock,html[data-look="crt"] .btn.danger{border-radius:0!important}
 
 
+/* v1.67.0 achievement unlock locks */
+.lk-card.locked,.mode-btn.locked,.cx-card.locked{opacity:.68;filter:grayscale(.65);border-style:dashed!important}
+.lk-card.locked small,.mode-btn.locked small{color:#ffd23f!important;opacity:1;font-weight:700}
+.ul-lock{display:block;margin-top:4px;font-size:11px;font-weight:700;color:#ffd23f;line-height:1.25}
+.ul-det-lock{margin-bottom:8px}
+html[data-look="comic"] .lk-card.locked small,html[data-look="comic"] .mode-btn.locked small,html[data-look="comic"] .ul-lock{color:#9a6b00!important}
+
 /* v1.65.0 ACHIEVEMENTS */
 .title150-row.ach-row3{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px}
 .title150-row.ach-row3 .btn{padding-left:4px;padding-right:4px;min-width:0;white-space:nowrap;font-size:13px}
@@ -1990,6 +1997,12 @@ html[data-look=clean] .ach-vp{background:rgba(255,255,255,.03);border-color:rgba
 /* Reduce effects: nothing moves */
 html.reduce-fx .ach-slot.is-new .ach-b,html.reduce-fx .ach-rays,html.reduce-fx .ach-banner,html.reduce-fx .ach-fin,html.reduce-fx .ach-fin-medal,html.reduce-fx .ach-breaking .ach-b{animation:none!important}
 
+/* v1.67.0 achievement unlock reward lines */
+.ach-bn-t em.ach-bn-ul{color:#ffd23f;font-weight:700}
+.ach-ul-line{color:#ffd23f;font-weight:700;margin-top:6px}
+.ach-fin-ul{font-size:13px;color:#ffd23f;margin:6px 0 10px}
+html[data-look="comic"] .ach-ul-line,html[data-look="comic"] .ach-fin-ul{color:#9a6b00}
+
 /* ---------- v1.66.0: radio banter box + history, instant-result stamp ---------- */
 #radio{display:none!important} /* game notifications no longer show in the map chat box (kept off-screen for internal checks) */
 #banter{position:absolute;left:6px;bottom:6px;max-width:min(72%,430px);font:12px/1.3 ui-monospace,Menlo,Consolas,monospace;color:#9effc0;background:#02060cd9;border:1px solid #1d3b2a;border-radius:8px;padding:4px 22px 4px 7px;cursor:pointer;pointer-events:auto;z-index:3;-webkit-tap-highlight-color:transparent}
@@ -2066,7 +2079,7 @@ html[data-look="clean"] #banter{font-family:system-ui,-apple-system,"Segoe UI",s
   <canvas id="fx"></canvas>
 </div>
 <div id="ariaLive" class="sr-only" aria-live="polite"></div>
-<script>window.ND_VERSION='nd-v1.66.1';
+<script>window.ND_VERSION='nd-v1.67.0';
 'use strict';
 /* ================= NIGHT DESK : CONFIG (every tunable number lives here) ================= */
 const CONFIG = {
@@ -3815,9 +3828,12 @@ function rosterCheck(pool) { // balance rules for a drawn 8
   const pairs = SYNERGY_PAIRS.filter(([a, b]) => pool.includes(a) && pool.includes(b)).length;
   return { ok: pool.length === 8 && new Set(pool).size === 8 && cover.every(Boolean) && totals.every(t => t >= CONFIG.poolMinStatTotal) && pairs >= 1, cover, totals, pairs };
 }
-function pickRoster(seed) { // pure + deterministic
+function pickRoster(seed) { // pure + deterministic (v1.67.0: restricts to unlocked heroes only when some are locked)
+  const useUnlock = typeof unlockHeroPool === 'function' && typeof unlockAllHeroesOpen === 'function' && !unlockAllHeroesOpen();
+  const baseIds = useUnlock ? unlockHeroPool() : null;
+  if (baseIds && baseIds.length <= 8) return LEGACY_POOL.slice();
   for (let k = 0; k <= 50; k++) {
-    const rng = mulberry32(((seed >>> 0) ^ 0x5eed25) + Math.imul(k, 0x9e3779b1) >>> 0); const ids = POOL_IDS();
+    const rng = mulberry32(((seed >>> 0) ^ 0x5eed25) + Math.imul(k, 0x9e3779b1) >>> 0); const ids = baseIds ? baseIds.slice() : POOL_IDS();
     for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
     const pool = ids.slice(0, 8), rest = ids.slice(8); const S = id => heroDef(id).stats;
     for (let j = 0; j < 5; j++) { if (pool.some(id => S(id)[j] >= 5)) continue; const cand = rest.find(id => S(id)[j] >= 5); if (!cand) continue;
@@ -4207,7 +4223,11 @@ function aiPickSelection(seed, strategy, stat) { // pure + deterministic; return
     for (const id of ids) { if (p.length >= 8) break; if (!p.includes(id)) p.push(id); } return p.slice(0, 8); }
   return ids.slice(0, 8); }
 function fillSelection(picks, seed, size) { // DESIGN: keep picks; fill gaps preferring heroes that fix missing coverage, else seeded random. v1.39.0: size (8 campaign, 10 Infinite)
-  const N = size || 8, p = picks.slice(0, N), rng = mulberry32(((seed >>> 0) ^ 0xf111) >>> 0); const rest = POOL_IDS().filter(id => !p.includes(id));
+  const N = size || 8, p = picks.slice(0, N), rng = mulberry32(((seed >>> 0) ^ 0xf111) >>> 0);
+  const useUnlock = typeof unlockHeroPool === 'function' && typeof unlockAllHeroesOpen === 'function' && !unlockAllHeroesOpen();
+  let cands = useUnlock ? unlockHeroPool() : POOL_IDS();
+  if (useUnlock && N === CONFIG.infinite.crew && cands.length < N) cands = cands.concat(['zenith', 'drizzle']);
+  const rest = cands.filter(id => !p.includes(id));
   for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
   while (p.length < N && rest.length) { const gap = [0, 1, 2, 3, 4].find(j => !p.some(id => heroDef(id).stats[j] >= 5)); let k = gap === undefined ? 0 : rest.findIndex(id => heroDef(id).stats[gap] >= 5); if (k < 0) k = 0; p.push(rest.splice(k, 1)[0]); }
   return p; }
@@ -5547,18 +5567,29 @@ const INF_STAGE_SEC = () => CONFIG.infinite.stageHours * CONFIG.infinite.secPerG
 function infIsDay(stage) { return stage % 2 === 1; } // stage 0 starts 18:00 (night), stage 1 starts 06:00 (day), ...
 function infPlan(idx) { const p = CONFIG.shifts[Math.min(idx, CONFIG.shifts.length - 1)]; // same shift settings, minus blackout / finale / boss
   return Object.assign({}, p, { blackout: false, finale: false, seconds: undefined, joins: 0 }); }
-function pickRoster10(seed) { // Random Heroes for Infinite: the balanced draft of 8 plus 2 more (never Zenith/Drizzle: they are not in HERO_DEFS)
-  const base = pickRoster(seed), rest = HERO_DEFS.map(d => d.id).filter(id => !base.includes(id)), r = mulberry32((seed ^ 0xA5A5A5) >>> 0);
+function pickRoster10(seed) { // Random Heroes for Infinite: the balanced draft of 8 plus 2 more (v1.67.0: unlocked pool only when some are locked)
+  const useUnlock = typeof unlockHeroPool === 'function' && typeof unlockAllHeroesOpen === 'function' && !unlockAllHeroesOpen();
+  const avail = useUnlock ? unlockHeroPool() : HERO_DEFS.map(d => d.id);
+  const pool = useUnlock && avail.length < CONFIG.infinite.crew ? avail.concat(['zenith', 'drizzle']) : avail;
+  const base = pickRoster(seed), rest = pool.filter(id => !base.includes(id)), r = mulberry32((seed ^ 0xA5A5A5) >>> 0);
   for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
   return base.concat(rest.slice(0, CONFIG.infinite.crew - base.length)); }
 function infCrewPool(crewMode, seed, picks) { if (crewMode === 'classic') return LEGACY_POOL.concat(['zenith', 'drizzle']);
   if (crewMode === 'selection') return infValidPicks(picks); return pickRoster10(seed); }
-function infValidPicks(p) { if (!Array.isArray(p) || p.length !== CONFIG.infinite.crew || new Set(p).size !== p.length || p.some(id => !HERO_DEFS.some(d => d.id === id))) throw new Error('bad infinite crew'); return p.slice(); }
+function infValidPicks(p) {
+  const okId = id => {
+    if (HERO_DEFS.some(d => d.id === id)) return typeof unlockHeroOpen !== 'function' || unlockHeroOpen(id);
+    if (id === 'solstice' || id === 'comptroller') return typeof unlocksInfGuestsOpen === 'function' && unlocksInfGuestsOpen();
+    if (id === 'zenith' || id === 'drizzle') return typeof unlockHeroPool === 'function' && unlockHeroPool().length < CONFIG.infinite.crew;
+    return false;
+  };
+  if (!Array.isArray(p) || p.length !== CONFIG.infinite.crew || new Set(p).size !== p.length || p.some(id => !okId(id))) throw new Error('bad infinite crew');
+  return p.slice(); }
 function newInfiniteRun(crewMode, opts) { opts = opts || {}; const seed = (opts.seed >>> 0) || ((Math.random() * 1e9) >>> 0); // Seed box is ignored: every run is random
   crewMode = ['selection', 'random', 'classic'].includes(crewMode) ? crewMode : 'random';
   const pool = infCrewPool(crewMode, seed, opts.picks);
   const c = newCampaign(seed, { mode: 'classic', missionSet: 'legacy', missionBag: opts.missionBag });
-  delete c.rogue; c.mode = c.rosterMode = crewMode; c.pool = pool; c.heroes = {}; for (const id of pool) c.heroes[id] = makeHeroV114(heroDef(id));
+  delete c.rogue; c.mode = c.rosterMode = crewMode; c.pool = pool; c.heroes = {}; for (const id of pool) { const h = makeHeroV114(heroDef(id)); if (id === 'solstice' || id === 'comptroller') { h.temp = false; h.revealed[heroDef(id).power] = true; } c.heroes[id] = h; }
   c.roster = pool.slice(); c.phase = 'inf'; c.shiftIdx = 0;
   c.inf = { v: 1, crewMode, ramps: 0, t: 0, city: CONFIG.infinite.cityMax, hackN: 0, practiceDone: false, stats: null, startedAt: Date.now(), realMs: 0 };
   return c; }
@@ -7779,7 +7810,7 @@ function extraStateHTML(camp, hh) { const r = []; // v1.14.0
 function heroInfoBuild(m, id, opts) {
   opts = opts || {}; const overlay = m.kind === 'herocard'; const closeIt = () => overlay ? m.close() : closeModal();
   const camp = UI.camp, hh = camp.heroes[id]; { const render = () => {
-    const st = effStats(camp, hh, 0, null); const synP = hh.synergyPartners || [].concat((heroDef(id) || {}).synergy || []); const synIn = x => !!(camp.heroes[x] && (camp.roster.includes(x) || (camp.pool && camp.pool.includes(x)) || x === 'zenith' || x === 'drizzle') && !(x === 'solstice' && !(camp.solstice && camp.solstice.joined)));
+    const st = effStats(camp, hh, 0, null); const synP = hh.synergyPartners || [].concat((heroDef(id) || {}).synergy || []); const synIn = x => !!(camp.heroes[x] && (camp.roster.includes(x) || (camp.pool && camp.pool.includes(x)) || x === 'zenith' || x === 'drizzle') && !(x === 'solstice' && !camp.inf && !(camp.solstice && camp.solstice.joined)));
     const thr = hh.noXP ? '' : `<div class="thr">${Array.from({ length: CONFIG.xpMaxPoints }, (_, i) => `<span class="${hh.xpPointsEarned > i ? 'on' : ''}">LV${i + 2}:${xpTableNext(i, hh)}</span>`).join('')}</div>`;
     const canToggle = UI.S && hasPower(hh, 'manualToggle') && !hh.formToggled && ['available', 'resting', 'awaitingReview'].includes(hh.state);
     const log = (hh.xpLog || []).map(l => `<div style="font:11px ui-monospace,monospace;color:var(--dim)">S${l.shift} · +${l.amt} · ${esc(l.call)}${l.reason && l.reason !== 'base' ? ' (' + esc(l.reason) + ')' : ''}</div>`).join('') || '<small style="color:var(--dim)">No XP yet.</small>';
@@ -8040,14 +8071,20 @@ function openLevelUpChoice(onDone) {
 }
 
 /* v1.5: shared hero card + detail markup (Codex and Hero Selection). v1.39.0: o.extraBadge overrides the extra-hero pill, o.noCamp hides IN YOUR CAMPAIGN (Infinite Shift). */
-function heroBadgesHTML(d, o) { o = o || {}; return `${d.extra ? (o.extraBadge || '<span class="pill" style="color:var(--yel-txt)">ARRIVES ON THEIR OWN</span>') : LEGACY_POOL.includes(d.id) ? '<span class="pill">Original Crew</span>' : '<span class="pill" style="color:var(--cyan)">NEW</span>'}${!o.noCamp && inCampaign(d.id) ? '<span class="pill" style="color:var(--yel-txt)">IN YOUR CAMPAIGN</span>' : ''}`; }
-function heroCardHTML(d, o) { o = o || {}; const base = `<button class="cx-card" data-id="${d.id}" style="--hc:${d.color}"><div class="cx-top">${heroFaceHTML(d, 22, { cls: "cx-emo", offHTML: `<span class="cx-emo">${d.emoji}</span>` })}<b>${esc(d.codename)}</b></div><canvas class="cx-mini" data-r="${d.id}"></canvas><div class="cx-stats">${d.stats.map((v, i) => `<span style="color:${STAT_COLORS[STATS[i]]}">${STATS[i]}<b>${v}</b></span>`).join('')}</div><div class="cx-badges">${heroBadgesHTML(d, o)}</div></button>`;
-  return o.extra || o.cls ? base.replace('<button class="cx-card"', `<button class="cx-card ${o.cls || ''}" ${o.attrs || ''}`).replace(/<\/button>$/, (o.extra || '') + '</button>') : base; }
+function heroBadgesHTML(d, o) { o = o || {}; const infGuest = (d.id === 'solstice' || d.id === 'comptroller') && o.noCamp; return `${infGuest ? '<span class="pill" style="color:var(--yel-txt)">🏆 #152 · INFINITE ONLY</span>' : d.extra ? (o.extraBadge || '<span class="pill" style="color:var(--yel-txt)">ARRIVES ON THEIR OWN</span>') : LEGACY_POOL.includes(d.id) ? '<span class="pill">Original Crew</span>' : '<span class="pill" style="color:var(--cyan)">NEW</span>'}${!o.noCamp && inCampaign(d.id) ? '<span class="pill" style="color:var(--yel-txt)">IN YOUR CAMPAIGN</span>' : ''}`; }
+function heroCardHTML(d, o) { o = o || {};
+  const lk = !d.extra && d.id !== 'comptroller' && typeof unlockHeroOpen === 'function' && !unlockHeroOpen(d.id);
+  const lkCls = lk ? 'locked' : '', lkBadge = lk ? `<span class="ul-lock">🔒 ${esc(unlockHeroAchName(d.id))}</span>` : '';
+  const cls = [o.cls || '', lkCls].filter(Boolean).join(' '), extra = (o.extra || '') + lkBadge;
+  const base = `<button class="cx-card" data-id="${d.id}" style="--hc:${d.color}"><div class="cx-top">${heroFaceHTML(d, 22, { cls: "cx-emo", offHTML: `<span class="cx-emo">${d.emoji}</span>` })}<b>${lk ? '🔒 ' : ''}${esc(d.codename)}</b></div><canvas class="cx-mini" data-r="${d.id}"></canvas><div class="cx-stats">${d.stats.map((v, i) => `<span style="color:${STAT_COLORS[STATS[i]]}">${STATS[i]}<b>${v}</b></span>`).join('')}</div><div class="cx-badges">${heroBadgesHTML(d, o)}</div></button>`;
+  return extra || cls ? base.replace('<button class="cx-card"', `<button class="cx-card ${cls}" ${o.attrs || ''}`).replace(/<\/button>$/, extra + '</button>') : base; }
 function heroDetailHTML(d, o) { o = o || {}; const syns = [].concat(d.synergy || []).map(heroDef).filter(Boolean); const cons = CONFLICT_PAIRS.filter(p => p.includes(d.id)).map(p => heroDef(p[0] === d.id ? p[1] : p[0]));
   const link = o.link || (h => `<span class="pill">${heroFaceHTML(h, 16, { offHTML: h.emoji })} ${esc(h.codename)}</span>${o.inCrew && o.inCrew(h.id) ? ' <span class="pill" style="color:var(--yel-txt)">' + esc(o.crewWord || 'in your 8') + '</span>' : ''}`);
   const radar = `<div class="radarbox"><canvas class="rad"></canvas></div>`;
   const bars = `${d.stats.map((v, k) => `<div class="cx-bar"><span style="color:${STAT_COLORS[STATS[k]]}">${STAT_NAMES[STATS[k]]}</span><i><b style="width:${v * 10}%;background:${STAT_COLORS[STATS[k]]}"></b></i><em>${v}</em><small>${esc(STAT_DESC[STATS[k]])}</small></div>`).join('')}`;
-  return `${heroArtOn() ? heroArtRowOpen(d) + radar + heroArtRowClose(d) : ''}<div class="bgrid"><div>${heroArtOn() ? '' : radar}
+  const lk = !d.extra && d.id !== 'comptroller' && typeof unlockHeroOpen === 'function' && !unlockHeroOpen(d.id);
+  const lkNote = lk ? `<div class="note warn ul-det-lock">🔒 <b>Locked:</b> Earn achievement <b>${esc(unlockHeroAchName(d.id))}</b> to unlock — ${esc(unlockHeroAchTask(d.id))}</div>` : '';
+  return `${lkNote}${heroArtOn() ? heroArtRowOpen(d) + radar + heroArtRowClose(d) : ''}<div class="bgrid"><div>${heroArtOn() ? '' : radar}
            ${bars}</div>
          <div><p class="txt">${esc(d.bio)}</p><div class="quip">"${esc(d.quips[0])}"</div>
            <div class="cx-badges">${heroBadgesHTML(d, o)}</div>
@@ -8238,9 +8275,11 @@ function bindDiffToggle(root) { root.querySelectorAll('.diff-tog [data-diff]').f
   const box = b.closest('.diff-tog'); box.querySelectorAll('[data-diff]').forEach(x => { const on = x.dataset.diff === k; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
   box.querySelector('.dt-desc').textContent = CONFIG.difficulties[k].desc; box.querySelector('.dt-rook').classList.toggle('hidden', !(k === 'easy' && box.dataset.rook === '1')); }); }
 function showNewCampaign(seed, mode, hadSave) {
+  const rmOpen = typeof unlockRosterModesOpen !== 'function' || unlockRosterModesOpen();
   if (mode === true) mode = 'classic'; else if (!CAMPAIGN_MODES[mode]) mode = (UI.settings && CAMPAIGN_MODES[UI.settings.lastMode]) ? UI.settings.lastMode : 'random'; // v1.4 boolean shim
+  if (!rmOpen && mode !== 'classic') mode = 'classic';
   seed = (seed >>> 0) || 1; UI.ncMode = mode; UI.inSetup = true;
-  const modes = `<div class="mode-row">${Object.entries(CAMPAIGN_MODES).map(([k, d]) => `<button class="mode-btn ${k === mode ? 'on' : ''}" data-mode="${k}" aria-pressed="${k === mode}"><span class="mi">${d.icon}</span><b>${d.label}</b><small>${d.desc}</small></button>`).join('')}</div>`;
+  const modes = `<div class="mode-row">${Object.entries(CAMPAIGN_MODES).map(([k, d]) => { const lk = !rmOpen && k !== 'classic'; return `<button class="mode-btn ${k === mode ? 'on' : ''}${lk ? ' locked' : ''}" data-mode="${k}" aria-pressed="${k === mode}"${lk ? ` aria-disabled="true" title="${esc(unlockRosterHint())}"` : ''}><span class="mi">${lk ? '🔒' : d.icon}</span><b>${d.label}</b><small>${lk ? esc(unlockRosterHint()) : d.desc}</small></button>`; }).join('')}</div>${rmOpen ? '' : `<div class="prog-hint">🔒 Hero Selection &amp; Random Heroes: ${esc(unlockRosterHint())}</div>`}`;
   if (mode === 'selection') { const n = (UI.selPicks || []).length;
     showScreen(`<div class="logo" style="font-size:28px;margin-top:2vh">NEW CAMPAIGN</div>${modes}
       <div class="card"><h3>🧩 Hero Selection</h3><p class="txt">Browse all ${HERO_DEFS.length} heroes and build your own crew of exactly 8. Your first 5 start; slot 6 joins on shift 2, slots 7–8 on shift 4. No balance rules: warnings are advice only.</p>${n ? `<p class="txt"><b>${n} / 8</b> picked so far.</p>` : ''}</div>${v150('settings') ? ncSeedHTML(seed) : ''}
@@ -8260,7 +8299,7 @@ function showNewCampaign(seed, mode, hadSave) {
       s.querySelector('[data-a=start-story]').onclick = () => boot('v1.8');
       s.querySelector('[data-a=start-random]').onclick = () => boot('legacy'); });
     UI.ncPool = pool; }
-  function bindNC(s) { if (v150('settings')) bindNcSeed(s, mode, hadSave); s.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { Sfx.click(); showNewCampaign(seed, b.dataset.mode, hadSave); });
+  function bindNC(s) { if (v150('settings')) bindNcSeed(s, mode, hadSave); s.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { Sfx.click(); if (b.classList.contains('locked')) { toast('🔒 ' + unlockRosterHint()); return; } showNewCampaign(seed, b.dataset.mode, hadSave); });
     s.querySelector('[data-a=title]').onclick = (typeof v151on === 'function' && v151on()) ? showCampaignMode : showTitle; const ch = s.querySelector('[data-a=choose]'); if (ch) ch.onclick = () => { Sfx.click(); showHeroSelect(seed, hadSave); }; }
   UI.ncSeed = seed;
 }
@@ -8268,6 +8307,7 @@ function startCampaignWith(seed, opts, mode, hadSave, missionSet) {
   // v1.22.0: missionSet chosen by the start button (Story=v1.8 / Random=legacy); locked on the save for every shift
   const ms = missionSet === 'legacy' ? 'legacy' : 'v1.8'; const dk = normDifficulty(UI.settings.lastDifficulty);
   if (typeof progStartOK === 'function' && !progStartOK(dk, ms)) return; /* v1.64.0: locked difficulty / call mode */
+  if (mode !== 'classic' && typeof unlockRosterModesOpen === 'function' && !unlockRosterModesOpen()) { toast('🔒 ' + unlockRosterHint()); return; }
   const go = () => {
     UI.camp = newCampaign(seed, Object.assign({ missionSet: ms, missionBag: cloneMissionBag(UI.missionBag || loadMissionBag()), difficulty: dk }, opts)); // v1.40.0
     UI.camp.callModeLocked = true;
@@ -8296,14 +8336,20 @@ function showHeroSelect(seed, hadSave) {
   showScreen(`<div id="selRoot"></div>`, () => renderHeroSelect());
 }
 function showSelectWith(ctx) { UI.selCtx = ctx; showScreen(`<div id="selRoot"></div>`, () => renderHeroSelect()); }
-function selToggle(id) { const C = selCtx(), p = C.picks, i = p.indexOf(id); if (i >= 0) p.splice(i, 1); else if (p.length < C.size) p.push(id); else return false; C.st.swap = null; return true; }
+function selToggle(id) { const C = selCtx(), p = C.picks, i = p.indexOf(id); if (i >= 0) p.splice(i, 1); else if (typeof unlockHeroOpen === 'function' && !unlockHeroOpen(id)) return false; else if (p.length < C.size) p.push(id); else return false; C.st.swap = null; return true; }
 function selRemove(i) { const C = selCtx(), p = C.picks, id = p[i]; if (!id) return; p.splice(i, 1); C.st.swap = null; renderHeroSelect();
   const t = h('div', 'toast', `Removed ${heroFaceHTML(heroDef(id), 18, { offHTML: heroDef(id).emoji })} ${esc(heroDef(id).codename)} `); const u = h('button', 'lnk', 'UNDO'); u.dataset.a = 'undo';
   u.onclick = () => { const P = C.picks; if (!P.includes(id) && P.length < C.size) { P.splice(Math.min(i, P.length), 0, id); if (selCtx() === C) renderHeroSelect(); } t.remove(); }; t.appendChild(u); $('toasts').appendChild(t); setTimeout(() => t.remove(), 3000); }
 function selMove(from, to) { const p = selCtx().picks; if (from < 0 || to < 0 || from >= p.length || to >= p.length) return false; [p[from], p[to]] = [p[to], p[from]]; return true; }
 function renderHeroSelect() {
-  const root = $('selRoot'); if (!root) return; const sc = $('screen').scrollTop; const C = selCtx(), st = C.st, p = C.picks, n = p.length, N = C.size;
+  const root = $('selRoot'); if (!root) return; const sc = $('screen').scrollTop; const C = selCtx(), st = C.st;
+  if (typeof unlockHeroOpen === 'function') { const keep = C.picks.filter(unlockHeroOpen); if (keep.length !== C.picks.length) C.picks = keep; }
+  const p = C.picks, n = p.length, N = C.size;
   let list = HERO_DEFS.slice();
+  if (C.id === 'inf') {
+    if (typeof unlockHeroPool === 'function' && unlockHeroPool().length < CONFIG.infinite.crew) list = list.concat(EXTRA_HEROES.filter(d => d.id === 'zenith' || d.id === 'drizzle'));
+    if (typeof unlocksInfGuestsOpen === 'function' && unlocksInfGuestsOpen()) list = list.concat([heroDef('solstice'), COMPTROLLER]);
+  }
   if (st.sort >= 0) { list.sort((a, b) => b.stats[st.sort] - a.stats[st.sort] || a.codename.localeCompare(b.codename)); if (st.only5) list = list.filter(d => d.stats[st.sort] >= 5); }
   if (st.show === 'picked') list = list.filter(d => p.includes(d.id)); else if (st.show === 'unpicked') list = list.filter(d => !p.includes(d.id));
   const defs = p.map(heroDef), tot = [0, 1, 2, 3, 4].map(j => defs.reduce((a, d) => a + d.stats[j], 0)), best = [0, 1, 2, 3, 4].map(j => defs.slice().sort((a, b) => b.stats[j] - a.stats[j])[0]);
@@ -8341,9 +8387,10 @@ function renderHeroSelect() {
 function openSelDetail(id) {
   const C = selCtx(), N = C.size;
   openModal('seldetail', m => { const render = () => { const d = heroDef(id), P0 = C.picks, k = P0.indexOf(id), full = P0.length >= N;
-    const P = sheetParts(m, `${heroFaceHTML(d, 30, { offHTML: `<span style="font-size:30px">${d.emoji}</span>` })}<h2 style="color:${d.color}">${esc(d.codename)} <small style="color:var(--dim);font-weight:400">${esc(d.name)}</small></h2><span class="pill">${P0.length} / ${N}</span>`,
+    const lk = typeof unlockHeroOpen === 'function' && !unlockHeroOpen(id);
+    const P = sheetParts(m, `${heroFaceHTML(d, 30, { offHTML: `<span style="font-size:30px">${d.emoji}</span>` })}<h2 style="color:${d.color}">${lk ? '🔒 ' : ''}${esc(d.codename)} <small style="color:var(--dim);font-weight:400">${esc(d.name)}</small></h2><span class="pill">${P0.length} / ${N}</span>`,
       heroDetailHTML(d, { ...C.detailOpts, inCrew: x => C.picks.includes(x) }),
-      `<button class="btn ghost" data-a="close">CLOSE</button>${k >= 0 ? `<button class="btn" data-a="tog">REMOVE (slot ${k + 1})</button>` : `<button class="btn pri" data-a="tog" ${full ? 'disabled' : ''}>${full ? `Crew full (${N}/${N})` : 'ADD TO CREW'}</button>`}`);
+      `<button class="btn ghost" data-a="close">CLOSE</button>${lk ? `<button class="btn" data-a="tog" disabled>🔒 Earn ${esc(unlockHeroAchName(id))}</button>` : k >= 0 ? `<button class="btn" data-a="tog">REMOVE (slot ${k + 1})</button>` : `<button class="btn pri" data-a="tog" ${full ? 'disabled' : ''}>${full ? `Crew full (${N}/${N})` : 'ADD TO CREW'}</button>`}`);
     drawRadar(P.B.querySelector('.rad'), { team: d.stats });
     P.F.querySelector('[data-a=close]').onclick = () => { closeModal(); renderHeroSelect(); };
     P.F.querySelector('[data-a=tog]').onclick = () => { if (selToggle(id)) { Sfx.chime(); closeModal(); renderHeroSelect(); } }; };
@@ -9451,6 +9498,7 @@ function mapStyleIsArt() { const s = mapStyleGet(); return !!(s && s.art && MapS
 function mapStyleInvalidate() { if (!MapStyle) return; MapStyle.static = null; MapStyle.staticKey = ''; }
 function mapStyleSet(id) {
   if (!MAP_STYLES.some(s => s.id === id)) return;
+  if (typeof unlockMapOpen === 'function' && !unlockMapOpen(id)) return;
   MapStyle.id = id; mapStyleSave(); mapStyleInvalidate();
   mapStyleEnsure(id);
 }
@@ -9476,9 +9524,9 @@ function openMapStyle(fromPause) {
   openModal('mapstyle', m => { const render = () => {
     const P = sheetParts(m, '<h2>🗺 City Map</h2><span class="pill">Visual only</span>',
       `${MapStyle.forced ? ('<div class="note">♾ ' + infModeName() + ' always uses Night City (18:00–06:00) and Day City (06:00–18:00). Your pick here applies to Story and Random Calls campaigns.</div>') : ''}<p class="txt">Choose how the city looks. Gameplay, call positions and your save are not affected. Works with every 🎨 Look (pins, HQ and trails follow the Look; city art keeps its paint and may get a light Look tint).</p>
-       <div class="lk-grid">${MAP_STYLES.map(s => `<button class="lk-card ${s.id === MapStyle.id ? 'on' : ''}" data-ms-id="${s.id}" aria-pressed="${s.id === MapStyle.id}">${mapStylePreviewHTML(s.id)}<b>${s.name}</b><small>${s.desc}</small></button>`).join('')}</div>`,
+       <div class="lk-grid">${MAP_STYLES.map(s => { const lk = typeof unlockMapOpen === 'function' && !unlockMapOpen(s.id); const hint = lk ? unlockHint('map', s.id) : ''; return `<button class="lk-card ${s.id === MapStyle.id ? 'on' : ''}${lk ? ' locked' : ''}" data-ms-id="${s.id}" aria-pressed="${s.id === MapStyle.id}"${lk ? ` aria-disabled="true" title="${esc(hint)}"` : ''}>${mapStylePreviewHTML(s.id)}<b>${lk ? '🔒 ' : ''}${s.name}</b><small>${lk ? esc(hint) : s.desc}</small></button>`; }).join('')}</div>`,
       '<button class="btn pri" data-a="done">DONE</button>');
-    P.B.querySelectorAll('[data-ms-id]').forEach(b => b.onclick = () => { mapStyleSet(b.dataset.msId); try { Sfx.click(); } catch (e) { } render(); });
+    P.B.querySelectorAll('[data-ms-id]').forEach(b => b.onclick = () => { const id = b.dataset.msId; if (typeof unlockMapOpen === 'function' && !unlockMapOpen(id)) { try { Sfx.click(); } catch (e) { } toast('🔒 ' + unlockHint('map', id)); return; } mapStyleSet(id); try { Sfx.click(); } catch (e) { } render(); });
     P.F.querySelector('[data-a=done]').onclick = () => { closeModal(); if (fromPause && UI.S) openPause(); };
   }; render(); });
 }
@@ -9581,9 +9629,13 @@ const SEL_INF = { id: 'inf', size: 10, title: 'PICK YOUR 10', logoCls: 'inf-logo
   startHTML: () => infStartButton(), bindStart(root) { const g = root.querySelector('[data-a=go]'); if (g) g.onclick = () => { if (InfSel.picks.length !== CONFIG.infinite.crew) return; Sfx.init(); InfSel.mode = 'selection'; infStartNew(); }; },
   back() { showInfCrew('selection'); }, cardOpts: INF_CARD_OPTS, detailOpts: { noCamp: true, crewWord: 'in your 10' } };
 function showInfPick() { InfSel.mode = 'selection'; SEL_INF.st.swap = null; showSelectWith(SEL_INF); }
-function showInfCrew(mode) { if (mode && INF_MODES[mode]) InfSel.mode = mode; if (!InfSel.seed) InfSel.seed = (Math.random() * 1e9) >>> 0; mapStyleForce(null); UI.selCtx = null;
+function showInfCrew(mode) {
+  const rmOpen = typeof unlockRosterModesOpen !== 'function' || unlockRosterModesOpen();
+  if (mode && INF_MODES[mode]) InfSel.mode = mode;
+  if (!rmOpen && InfSel.mode !== 'classic') InfSel.mode = 'classic';
+  if (!InfSel.seed) InfSel.seed = (Math.random() * 1e9) >>> 0; mapStyleForce(null); UI.selCtx = null;
   const M = InfSel.mode, N = CONFIG.infinite.crew;
-  const modes = `<div class="mode-row inf-modes">${Object.entries(INF_MODES).map(([k, d]) => `<button class="mode-btn ${k === M ? 'on' : ''}" data-mode="${k}" aria-pressed="${k === M}"><span class="mi">${d.icon}</span><b>${d.label}</b><small>${d.desc()}</small></button>`).join('')}</div>`;
+  const modes = `<div class="mode-row inf-modes">${Object.entries(INF_MODES).map(([k, d]) => { const lk = !rmOpen && k !== 'classic'; return `<button class="mode-btn ${k === M ? 'on' : ''}${lk ? ' locked' : ''}" data-mode="${k}" aria-pressed="${k === M}"${lk ? ` aria-disabled="true" title="${esc(unlockRosterHint())}"` : ''}><span class="mi">${lk ? '🔒' : d.icon}</span><b>${d.label}</b><small>${lk ? esc(unlockRosterHint()) : d.desc()}</small></button>`; }).join('')}</div>${rmOpen ? '' : `<div class="prog-hint">🔒 Hero Selection &amp; Random Heroes: ${esc(unlockRosterHint())}</div>`}`;
   const head = `<div class="logo inf-logo" style="font-size:28px;margin-top:2vh">♾ ${esc(infModeName().toUpperCase())}</div>${modes}`;
   if (M === 'selection') { const n = InfSel.picks.length;
     showScreen(`${head}
@@ -9604,10 +9656,10 @@ function showInfCrew(mode) { if (mode && INF_MODES[mode]) InfSel.mode = mode; if
     s.querySelectorAll('.nc').forEach(b => b.onclick = () => openCodex(b.dataset.id));
     const rr = s.querySelector('[data-a=reroll]'); if (rr) rr.onclick = () => { Sfx.click(); InfSel.seed = (Math.random() * 1e9) >>> 0; showInfCrew(); };
     s.querySelector('[data-a=go]').onclick = () => { Sfx.init(); infStartNew(); }; });
-  function bindInf(s) { s.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { Sfx.click(); showInfCrew(b.dataset.mode); });
+  function bindInf(s) { s.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { Sfx.click(); if (b.classList.contains('locked')) { toast('🔒 ' + unlockRosterHint()); return; } showInfCrew(b.dataset.mode); });
     s.querySelector('[data-a=back]').onclick = v151on() ? showInfiniteMode : showTitle; const ch = s.querySelector('[data-a=choose]'); if (ch) ch.onclick = () => { Sfx.click(); showInfPick(); }; }
 }
-function infStartNew() { const M = InfSel.mode; const camp = newInfiniteRun(M, { seed: M === 'random' ? InfSel.seed : (Math.random() * 1e9) >>> 0, picks: InfSel.picks.slice(), missionBag: cloneMissionBag(UI.missionBag || loadMissionBag()) });
+function infStartNew() { const M = InfSel.mode; if (M !== 'classic' && typeof unlockRosterModesOpen === 'function' && !unlockRosterModesOpen()) { toast('🔒 ' + unlockRosterHint()); return; } const camp = newInfiniteRun(M, { seed: M === 'random' ? InfSel.seed : (Math.random() * 1e9) >>> 0, picks: InfSel.picks.slice(), missionBag: cloneMissionBag(UI.missionBag || loadMissionBag()) });
   InfSel.seed = 0; infBegin(camp, false); }
 
 /* ---- run ---- */
@@ -9722,7 +9774,7 @@ function lookLoad() { let v = null; try { v = JSON.parse(localStorage.getItem(LO
   LookState.look = v && LOOKS.some(l => l.id === v.look) ? v.look : 'current';
   LookState.reduceEffects = v && typeof v.reduceEffects === 'boolean' ? v.reduceEffects : pr; }
 function lookSave() { try { localStorage.setItem(LOOK_KEY, JSON.stringify({ look: LookState.look, reduceEffects: LookState.reduceEffects })); } catch (e) { } }
-function applyLook(id, rfx) { if (id !== undefined) LookState.look = LOOKS.some(l => l.id === id) ? id : 'current'; if (rfx !== undefined) LookState.reduceEffects = !!rfx;
+function applyLook(id, rfx) { if (id !== undefined) { const ok = LOOKS.some(l => l.id === id) && (typeof unlockLookOpen !== 'function' || unlockLookOpen(id)); LookState.look = ok ? id : 'current'; } if (rfx !== undefined) LookState.reduceEffects = !!rfx;
   const r = document.documentElement; if (LookState.look === 'current') r.removeAttribute('data-look'); else r.setAttribute('data-look', LookState.look);
   r.classList.toggle('reduce-fx', LookState.reduceEffects); r.classList.toggle('ac-on', typeof CONFIG === 'undefined' || CONFIG.autoPowerCues !== false); LookState._theme = LookState._hack = null; if (typeof mapStyleInvalidate === 'function') mapStyleInvalidate(); }
 function lookTheme() { if (LookState._theme) return LookState._theme; const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue('--' + n).trim();
@@ -9736,9 +9788,9 @@ function lookPreviewHTML(id) { return `<div class="lk-prev" data-look="${id}"><d
 function openLooks(fromPause) {
   openModal('looks', m => { const render = () => {
     const P = sheetParts(m, '<h2>🎨 Look</h2><span class="pill">Visual only</span>',
-      `<p class="txt">Changes colors, fonts and effects. Gameplay and your save are not affected.</p><div class="lk-grid">${LOOKS.map(l => `<button class="lk-card ${l.id === LookState.look ? 'on' : ''}" data-look-id="${l.id}" aria-pressed="${l.id === LookState.look}">${lookPreviewHTML(l.id)}<b>${l.name}</b><small>${l.desc}</small></button>`).join('')}</div>
+      `<p class="txt">Changes colors, fonts and effects. Gameplay and your save are not affected.</p><div class="lk-grid">${LOOKS.map(l => { const lk = typeof unlockLookOpen === 'function' && !unlockLookOpen(l.id); const hint = lk ? unlockHint('look', l.id) : ''; return `<button class="lk-card ${l.id === LookState.look ? 'on' : ''}${lk ? ' locked' : ''}" data-look-id="${l.id}" aria-pressed="${l.id === LookState.look}"${lk ? ` aria-disabled="true" title="${esc(hint)}"` : ''}>${lookPreviewHTML(l.id)}<b>${lk ? '🔒 ' : ''}${l.name}</b><small>${lk ? esc(hint) : l.desc}</small></button>`; }).join('')}</div>
        <div style="margin-top:10px">${togRow('reduceFx', '🧘 Reduce effects (no animation, rain or scanlines)', LookState.reduceEffects)}</div>`, '<button class="btn pri" data-a="done">DONE</button>');
-    P.B.querySelectorAll('[data-look-id]').forEach(b => b.onclick = () => { applyLook(b.dataset.lookId); lookSave(); try { Sfx.click(); } catch (e) { } render(); });
+    P.B.querySelectorAll('[data-look-id]').forEach(b => b.onclick = () => { const id = b.dataset.lookId; if (typeof unlockLookOpen === 'function' && !unlockLookOpen(id)) { try { Sfx.click(); } catch (e) { } toast('🔒 ' + unlockHint('look', id)); return; } applyLook(id); lookSave(); try { Sfx.click(); } catch (e) { } render(); });
     P.B.querySelector('[data-tg=reduceFx]').onclick = () => { applyLook(undefined, !LookState.reduceEffects); lookSave(); render(); };
     P.F.querySelector('[data-a=done]').onclick = () => { closeModal(); if (fromPause && UI.S) openPause(); };
   }; render(); });
@@ -10673,7 +10725,8 @@ function progSave(p) { try { Store.set(progKey(), JSON.stringify(p)); } catch (e
 function progEarlierUse() { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('nightdesk.') === 0 && k !== 'nightdesk.dev.v1' && k !== progKey()) return true; } } catch (e) { }
   try { return Object.keys(Store.mem || {}).some(k => k.indexOf('nightdesk.') === 0 && k !== 'nightdesk.dev.v1' && k !== progKey()); } catch (e) { return false; } }
 function progInit() { if (PROG_STATE) return PROG_STATE; let p = progRead();
-  if (!p) { const old = progEarlierUse(); p = { v: 1, random: old, normal: old, hard: old, inf: old, grand: old ? 'existing' : 'new', at: Date.now() }; progSave(p); }
+  if (!p) { const old = progEarlierUse(); p = { v: 1, random: old, normal: old, hard: old, inf: old, grand: old ? 'existing' : 'new', uGrand: old ? 'existing' : 'new', at: Date.now() }; progSave(p); }
+  else if (!p.uGrand) { p.uGrand = 'existing'; progSave(p); } /* v1.67.0: grandfather existing players for achievement unlocks */
   PROG_STATE = p; return p; }
 function progP() { return PROG_STATE || progInit(); }
 function progDev() { try { return typeof devMode === 'function' && devMode(); } catch (e) { return false; } }
@@ -10724,6 +10777,151 @@ function progWipe(noReload) { Store.off = true; /* nothing may write a key back 
   try { Object.keys(Store.mem || {}).forEach(k => { if (k !== 'nightdesk.dev.v1') delete Store.mem[k]; }); } catch (e) { }
   try { sessionStorage.removeItem('nd-sw-autoreload'); } catch (e) { }
   PROG_STATE = null; if (!noReload) location.reload(); }
+
+/* v1.67.0 (Craig t339u/t340u/t341u): ACHIEVEMENT UNLOCKS.
+   4 Looks (Comic Book, Neon Noir, Dispatch Terminal, Clean Modern), 2 Campaign Maps (Day City, Blueprint),
+   and 17 heroes outside the 10-hero Original Crew (LEGACY_POOL + Zenith + Drizzle) each unlock via 1 Easy/Moderate achievement.
+   #152 Employee of the Century unlocks Solstice & The Comptroller in Infinite Dispatch Hero Selection ONLY.
+   Random Heroes & Hero Selection (Campaign + Infinite) stay locked until at least 1 extra hero beyond the 10 Original Crew is unlocked.
+   Existing pre-v1.67.0 players are grandfathered for the 23 unlocks (keeping Looks, maps, heroes & roster modes open).
+   Developer mode bypasses all locks (stays hidden, never earns achievements). Reset all game data clears everything and re-locks. */
+var UNLOCK_TABLE = [
+  { type: 'look', id: 'comic', ach: 42, label: 'Comic Book look' },
+  { type: 'look', id: 'neon', ach: 60, label: 'Neon Noir look' },
+  { type: 'look', id: 'crt', ach: 70, label: 'Dispatch Terminal look' },
+  { type: 'look', id: 'clean', ach: 38, label: 'Clean Modern look' },
+  { type: 'map', id: 'daycity', ach: 46, label: 'Day City map (Campaign)' },
+  { type: 'map', id: 'blueprint', ach: 72, label: 'Blueprint map (Campaign)' },
+  { type: 'hero', id: 'tidewall', ach: 85, label: 'Tidewall (Hero)' },
+  { type: 'hero', id: 'quickstep', ach: 47, label: 'Quickstep (Hero)' },
+  { type: 'hero', id: 'ledger', ach: 59, label: 'Ledger (Hero)' },
+  { type: 'hero', id: 'marquee', ach: 99, label: 'Marquee (Hero)' },
+  { type: 'hero', id: 'ironmonger', ach: 56, label: 'Ironmonger (Hero)' },
+  { type: 'hero', id: 'copperhead', ach: 109, label: 'Copperhead (Hero)' },
+  { type: 'hero', id: 'hotwire', ach: 73, label: 'Hotwire (Hero)' },
+  { type: 'hero', id: 'gravemoss', ach: 43, label: 'Gravemoss (Hero)' },
+  { type: 'hero', id: 'halogen', ach: 55, label: 'Halogen (Hero)' },
+  { type: 'hero', id: 'brasstack', ach: 78, label: 'Brass Tack (Hero)' },
+  { type: 'hero', id: 'murmur', ach: 36, label: 'Murmur (Hero)' },
+  { type: 'hero', id: 'rook', ach: 110, label: 'Rook (Hero)' },
+  { type: 'hero', id: 'kitefall', ach: 45, label: 'Kitefall (Hero)' },
+  { type: 'hero', id: 'matron', ach: 39, label: 'Matron (Hero)' },
+  { type: 'hero', id: 'sundial', ach: 41, label: 'Sundial (Hero)' },
+  { type: 'hero', id: 'snare', ach: 77, label: 'Snare (Hero)' },
+  { type: 'hero', id: 'foghorn', ach: 54, label: 'Foghorn (Hero)' }
+];
+var UNLOCK_INF_GUESTS = ['solstice', 'comptroller'];
+var UNLOCK_INF_GUEST_ACH = 152;
+var UNLOCK_INF_GUEST_LABEL = 'Solstice & The Comptroller (Infinite Dispatch)';
+
+function unlockEntry(type, id) {
+  for (let i = 0; i < UNLOCK_TABLE.length; i++) if (UNLOCK_TABLE[i].type === type && UNLOCK_TABLE[i].id === id) return UNLOCK_TABLE[i];
+  return null;
+}
+function unlockByAch(n) {
+  for (let i = 0; i < UNLOCK_TABLE.length; i++) if (UNLOCK_TABLE[i].ach === n) return UNLOCK_TABLE[i];
+  return null;
+}
+function unlockAchDef(n) {
+  try { if (typeof achDef === 'function') return achDef(n); } catch (e) { }
+  try { if (typeof ACH_DEFS !== 'undefined') return ACH_DEFS[n - 1] || null; } catch (e) { }
+  return null;
+}
+function unlockAchEarned(n) {
+  try { if (typeof achS === 'function' && typeof achOn === 'function' && achOn()) return !!(achS().earned && achS().earned[n]); } catch (e) { }
+  return false;
+}
+function unlockGrandfathered() {
+  try { return typeof progP === 'function' && progP().uGrand === 'existing'; } catch (e) { return false; }
+}
+function unlockFree() {
+  return (typeof progFree === 'function' && progFree()) || unlockGrandfathered();
+}
+function unlocksInfGuestsOpen() {
+  if (typeof progDev === 'function' && progDev()) return true;
+  return unlockAchEarned(UNLOCK_INF_GUEST_ACH);
+}
+function unlockLookOpen(id) {
+  if (!id || id === 'current') return true;
+  if (unlockFree()) return true;
+  const e = unlockEntry('look', id);
+  return !e || unlockAchEarned(e.ach);
+}
+function unlockMapOpen(id) {
+  if (!id || id === 'nightcity') return true;
+  if (unlockFree()) return true;
+  const e = unlockEntry('map', id);
+  return !e || unlockAchEarned(e.ach);
+}
+function unlockHeroOpen(id) {
+  if (!id) return false;
+  if (id === 'solstice' || id === 'comptroller') return unlocksInfGuestsOpen();
+  if (id === 'zenith' || id === 'drizzle' || (typeof LEGACY_POOL !== 'undefined' && LEGACY_POOL.includes(id))) return true;
+  if (unlockFree()) return true;
+  const e = unlockEntry('hero', id);
+  return !e || unlockAchEarned(e.ach);
+}
+function unlockExtraHeroCount() {
+  let n = 0;
+  for (let i = 0; i < UNLOCK_TABLE.length; i++) if (UNLOCK_TABLE[i].type === 'hero' && unlockHeroOpen(UNLOCK_TABLE[i].id)) n++;
+  return n;
+}
+function unlockAllHeroesOpen() {
+  if (unlockFree()) return true;
+  return unlockExtraHeroCount() >= 17;
+}
+function unlockHeroPool() {
+  if (typeof HERO_DEFS === 'undefined') return [];
+  return HERO_DEFS.map(d => d.id).filter(unlockHeroOpen);
+}
+function unlockRosterModesOpen() {
+  if (unlockFree()) return true;
+  return unlockExtraHeroCount() >= 1;
+}
+function unlockAchName(n) {
+  const d = unlockAchDef(n);
+  return d ? d.title : ('Achievement #' + n);
+}
+function unlockAchTask(n) {
+  const d = unlockAchDef(n);
+  return d ? d.task : '';
+}
+function unlockHint(type, id) {
+  if (type === 'hero' && (id === 'solstice' || id === 'comptroller')) return 'Earn ' + unlockAchName(UNLOCK_INF_GUEST_ACH) + ' to unlock (Infinite Dispatch)';
+  const e = unlockEntry(type, id);
+  if (!e) return '';
+  return 'Earn ' + unlockAchName(e.ach) + ' to unlock';
+}
+function unlockHeroAchName(id) {
+  if (id === 'solstice' || id === 'comptroller') return unlockAchName(UNLOCK_INF_GUEST_ACH);
+  const e = unlockEntry('hero', id);
+  return e ? unlockAchName(e.ach) : '';
+}
+function unlockHeroAchTask(id) {
+  if (id === 'solstice' || id === 'comptroller') return unlockAchTask(UNLOCK_INF_GUEST_ACH);
+  const e = unlockEntry('hero', id);
+  return e ? unlockAchTask(e.ach) : '';
+}
+function unlockLabelForAch(n) {
+  if (n === UNLOCK_INF_GUEST_ACH) return UNLOCK_INF_GUEST_LABEL;
+  const e = unlockByAch(n);
+  return e ? e.label : '';
+}
+function unlockRosterHint() {
+  return 'Unlock 1 more hero beyond the Original Crew to use';
+}
+function unlockSanitizePrefs() {
+  try {
+    if (typeof LookState !== 'undefined' && LookState.look !== 'current' && !unlockLookOpen(LookState.look)) {
+      applyLook('current'); lookSave();
+    }
+  } catch (e) { }
+  try {
+    if (typeof MapStyle !== 'undefined' && MapStyle.id !== 'nightcity' && !unlockMapOpen(MapStyle.id)) {
+      MapStyle.id = 'nightcity'; mapStyleSave(); mapStyleInvalidate();
+    }
+  } catch (e) { }
+}
 
 /* v1.65.0 ACHIEVEMENTS: badge and medal art (generated by /workspace/nd-badges/export-browser.js from gen.js; do not edit by hand).
    Fixed grid layout, the same in every game and version forever (layout.json, seed 20261213). */
@@ -11242,7 +11440,8 @@ function achHammerCard(first) { const n = achS().hammers | 0;
 function achCheck151() { const s = achS(); if (s.earned[151]) return; if ([1, 2, 3, 4, 5].every(i => s.eggs[i]) && ['T1', 'T2', 'T3', 'T4', 'T5'].every(t => s.broken[t]) && achCan(null)) achAward(151, 'Found all 5 eggs and broke all 5 tiles'); }
 /* ---------- unlock banner (3 s, taps pass through) ---------- */
 function achBannerNext() { if (ACHM.bannerBusy || !ACHM.queue.length) return; const it = ACHM.queue.shift(); const d = achDef(it.n); if (!d) { achBannerNext(); return; } ACHM.bannerBusy = true;
-  const b = h('div', 'ach-banner' + (achRM() ? ' calm' : ''), '<div class="ach-bn-b">' + ACH_ART.badgeSVG(it.n, { state: 'earned' }) + '</div><div class="ach-bn-t"><small>ACHIEVEMENT UNLOCKED</small><b>' + esc(d.title) + '</b>' + (it.k ? '<em>' + it.k + ' nearby revealed</em>' : '') + (it.ms && it.ms.length ? '<em class="ach-bn-ms">New title: ' + esc(it.ms[it.ms.length - 1]) + '</em>' : '') + '</div>');
+  const ul = typeof unlockLabelForAch === 'function' ? unlockLabelForAch(it.n) : '';
+  const b = h('div', 'ach-banner' + (achRM() ? ' calm' : ''), '<div class="ach-bn-b">' + ACH_ART.badgeSVG(it.n, { state: 'earned' }) + '</div><div class="ach-bn-t"><small>ACHIEVEMENT UNLOCKED</small><b>' + esc(d.title) + '</b>' + (ul ? '<em class="ach-bn-ul">🔓 Unlocks: ' + esc(ul) + '</em>' : '') + (it.k ? '<em>' + it.k + ' nearby revealed</em>' : '') + (it.ms && it.ms.length ? '<em class="ach-bn-ms">New title: ' + esc(it.ms[it.ms.length - 1]) + '</em>' : '') + '</div>');
   b.setAttribute('role', 'status'); document.body.appendChild(b); try { Sfx.chime(); } catch (e) { } achTitleBtnRefresh(); if (document.getElementById('achScr')) achGridRender(false);
   setTimeout(() => { b.classList.add('out'); setTimeout(() => { b.remove(); ACHM.bannerBusy = false; achBannerNext(); }, 260); }, 3000); }
 /* ---------- the grid ---------- */
@@ -11295,6 +11494,8 @@ function achPopup(n) { const s = achS(), d = achDef(n); if (!d) return; const ea
   if (earned) body += '<p class="txt"><b>You did it:</b> ' + esc(d.task) + '</p><p class="txt ach-when">Earned ' + esc(achDate(s.earned[n])) + (s.what[n] ? ' · ' + esc(s.what[n]) : '') + '</p>';
   else if (d.secret) body += '<p class="txt"><b>Secret achievement.</b></p><p class="txt ach-hint">Hint: “' + esc(d.hint) + '”</p>';
   else body += '<p class="txt"><b>To unlock:</b> ' + esc(d.task) + '</p>';
+  const ul = typeof unlockLabelForAch === 'function' ? unlockLabelForAch(n) : '';
+  if (ul) body += '<p class="txt ach-ul-line">🔓 <b>' + (earned ? 'Unlocked' : 'Unlocks') + ':</b> ' + esc(ul) + '</p>';
   body += '<p class="txt ach-dim">' + esc(ACH_TIER_NAME[d.tier] || '') + (earned || !d.secret ? ' · ' + esc(d.cat) : '') + (d.joke && (earned || !d.secret) ? ' · 😄 joke' : '') + '</p></div>';
   openModal('achpop', m => { const P = sheetParts(m, '<h2>' + name + '</h2>' + (earned ? '<span class="pill ach-pill-ok">✔ EARNED</span>' : '<span class="pill">🔒 LOCKED</span>'), body, '<button class="btn pri" data-a="ok">CLOSE</button>'); P.F.querySelector('[data-a=ok]').onclick = () => closeModal(); }); }
 function achGridToast(t) { const el = document.getElementById('achScr'); if (!el) return; const o = el.querySelector('.ach-gt'); if (o) o.remove(); const d = h('div', 'ach-gt', t); el.appendChild(d); setTimeout(() => d.remove(), 2600); }
@@ -11314,13 +11515,13 @@ function achHelp() { openModal('achhelp', m => { const P = sheetParts(m, '<h2>Ho
   + '<li>Titles: at 25, 50, 75, 100 and 151 achievements you earn a new title.</li></ul>', '<button class="btn pri" data-a="ok">GOT IT</button>'); P.F.querySelector('[data-a=ok]').onclick = () => closeModal(); }); }
 /* ---------- the finale: all 151 earned -> Employee of the Century (+ the 151 title) on the next grid visit ---------- */
 function achFinale() { const s = achS(); if (s.earned[152] || achCount(s) < ACH_TOTAL || !achOn() || achDev()) return; s.earned[152] = Date.now(); s.what[152] = 'All 151 achievements'; s.titles[151] = Date.now(); s.focus = s.focus || 1; achSave();
-  const calm = achRM(); const o = h('div', 'ach-fin' + (calm ? ' calm' : ''), '<div class="ach-rays"></div><div class="ach-fin-card"><small>ALL 151 ACHIEVEMENTS</small><div class="ach-fin-medal">' + ACH_ART.badgeSVG(152, { state: 'earned' }) + '</div><h2>EMPLOYEE OF THE CENTURY</h2><p class="txt">Every badge, every medal, every secret. The night desk is yours.</p><p class="ach-fin-title">New title: <b>' + esc(ACH_MILESTONES[ACH_MILESTONES.length - 1][1]) + '</b></p><button class="btn pri" data-a="ok">CLOSE</button></div>');
+  const calm = achRM(); const o = h('div', 'ach-fin' + (calm ? ' calm' : ''), '<div class="ach-rays"></div><div class="ach-fin-card"><small>ALL 151 ACHIEVEMENTS</small><div class="ach-fin-medal">' + ACH_ART.badgeSVG(152, { state: 'earned' }) + '</div><h2>EMPLOYEE OF THE CENTURY</h2><p class="txt">Every badge, every medal, every secret. The night desk is yours.</p><p class="ach-fin-title">New title: <b>' + esc(ACH_MILESTONES[ACH_MILESTONES.length - 1][1]) + '</b></p><p class="ach-fin-ul">🔓 Unlocks: <b>Solstice &amp; The Comptroller</b> in Infinite Dispatch Hero Selection</p><button class="btn pri" data-a="ok">CLOSE</button></div>');
   o.setAttribute('role', 'dialog'); document.body.appendChild(o); achGridRender(false); achTitleBtnRefresh();
   if (!calm) { try { FX.confetti(); setTimeout(() => FX.confetti(), 900); } catch (e) { } } try { Sfx.fanfare(); setTimeout(() => Sfx.fanfare(), 600); } catch (e) { }
   o.querySelector('[data-a=ok]').onclick = () => { try { Sfx.click(); } catch (e) { } o.remove(); achGridRender(false); achTitleBtnRefresh(); }; }
 function achGridLookRefresh() { if (document.getElementById('achScr')) achGridRender(false); }
 /* ---------- boot ---------- */
-function achBoot() { if (!achOn() || ACHM.booted) return; achS(); achWire(); achInstallWraps(); ACHM.booted = true;
+function achBoot() { if (!achOn() || ACHM.booted) return; achS(); if (typeof unlockSanitizePrefs === 'function') unlockSanitizePrefs(); achWire(); achInstallWraps(); ACHM.booted = true;
   document.addEventListener('click', e => { const t = e.target; if (!t || !t.closest) return;
     const egg = t.closest('[data-egg]'); if (egg) { e.preventDefault(); e.stopPropagation(); achEggTap(egg); return; }
     const pn = t.closest('.pro[data-pro="1"] [data-a=next]'); if (pn) { const ct = pn.closest('.pro').querySelector('[data-ct]'); const m = ct && /^(\d+)\/(\d+)$/.exec(ct.textContent); if (m && m[1] === m[2] && achCan(UI.camp)) achAward(9, 'Prologue 1'); }
